@@ -1,0 +1,13 @@
+{
+  "name": "cloud-pup-academy",
+  "version": "1.0.0",
+  "description": "雲朵小狗學園 — 台灣小四上學期期末考 AI 互動學習平台（康軒國語＋南一數學＋手寫計算紙＋中文練字＋三麗鷗風換裝徽章）",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

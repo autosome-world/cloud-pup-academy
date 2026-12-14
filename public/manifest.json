@@ -1,0 +1,19 @@
+{
+  "name": "雲朵小狗學園 — 小四期末大冒險",
+  "short_name": "雲朵學園",
+  "description": "專為台灣小四生設計的天藍雲朵風互動學習平台，支援 S-Pen 與繪王繪圖板手寫算式、中文練字與 AI 老師即時引導。",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EBF7FF",
+  "theme_color": "#7CC4FA",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
