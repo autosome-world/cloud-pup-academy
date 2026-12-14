@@ -23,6 +23,12 @@ export const CHINESE_LESSONS_4A = [
       { char: '壽', zhuyin: 'ㄕㄡˋ', radical: '士', strokes: 14, firstStroke: '橫', structure: '上下結構', parts: '士 ＋ 工 ＋ 口 ＋ 寸', meaning: '年歲長久、生日，也用於「壽司」。', words: ['壽司', '長壽', '祝壽'], strokeTip: '上方三橫間距要平均，最下面「寸」的點別忘記！' },
       { char: '醋', zhuyin: 'ㄘㄨˋ', radical: '酉', strokes: 15, firstStroke: '橫', structure: '左右結構', parts: '酉 ＋ 昔', meaning: '用米、麥或水果釀成的酸味液體調味料。', words: ['醋飯', '白醋', '吃醋'], strokeTip: '跟酒、醬一樣都是「酉」部，代表和發酵食物有關！' },
       { char: '未', zhuyin: 'ㄨㄟˋ', radical: '木', strokes: 5, firstStroke: '橫', structure: '獨體結構', parts: '上短橫、下長橫', meaning: '還沒有、將來。', words: ['未來', '未知', '未必'], strokeTip: '小心跟「末」區分：「未」是上短下長，「末」是上長下短！' },
+      { char: '滋', zhuyin: 'ㄗ', radical: '水', strokes: 12, firstStroke: '點', structure: '左右結構', parts: '氵 ＋ 茲', meaning: '味道、生出、潤澤。', words: ['滋味', '滋潤', '營養滋補'], strokeTip: '右邊「茲」上面是兩點一橫（草字頭的變形），下面兩個「幺」對齊！' },
+      { char: '烹', zhuyin: 'ㄆㄥ', radical: '火', strokes: 11, firstStroke: '點', structure: '上下結構', parts: '亨 ＋ 灬', meaning: '用火煮熟食物（烹調、烹飪）。', words: ['烹調', '烹飪', '烹煮'], strokeTip: '底下四點水代表火候，上面「亨」寫緊湊，四點均勻托住！' },
+      { char: '調', zhuyin: 'ㄊㄧㄠˊ', radical: '言', strokes: 15, firstStroke: '點', structure: '左右結構', parts: '言 ＋ 周', meaning: '搭配調和（ㄊㄧㄠˊ）；音調、調查（ㄉㄧㄠˋ）。', words: ['調味', '烹調', '音調'], strokeTip: '多音字：烹調、調味料讀 ㄊㄧㄠˊ；調查、步調讀 ㄉㄧㄠˋ。' },
+      { char: '味', zhuyin: 'ㄨㄟˋ', radical: '口', strokes: 8, firstStroke: '豎', structure: '左右結構', parts: '口 ＋ 未', meaning: '食物的氣味口感，或體會感受。', words: ['美味', '味道', '滋味'], strokeTip: '左邊「口」寫小偏上，右邊是上短下長的「未」，不要寫成「末」！' },
+      { char: '酸', zhuyin: 'ㄙㄨㄢ', radical: '酉', strokes: 14, firstStroke: '橫', structure: '左右結構', parts: '酉 ＋ 夋', meaning: '像醋一樣的味道，或心裡難過（心酸）。', words: ['酸甜', '醋酸', '酸梅'], strokeTip: '「酉」部裡面有一橫，右邊「夋」最後一捺舒展。' },
+      { char: '甜', zhuyin: 'ㄊㄧㄢˊ', radical: '甘', strokes: 11, firstStroke: '撇', structure: '左右結構', parts: '舌 ＋ 甘', meaning: '像糖或蜂蜜的味道，也指睡得香甜。', words: ['香甜', '甜蜜', '甜品'], strokeTip: '用「舌」頭品嘗「甘」美的糖果，合起來就是「甜」！' },
     ],
     vocabList: [
       {
@@ -125,6 +131,12 @@ export const CHINESE_LESSONS_4A = [
       { char: '訊', zhuyin: 'ㄒㄩㄣˋ', radical: '言', strokes: 10, firstStroke: '點', structure: '左右結構', parts: '言 ＋ 卂', meaning: '消息、音信、通知。', words: ['訊息', '通訊', '資訊'], strokeTip: '左邊言字旁代表消息、話語，和「迅（速度）」要分清楚。' },
       { char: '鋼', zhuyin: 'ㄍㄤ', radical: '金', strokes: 16, firstStroke: '撇', structure: '左右結構', parts: '金 ＋ 岡', meaning: '經過精煉、堅硬有彈性的鐵合金。', words: ['鋼筋', '鋼鐵', '鋼琴'], strokeTip: '金字旁代表金屬，右邊「岡」框內寫正，不要寫成「剛」！' },
       { char: '穩', zhuyin: 'ㄨㄣˇ', radical: '禾', strokes: 19, firstStroke: '撇', structure: '左右結構', parts: '禾 ＋ 㥯', meaning: '安定、堅固、不搖晃。', words: ['穩固', '安穩', '穩定'], strokeTip: '左邊「禾」窄長，右邊由上而下「爫、工、彐、心」要對齊中軸。' },
+      { char: '層', zhuyin: 'ㄘㄥˊ', radical: '尸', strokes: 15, firstStroke: '折', structure: '半包圍', parts: '尸 ＋ 曾', meaning: '重疊的樓房階層（樓層、層次）。', words: ['樓層', '高層', '層出不窮'], strokeTip: '「尸」的長撇要包住裡面的「曾」，寫起來才緊湊不散開。' },
+      { char: '震', zhuyin: 'ㄓㄣˋ', radical: '雨', strokes: 15, firstStroke: '橫', structure: '上下結構', parts: '雨 ＋ 辰', meaning: '劇烈晃動，或內心受到觸動。', words: ['地震', '防震', '震撼'], strokeTip: '上面「雨」寫扁平，底下「辰」的長撇伸展出去。' },
+      { char: '設', zhuyin: 'ㄕㄜˋ', radical: '言', strokes: 11, firstStroke: '點', structure: '左右結構', parts: '言 ＋ 殳', meaning: '規劃安排、建立裝置。', words: ['設計', '設備', '建設'], strokeTip: '右邊「殳」上面是「几」（不要帶鉤），下面「又」的捺畫拉長。' },
+      { char: '計', zhuyin: 'ㄐㄧˋ', radical: '言', strokes: 9, firstStroke: '點', structure: '左右結構', parts: '言 ＋ 十', meaning: '算數、策劃、測量儀器。', words: ['設計', '計算', '溫度計'], strokeTip: '左窄右寬，「十」的豎畫要寫得又直又挺！' },
+      { char: '頂', zhuyin: 'ㄉㄧㄥˇ', radical: '頁', strokes: 11, firstStroke: '橫', structure: '左右結構', parts: '丁 ＋ 頁', meaning: '最高處、頭部上方，或支撐。', words: ['屋頂', '山頂', '頂樓'], strokeTip: '「頁」字旁常和頭頂有關，左邊「丁」寫小偏上。' },
+      { char: '固', zhuyin: 'ㄍㄨˋ', radical: '囗', strokes: 8, firstStroke: '豎', structure: '全包圍', parts: '囗 ＋ 古', meaning: '結實、牢靠、堅定不變。', words: ['穩固', '堅固', '固定'], strokeTip: '全包圍「囗」部口訣：先外框 → 再寫裡面「古」 → 最後底橫封口！' },
     ],
     vocabList: [
       {
@@ -227,6 +239,12 @@ export const CHINESE_LESSONS_4A = [
       { char: '鮮', zhuyin: 'ㄒㄧㄢ', radical: '魚', strokes: 17, firstStroke: '撇', structure: '左右結構', parts: '魚 ＋ 羊', meaning: '新鮮、味道美好，或色彩明亮。', words: ['新鮮', '海鮮', '鮮豔'], strokeTip: '魚和羊合起來就是「鮮」，古人覺得魚肉和羊肉一起煮最鮮美！' },
       { char: '產', zhuyin: 'ㄔㄢˇ', radical: '生', strokes: 11, firstStroke: '點', structure: '半包圍', parts: '立（變形）＋ 厂 ＋ 生', meaning: '出產、製造，或所擁有的財物。', words: ['特產', '農產', '生產'], strokeTip: '撇畫拉長包住裡面的「生」，最後一橫穩穩收尾。' },
       { char: '景', zhuyin: 'ㄐㄧㄥˇ', radical: '日', strokes: 12, firstStroke: '豎', structure: '上下結構', parts: '日 ＋ 京', meaning: '風光、景緻，或情況。', words: ['風景', '景色', '景點'], strokeTip: '上面「日」寫扁一些，下面「京」的長橫要拉開撐住整個字。' },
+      { char: '豔', zhuyin: 'ㄧㄢˋ', radical: '豆', strokes: 24, firstStroke: '橫', structure: '左右結構', parts: '豐 ＋ 盇', meaning: '色彩鮮明華麗、光彩奪目。', words: ['鮮豔', '豔麗', '百花爭豔'], strokeTip: '左邊「豐」兩豎平行，右邊上面「色」變形、底下是「皿」字。' },
+      { char: '岸', zhuyin: 'ㄢˋ', radical: '山', strokes: 8, firstStroke: '豎', structure: '上下結構', parts: '山 ＋ 厂 ＋ 干', meaning: '水邊的高地（海岸、河岸）。', words: ['海岸', '河岸', '靠岸'], strokeTip: '上面「山」寫扁，中間「厂」的撇畫斜伸，托住「干」。' },
+      { char: '島', zhuyin: 'ㄉㄠˇ', radical: '山', strokes: 10, firstStroke: '撇', structure: '半包圍', parts: '鳥（去四點）＋ 山', meaning: '四面環水的陸地（島嶼、寶島）。', words: ['島嶼', '海島', '寶島'], strokeTip: '上面像一隻停在「山」上的「鳥」，把最後四點換成「山」字！' },
+      { char: '繁', zhuyin: 'ㄈㄢˊ', radical: '糸', strokes: 17, firstStroke: '撇', structure: '上下結構', parts: '敏 ＋ 糸', meaning: '眾多、茂盛、熱鬧興盛。', words: ['繁華', '繁多', '繁忙'], strokeTip: '上半「敏」左右寫緊湊，下半「糸」寫在正中央穩住重心。' },
+      { char: '華', zhuyin: 'ㄏㄨㄚˊ', radical: '艸', strokes: 12, firstStroke: '橫', structure: '上下結構', parts: '艹 ＋ 垂（變形）', meaning: '光彩美麗、熱鬧昌盛。', words: ['繁華', '華麗', '中華'], strokeTip: '中間「十」字旁左右對齊，最底下一橫要長，最後一豎穿中到底！' },
+      { char: '客', zhuyin: 'ㄎㄜˋ', radical: '宀', strokes: 9, firstStroke: '點', structure: '上下結構', parts: '宀 ＋ 各', meaning: '來訪的人、旅客。', words: ['客人', '遊客', '好客'], strokeTip: '寶蓋頭「宀」蓋住下面的「各」，「各」的撇捺要展開！' },
     ],
     vocabList: [
       {
@@ -323,6 +341,12 @@ export const CHINESE_LESSONS_4A = [
       { char: '龐', zhuyin: 'ㄆㄤˊ', radical: '龍', strokes: 19, firstStroke: '點', structure: '半包圍', parts: '广 ＋ 龍', meaning: '巨大、眾多；也指臉頰（臉龐）。', words: ['龐大', '臉龐'], strokeTip: '「广」的撇畫包住裡面的「龍」，把「龍」寫在右下角重心最穩。' },
       { char: '榮', zhuyin: 'ㄖㄨㄥˊ', radical: '木', strokes: 14, firstStroke: '點', structure: '上下結構', parts: '炏 ＋ 冖 ＋ 木', meaning: '草木茂盛、興盛，或光彩榮譽。', words: ['光榮', '繁榮', '榮譽'], strokeTip: '上面是兩個「火」，中間禿寶蓋「冖」要夠寬才能蓋住底下的「木」。' },
       { char: '遍', zhuyin: 'ㄅㄧㄢˋ', radical: '辵', strokes: 12, firstStroke: '點', structure: '半包圍', parts: '扁 ＋ 辶', meaning: '全面、到處，或計算動作的次數。', words: ['普遍', '一遍', '遍布'], strokeTip: '裡面是「扁」，注意不要寫成「偏（人部）」或「篇（竹部）」！' },
+      { char: '奏', zhuyin: 'ㄗㄡˋ', radical: '大', strokes: 9, firstStroke: '橫', structure: '上下結構', parts: '𡗗 ＋ 天', meaning: '彈奏樂器、表演音樂。', words: ['演奏', '彈奏', '節奏'], strokeTip: '上面三橫一撇一捺像「春」頭，底下「天」最後一捺改為點或短捺！' },
+      { char: '琴', zhuyin: 'ㄑㄧㄣˊ', radical: '玉', strokes: 12, firstStroke: '橫', structure: '上下結構', parts: '王 ＋ 王 ＋ 今', meaning: '有弦或鍵盤的樂器總稱（鋼琴、小提琴）。', words: ['鋼琴', '琴聲', '小提琴'], strokeTip: '上面兩個「王」並排，下面「今」要蓋住重心，注意最後一筆沒有點喔！' },
+      { char: '音', zhuyin: 'ㄧㄣ', radical: '音', strokes: 9, firstStroke: '點', structure: '上下結構', parts: '立 ＋ 日', meaning: '聲音、樂音、消息。', words: ['音樂', '聲音', '音符'], strokeTip: '上面「立」的底橫寫長，下面「日」寫窄正對齊。' },
+      { char: '幻', zhuyin: 'ㄏㄨㄢˋ', radical: '幺', strokes: 4, firstStroke: '折', structure: '左右結構', parts: '幺 ＋ 𠃌', meaning: '虛無不真實、神奇變化。', words: ['奇幻', '幻想', '夢幻'], strokeTip: '只有 4 畫！右邊「𠃌」折鉤圓潤有力，不要寫成「幼」。' },
+      { char: '篇', zhuyin: 'ㄆㄧㄢ', radical: '竹', strokes: 15, firstStroke: '撇', structure: '上下結構', parts: '竹 ＋ 扁', meaning: '文章、書頁的單位（一篇故事、篇章）。', words: ['篇章', '一篇', '短篇'], strokeTip: '竹字頭「⺮」和文章書簡有關，和「遍（辶）」、偏（亻）」分清楚！' },
+      { char: '曲', zhuyin: 'ㄑㄩˇ', radical: '曰', strokes: 6, firstStroke: '豎', structure: '獨體結構', parts: '曰 ＋ 兩豎穿過', meaning: '樂曲歌曲（ㄑㄩˇ）；彎折不直（ㄑㄩ）。', words: ['樂曲', '歌曲', '彎曲'], strokeTip: '多音字：歌曲、旋律讀三聲 ㄑㄩˇ；彎曲、曲折讀一聲 ㄑㄩ。' },
     ],
     vocabList: [
       {
@@ -419,6 +443,12 @@ export const CHINESE_LESSONS_4A = [
       { char: '洞', zhuyin: 'ㄉㄨㄥˋ', radical: '水', strokes: 9, firstStroke: '點', structure: '左右結構', parts: '氵 ＋ 同', meaning: '窟窿、孔穴，或深透了解（洞察）。', words: ['樹洞', '山洞', '洞穴'], strokeTip: '左窄右寬，「同」字的外框寫端正。' },
       { char: '奇', zhuyin: 'ㄑㄧˊ', radical: '大', strokes: 8, firstStroke: '橫', structure: '上下結構', parts: '大 ＋ 可', meaning: '特別、少見、令人驚異的。', words: ['奇妙', '好奇', '奇怪'], strokeTip: '上面的「大」最後捺畫改為點，下面「可」的橫畫要拉長！' },
       { char: '夢', zhuyin: 'ㄇㄥˋ', radical: '夕', strokes: 14, firstStroke: '橫', structure: '上下結構', parts: '艹 ＋ 罒 ＋ 冖 ＋ 夕', meaning: '睡眠時腦海出現的影像，也指心中想實現的願望。', words: ['夢想', '做夢', '夢幻'], strokeTip: '分四層寫扁平才不會超格，最下面是「夕」（和夜晚做夢有關！）。' },
+      { char: '追', zhuyin: 'ㄓㄨㄟ', radical: '辵', strokes: 10, firstStroke: '撇', structure: '半包圍', parts: '𠂤 ＋ 辶', meaning: '趕上、跟隨在後面跑。', words: ['追趕', '追求', '追逐'], strokeTip: '先寫右上的「𠂤」（撇、豎、橫折、橫、橫折、橫），最後寫「辶」！' },
+      { char: '趕', zhuyin: 'ㄍㄢˇ', radical: '走', strokes: 14, firstStroke: '橫', structure: '半包圍', parts: '走 ＋ 旱', meaning: '快步追上、急忙做某事。', words: ['趕快', '追趕', '趕路'], strokeTip: '「走」字底的最後一捺要寫長，穩穩托住右上的「旱」。' },
+      { char: '掉', zhuyin: 'ㄉㄧㄠˋ', radical: '手', strokes: 11, firstStroke: '橫', structure: '左右結構', parts: '扌 ＋ 卓', meaning: '落下、失去，或轉動。', words: ['掉進', '掉落', '忘掉'], strokeTip: '提手旁寫窄長，右邊「卓」下面「十」的豎畫寫直。' },
+      { char: '袋', zhuyin: 'ㄉㄞˋ', radical: '衣', strokes: 11, firstStroke: '撇', structure: '上下結構', parts: '代 ＋ 衣', meaning: '用布或紙做成的裝物容器（口袋、書袋）。', words: ['口袋', '袋子', '書袋'], strokeTip: '上面是「代」（右上有一點！），下面是「衣」字底。' },
+      { char: '探', zhuyin: 'ㄊㄢˋ', radical: '手', strokes: 11, firstStroke: '橫', structure: '左右結構', parts: '扌 ＋ 罙', meaning: '伸手摸索、尋求查看、打聽。', words: ['探索', '探險', '探頭'], strokeTip: '右邊上面是「冖」加兩點（不是「穴」喔！），下面寫「木」。' },
+      { char: '險', zhuyin: 'ㄒㄧㄢˇ', radical: '阜', strokes: 16, firstStroke: '折', structure: '左右結構', parts: '阝 ＋ 僉', meaning: '危險、不易通過，或差點發生。', words: ['探險', '冒險', '危險'], strokeTip: '左耳旁「阝」寫瘦，右邊「僉」兩個人要寫對稱。' },
     ],
     vocabList: [
       {
@@ -515,6 +545,12 @@ export const CHINESE_LESSONS_4A = [
       { char: '製', zhuyin: 'ㄓˋ', radical: '衣', strokes: 14, firstStroke: '撇', structure: '上下結構', parts: '制 ＋ 衣', meaning: '依照樣式做出物品或衣物。', words: ['製作', '縫製', '手製'], strokeTip: '上面是「制」，下面是「衣」，和製造衣物器物有關！' },
       { char: '革', zhuyin: 'ㄍㄜˊ', radical: '革', strokes: 9, firstStroke: '橫', structure: '獨體結構', parts: '皮革部首本身', meaning: '去掉毛加工後的獸皮；也可指改變革新。', words: ['皮革', '改革', '革新'], strokeTip: '中間「口」寫扁，最後一豎從頭穿過中央直到底部，寫直就很好看！' },
       { char: '驚', zhuyin: 'ㄐㄧㄥ', radical: '馬', strokes: 22, firstStroke: '橫', structure: '上下結構', parts: '敬 ＋ 馬', meaning: '受到震動、意外或害怕。', words: ['驚喜', '驚訝', '吃驚'], strokeTip: '上「敬」下「馬」，底下馬的四點水要排整齊。' },
+      { char: '巧', zhuyin: 'ㄑㄧㄠˇ', radical: '工', strokes: 5, firstStroke: '橫', structure: '左右結構', parts: '工 ＋ 丂', meaning: '靈敏技術高明、剛剛好。', words: ['靈巧', '精巧', '巧合'], strokeTip: '左邊「工」最後一橫變提，右邊「丂」一筆豎折折鉤要圓轉。' },
+      { char: '細', zhuyin: 'ㄒㄧˋ', radical: '糸', strokes: 11, firstStroke: '折', structure: '左右結構', parts: '糸 ＋ 田', meaning: '微小不粗、仔細用心、精緻。', words: ['仔細', '細心', '細膩'], strokeTip: '「糸」和絲線有關，右邊「田」寫得方正一點。' },
+      { char: '暖', zhuyin: 'ㄋㄨㄢˇ', radical: '日', strokes: 13, firstStroke: '豎', structure: '左右結構', parts: '日 ＋ 爰', meaning: '溫度適中不冷、使人感到溫馨。', words: ['溫暖', '暖和', '保暖'], strokeTip: '太陽「日」照著帶來溫暖，右邊「爰」底下是「友」不是「反」！' },
+      { char: '謝', zhuyin: 'ㄒㄧㄝˋ', radical: '言', strokes: 17, firstStroke: '點', structure: '左中右', parts: '言 ＋ 身 ＋ 寸', meaning: '對別人的好意表示感激、花朵凋落。', words: ['感謝', '謝謝', '道謝'], strokeTip: '左中右三部分寫緊湊，中間「身」的一撇穿出去但不要太長。' },
+      { char: '贈', zhuyin: 'ㄗㄥˋ', radical: '貝', strokes: 19, firstStroke: '豎', structure: '左右結構', parts: '貝 ＋ 曾', meaning: '把東西送給別人（贈送、回贈）。', words: ['贈送', '回贈', '贈品'], strokeTip: '古代用「貝」殼當禮物或錢幣，右邊「曾」筆畫多要寫勻稱。' },
+      { char: '補', zhuyin: 'ㄅㄨˇ', radical: '衣', strokes: 12, firstStroke: '點', structure: '左右結構', parts: '衤 ＋ 甫', meaning: '修補破損、增添不足。', words: ['縫補', '修補', '補充'], strokeTip: '左邊是衣字旁「衤」（有兩點！），不是示字旁「礻」喔！' },
     ],
     vocabList: [
       {

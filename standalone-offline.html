@@ -64,6 +64,11 @@
   box-sizing: border-box;
 }
 
+html {
+  font-size: 16px;
+  transition: font-size 0.15s ease;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -154,7 +159,7 @@ button, input, select, textarea {
 }
 
 .brand-meta .sub-title {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   color: var(--cocoa-soft);
   margin-top: 2px;
 }
@@ -173,7 +178,7 @@ button, input, select, textarea {
   padding: 7px 14px;
   border-radius: var(--radius-pill);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   border: 2px solid var(--border-sky);
   background: var(--cream);
   box-shadow: 0 2px 0 rgba(143, 208, 255, 0.35);
@@ -225,7 +230,7 @@ button, input, select, textarea {
   border: 2.5px solid var(--border-sky);
   background: rgba(255, 253, 249, 0.94);
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 1.02rem;
   color: var(--cocoa-soft);
   cursor: pointer;
   box-shadow: 0 3px 0 rgba(143, 208, 255, 0.35);
@@ -1205,16 +1210,16 @@ button, input, select, textarea {
 .form-field label {
   display: block;
   font-weight: 800;
-  font-size: 0.86rem;
-  margin-bottom: 5px;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
   color: var(--cocoa);
 }
 .form-field small {
   display: block;
-  margin-top: 4px;
-  font-size: 0.78rem;
+  margin-top: 5px;
+  font-size: 0.88rem;
   color: var(--cocoa-soft);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 /* ==========================================================================
@@ -1369,6 +1374,64 @@ button, input, select, textarea {
   }
 }
 
+/* ==========================================================================
+   Science & Social Studies Concept Cards + Font Size Control
+   ========================================================================== */
+.subject-workspace {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.concept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.concept-card {
+  background: var(--sky-50);
+  border: 2px solid var(--border-sky);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.concept-card-title {
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--sky-600);
+  margin-bottom: 4px;
+}
+
+.concept-card-body {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--cocoa);
+}
+
+.concept-card-tip {
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: var(--cocoa-soft);
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  border: 1.5px dashed var(--sky-300);
+}
+
+.font-scale-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 980px) {
+  .subject-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -1379,7 +1442,7 @@ button, input, select, textarea {
         <div class="profile-avatar-ring" id="hud-avatar"></div>
         <div class="brand-meta">
           <h1>☁️ 雲朵小狗學園 <span class="tag-chip" id="hud-child-name">小雲朵</span></h1>
-          <div class="sub-title" id="hud-school">新店北新國小 四上期末考（康軒國語・南一數學）</div>
+          <div class="sub-title" id="hud-school">新店北新國小 四上期末考（數學・國語・自然・社會）</div>
         </div>
       </div>
 
@@ -1390,6 +1453,9 @@ button, input, select, textarea {
         <div class="hud-pill streak" title="連續學習天數">
           🎀 連續 <span id="hud-streak">1</span> 天
         </div>
+        <button class="hud-pill sync-btn" id="hud-font-btn" type="button" title="點我切換全站字體大小！">
+          🔤 字體 <span id="hud-font-label">115%</span>
+        </button>
         <button class="hud-pill sync-btn" id="hud-sync-btn" type="button" title="同步進度到 Google Drive 5TB">
           <span id="hud-sync-label">☁️ 本機存檔</span>
         </button>
@@ -1399,8 +1465,10 @@ button, input, select, textarea {
     <!-- Primary Navigation Tabs -->
     <nav class="main-nav" aria-label="主要功能選單">
       <button class="nav-tab active" data-tab="home" id="nav-home" type="button">🌤️ 首頁總覽</button>
-      <button class="nav-tab" data-tab="math" id="nav-math" type="button">📐 南一數學（計算紙）</button>
-      <button class="nav-tab" data-tab="chinese" id="nav-chinese" type="button">🖌️ 康軒國語（練字＋測驗）</button>
+      <button class="nav-tab" data-tab="math" id="nav-math" type="button">📐 數學（計算紙）</button>
+      <button class="nav-tab" data-tab="chinese" id="nav-chinese" type="button">🖌️ 國語（練字＋語義）</button>
+      <button class="nav-tab" data-tab="science" id="nav-science" type="button">🔬 自然（實驗概念）</button>
+      <button class="nav-tab" data-tab="social" id="nav-social" type="button">🗺️ 社會（家鄉文化）</button>
       <button class="nav-tab" data-tab="remedy" id="nav-remedy" type="button">
         ⚡ 基礎充電站 <span class="badge-count" id="nav-remedy-count">1</span>
       </button>
@@ -1418,11 +1486,13 @@ button, input, select, textarea {
             <div class="hero-mascot-stage" id="home-avatar-stage" title="點我去更衣室幫小夥伴換裝！"></div>
             <div class="hero-copy">
               <h2 id="home-greeting">嗨～小雲朵，今天一起輕鬆拿高分吧！</h2>
-              <p>拿出你的 <strong>S-Pen</strong> 或 <strong>繪王繪圖筆</strong>，在數位計算紙寫算式、在米字格練好漂亮國字，賺星星幣幫雲朵小夥伴換新洋裝喔！</p>
+              <p>拿出你的 <strong>S-Pen</strong> 或 <strong>繪王繪圖筆</strong>，算數學、練國字與語詞、複習自然和社會，賺星星幣幫雲朵小夥伴換新洋裝喔！</p>
               <div class="hero-actions">
-                <button class="btn btn-sky" id="quick-go-math" type="button">📐 開始南一數學</button>
-                <button class="btn btn-blush" id="quick-go-chinese" type="button">🖌️ 開始康軒練字</button>
-                <button class="btn btn-soft" id="quick-go-studio" type="button">🎀 幫小夥伴換裝</button>
+                <button class="btn btn-sky" id="quick-go-math" type="button">📐 數學</button>
+                <button class="btn btn-blush" id="quick-go-chinese" type="button">🖌️ 國語</button>
+                <button class="btn btn-mint" id="quick-go-science" type="button">🔬 自然</button>
+                <button class="btn btn-butter" id="quick-go-social" type="button">🗺️ 社會</button>
+                <button class="btn btn-soft" id="quick-go-studio" type="button">🎀 換裝</button>
               </div>
             </div>
           </div>
@@ -1468,6 +1538,20 @@ button, input, select, textarea {
               <h2>📖 康軒四上國語（第 7～12 課）</h2>
             </div>
             <div class="unit-mini-list" id="home-chinese-lessons"></div>
+          </div>
+
+          <div class="cloud-card">
+            <div class="section-heading">
+              <h2>🔬 四上自然（期末重點）</h2>
+            </div>
+            <div class="unit-mini-list" id="home-science-units"></div>
+          </div>
+
+          <div class="cloud-card">
+            <div class="section-heading">
+              <h2>🗺️ 四上社會（期末重點）</h2>
+            </div>
+            <div class="unit-mini-list" id="home-social-units"></div>
           </div>
 
           <div class="cloud-card warm-cream">
@@ -1757,7 +1841,89 @@ button, input, select, textarea {
       </section>
 
       <!-- ================================================================
-           TAB 4: ⚡ 1~3 年級基礎充電站（溫柔回溯補救，無壓力！）
+           TAB 4: 🔬 四上自然（重點概念卡 ＋ 互動測驗 ＋ AI 小老師）
+           ================================================================ -->
+      <section class="view-panel" id="view-science">
+        <div class="cloud-card" style="margin-bottom: 14px; padding: 14px 18px;">
+          <div class="unit-selector-bar" id="science-unit-bar"></div>
+        </div>
+        <div class="subject-workspace">
+          <div class="cloud-card">
+            <div class="section-heading">
+              <h2 id="sci-unit-title">單元 1｜水的移動</h2>
+              <span class="tag-chip" id="sci-unit-topics">重點整理</span>
+            </div>
+            <div class="concept-list" id="sci-concepts-list"></div>
+          </div>
+          <div class="cloud-card soft-sky">
+            <div class="section-heading">
+              <h2>🧪 自然實驗小挑戰</h2>
+              <button class="btn btn-soft btn-sm" id="sci-next-btn" type="button">➡️ 下一題</button>
+            </div>
+            <div class="question-box">
+              <div class="question-prompt" id="sci-quiz-prompt"></div>
+            </div>
+            <div class="choice-grid" id="sci-quiz-choices"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top: 12px;">
+              <button class="btn btn-mint btn-sm" id="sci-ai-btn" type="button">🤖 請 AI 老師舉生活例子講解</button>
+            </div>
+            <div class="ai-feedback-box" id="sci-feedback-box" style="display:none;">
+              <div class="ai-buddy-avatar" id="sci-buddy-avatar"></div>
+              <div class="ai-feedback-content">
+                <div class="ai-feedback-header">
+                  <span class="ai-feedback-name">自然小老師</span>
+                  <span class="tag-chip" id="sci-ai-tag">解析</span>
+                </div>
+                <div class="ai-feedback-text" id="sci-feedback-text"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 5: 🗺️ 四上社會（重點概念卡 ＋ 互動測驗 ＋ AI 小老師）
+           ================================================================ -->
+      <section class="view-panel" id="view-social">
+        <div class="cloud-card" style="margin-bottom: 14px; padding: 14px 18px;">
+          <div class="unit-selector-bar" id="social-unit-bar"></div>
+        </div>
+        <div class="subject-workspace">
+          <div class="cloud-card">
+            <div class="section-heading">
+              <h2 id="soc-unit-title">單元 1｜家鄉的開發與地名故事</h2>
+              <span class="tag-chip" id="soc-unit-topics">重點整理</span>
+            </div>
+            <div class="concept-list" id="soc-concepts-list"></div>
+          </div>
+          <div class="cloud-card soft-sky">
+            <div class="section-heading">
+              <h2>🌏 社會知識大闖關</h2>
+              <button class="btn btn-soft btn-sm" id="soc-next-btn" type="button">➡️ 下一題</button>
+            </div>
+            <div class="question-box">
+              <div class="question-prompt" id="soc-quiz-prompt"></div>
+            </div>
+            <div class="choice-grid" id="soc-quiz-choices"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top: 12px;">
+              <button class="btn btn-mint btn-sm" id="soc-ai-btn" type="button">🤖 請 AI 老師說家鄉小故事</button>
+            </div>
+            <div class="ai-feedback-box" id="soc-feedback-box" style="display:none;">
+              <div class="ai-buddy-avatar" id="soc-buddy-avatar"></div>
+              <div class="ai-feedback-content">
+                <div class="ai-feedback-header">
+                  <span class="ai-feedback-name">社會小老師</span>
+                  <span class="tag-chip" id="soc-ai-tag">解析</span>
+                </div>
+                <div class="ai-feedback-text" id="soc-feedback-text"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 6: ⚡ 1~3 年級基礎充電站（溫柔回溯補救，無壓力！）
            ================================================================ -->
       <section class="view-panel" id="view-remedy">
         <div class="cloud-card soft-sky" style="margin-bottom: 16px;">
@@ -1860,8 +2026,24 @@ button, input, select, textarea {
             </div>
           </div>
 
-          <!-- Right column: OpenRouter Settings, Google Drive 5TB Sync, Custom Vocab -->
+          <!-- Right column: Display Font Size, OpenRouter Settings, Google Drive 5TB Sync, Custom Vocab -->
           <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="cloud-card soft-sky">
+              <div class="section-heading">
+                <h2>🔤 全站字體大小調整（護眼設定）</h2>
+              </div>
+              <div class="form-field" style="margin-bottom:0;">
+                <label>選擇最適合平板或電腦閱讀的字體比例（選單、題目、註釋會同步放大）</label>
+                <div class="font-scale-group" id="parent-font-scale-group">
+                  <button class="unit-pill" data-scale="1" type="button">標準 100%</button>
+                  <button class="unit-pill" data-scale="1.15" type="button">大字 115%</button>
+                  <button class="unit-pill" data-scale="1.3" type="button">超大 130%</button>
+                  <button class="unit-pill" data-scale="1.45" type="button">特大 145%</button>
+                </div>
+                <small>也可以隨時點擊畫面右上角的「🔤 字體」按鈕快速切換。</small>
+              </div>
+            </div>
+
             <div class="cloud-card">
               <div class="section-heading">
                 <h2>🤖 OpenRouter AI 老師設定</h2>
@@ -2017,6 +2199,7 @@ function createDefaultState() {
       directApiKey: '',
       useBackendProxy: true,
       palmRejectionDefault: true,
+      fontScale: 1.15,
       googleClientId: '',
       googleSyncEnabled: false,
       lastCloudSync: null,
@@ -3555,6 +3738,12 @@ const CHINESE_LESSONS_4A = [
       { char: '壽', zhuyin: 'ㄕㄡˋ', radical: '士', strokes: 14, firstStroke: '橫', structure: '上下結構', parts: '士 ＋ 工 ＋ 口 ＋ 寸', meaning: '年歲長久、生日，也用於「壽司」。', words: ['壽司', '長壽', '祝壽'], strokeTip: '上方三橫間距要平均，最下面「寸」的點別忘記！' },
       { char: '醋', zhuyin: 'ㄘㄨˋ', radical: '酉', strokes: 15, firstStroke: '橫', structure: '左右結構', parts: '酉 ＋ 昔', meaning: '用米、麥或水果釀成的酸味液體調味料。', words: ['醋飯', '白醋', '吃醋'], strokeTip: '跟酒、醬一樣都是「酉」部，代表和發酵食物有關！' },
       { char: '未', zhuyin: 'ㄨㄟˋ', radical: '木', strokes: 5, firstStroke: '橫', structure: '獨體結構', parts: '上短橫、下長橫', meaning: '還沒有、將來。', words: ['未來', '未知', '未必'], strokeTip: '小心跟「末」區分：「未」是上短下長，「末」是上長下短！' },
+      { char: '滋', zhuyin: 'ㄗ', radical: '水', strokes: 12, firstStroke: '點', structure: '左右結構', parts: '氵 ＋ 茲', meaning: '味道、生出、潤澤。', words: ['滋味', '滋潤', '營養滋補'], strokeTip: '右邊「茲」上面是兩點一橫（草字頭的變形），下面兩個「幺」對齊！' },
+      { char: '烹', zhuyin: 'ㄆㄥ', radical: '火', strokes: 11, firstStroke: '點', structure: '上下結構', parts: '亨 ＋ 灬', meaning: '用火煮熟食物（烹調、烹飪）。', words: ['烹調', '烹飪', '烹煮'], strokeTip: '底下四點水代表火候，上面「亨」寫緊湊，四點均勻托住！' },
+      { char: '調', zhuyin: 'ㄊㄧㄠˊ', radical: '言', strokes: 15, firstStroke: '點', structure: '左右結構', parts: '言 ＋ 周', meaning: '搭配調和（ㄊㄧㄠˊ）；音調、調查（ㄉㄧㄠˋ）。', words: ['調味', '烹調', '音調'], strokeTip: '多音字：烹調、調味料讀 ㄊㄧㄠˊ；調查、步調讀 ㄉㄧㄠˋ。' },
+      { char: '味', zhuyin: 'ㄨㄟˋ', radical: '口', strokes: 8, firstStroke: '豎', structure: '左右結構', parts: '口 ＋ 未', meaning: '食物的氣味口感，或體會感受。', words: ['美味', '味道', '滋味'], strokeTip: '左邊「口」寫小偏上，右邊是上短下長的「未」，不要寫成「末」！' },
+      { char: '酸', zhuyin: 'ㄙㄨㄢ', radical: '酉', strokes: 14, firstStroke: '橫', structure: '左右結構', parts: '酉 ＋ 夋', meaning: '像醋一樣的味道，或心裡難過（心酸）。', words: ['酸甜', '醋酸', '酸梅'], strokeTip: '「酉」部裡面有一橫，右邊「夋」最後一捺舒展。' },
+      { char: '甜', zhuyin: 'ㄊㄧㄢˊ', radical: '甘', strokes: 11, firstStroke: '撇', structure: '左右結構', parts: '舌 ＋ 甘', meaning: '像糖或蜂蜜的味道，也指睡得香甜。', words: ['香甜', '甜蜜', '甜品'], strokeTip: '用「舌」頭品嘗「甘」美的糖果，合起來就是「甜」！' },
     ],
     vocabList: [
       {
@@ -3657,6 +3846,12 @@ const CHINESE_LESSONS_4A = [
       { char: '訊', zhuyin: 'ㄒㄩㄣˋ', radical: '言', strokes: 10, firstStroke: '點', structure: '左右結構', parts: '言 ＋ 卂', meaning: '消息、音信、通知。', words: ['訊息', '通訊', '資訊'], strokeTip: '左邊言字旁代表消息、話語，和「迅（速度）」要分清楚。' },
       { char: '鋼', zhuyin: 'ㄍㄤ', radical: '金', strokes: 16, firstStroke: '撇', structure: '左右結構', parts: '金 ＋ 岡', meaning: '經過精煉、堅硬有彈性的鐵合金。', words: ['鋼筋', '鋼鐵', '鋼琴'], strokeTip: '金字旁代表金屬，右邊「岡」框內寫正，不要寫成「剛」！' },
       { char: '穩', zhuyin: 'ㄨㄣˇ', radical: '禾', strokes: 19, firstStroke: '撇', structure: '左右結構', parts: '禾 ＋ 㥯', meaning: '安定、堅固、不搖晃。', words: ['穩固', '安穩', '穩定'], strokeTip: '左邊「禾」窄長，右邊由上而下「爫、工、彐、心」要對齊中軸。' },
+      { char: '層', zhuyin: 'ㄘㄥˊ', radical: '尸', strokes: 15, firstStroke: '折', structure: '半包圍', parts: '尸 ＋ 曾', meaning: '重疊的樓房階層（樓層、層次）。', words: ['樓層', '高層', '層出不窮'], strokeTip: '「尸」的長撇要包住裡面的「曾」，寫起來才緊湊不散開。' },
+      { char: '震', zhuyin: 'ㄓㄣˋ', radical: '雨', strokes: 15, firstStroke: '橫', structure: '上下結構', parts: '雨 ＋ 辰', meaning: '劇烈晃動，或內心受到觸動。', words: ['地震', '防震', '震撼'], strokeTip: '上面「雨」寫扁平，底下「辰」的長撇伸展出去。' },
+      { char: '設', zhuyin: 'ㄕㄜˋ', radical: '言', strokes: 11, firstStroke: '點', structure: '左右結構', parts: '言 ＋ 殳', meaning: '規劃安排、建立裝置。', words: ['設計', '設備', '建設'], strokeTip: '右邊「殳」上面是「几」（不要帶鉤），下面「又」的捺畫拉長。' },
+      { char: '計', zhuyin: 'ㄐㄧˋ', radical: '言', strokes: 9, firstStroke: '點', structure: '左右結構', parts: '言 ＋ 十', meaning: '算數、策劃、測量儀器。', words: ['設計', '計算', '溫度計'], strokeTip: '左窄右寬，「十」的豎畫要寫得又直又挺！' },
+      { char: '頂', zhuyin: 'ㄉㄧㄥˇ', radical: '頁', strokes: 11, firstStroke: '橫', structure: '左右結構', parts: '丁 ＋ 頁', meaning: '最高處、頭部上方，或支撐。', words: ['屋頂', '山頂', '頂樓'], strokeTip: '「頁」字旁常和頭頂有關，左邊「丁」寫小偏上。' },
+      { char: '固', zhuyin: 'ㄍㄨˋ', radical: '囗', strokes: 8, firstStroke: '豎', structure: '全包圍', parts: '囗 ＋ 古', meaning: '結實、牢靠、堅定不變。', words: ['穩固', '堅固', '固定'], strokeTip: '全包圍「囗」部口訣：先外框 → 再寫裡面「古」 → 最後底橫封口！' },
     ],
     vocabList: [
       {
@@ -3759,6 +3954,12 @@ const CHINESE_LESSONS_4A = [
       { char: '鮮', zhuyin: 'ㄒㄧㄢ', radical: '魚', strokes: 17, firstStroke: '撇', structure: '左右結構', parts: '魚 ＋ 羊', meaning: '新鮮、味道美好，或色彩明亮。', words: ['新鮮', '海鮮', '鮮豔'], strokeTip: '魚和羊合起來就是「鮮」，古人覺得魚肉和羊肉一起煮最鮮美！' },
       { char: '產', zhuyin: 'ㄔㄢˇ', radical: '生', strokes: 11, firstStroke: '點', structure: '半包圍', parts: '立（變形）＋ 厂 ＋ 生', meaning: '出產、製造，或所擁有的財物。', words: ['特產', '農產', '生產'], strokeTip: '撇畫拉長包住裡面的「生」，最後一橫穩穩收尾。' },
       { char: '景', zhuyin: 'ㄐㄧㄥˇ', radical: '日', strokes: 12, firstStroke: '豎', structure: '上下結構', parts: '日 ＋ 京', meaning: '風光、景緻，或情況。', words: ['風景', '景色', '景點'], strokeTip: '上面「日」寫扁一些，下面「京」的長橫要拉開撐住整個字。' },
+      { char: '豔', zhuyin: 'ㄧㄢˋ', radical: '豆', strokes: 24, firstStroke: '橫', structure: '左右結構', parts: '豐 ＋ 盇', meaning: '色彩鮮明華麗、光彩奪目。', words: ['鮮豔', '豔麗', '百花爭豔'], strokeTip: '左邊「豐」兩豎平行，右邊上面「色」變形、底下是「皿」字。' },
+      { char: '岸', zhuyin: 'ㄢˋ', radical: '山', strokes: 8, firstStroke: '豎', structure: '上下結構', parts: '山 ＋ 厂 ＋ 干', meaning: '水邊的高地（海岸、河岸）。', words: ['海岸', '河岸', '靠岸'], strokeTip: '上面「山」寫扁，中間「厂」的撇畫斜伸，托住「干」。' },
+      { char: '島', zhuyin: 'ㄉㄠˇ', radical: '山', strokes: 10, firstStroke: '撇', structure: '半包圍', parts: '鳥（去四點）＋ 山', meaning: '四面環水的陸地（島嶼、寶島）。', words: ['島嶼', '海島', '寶島'], strokeTip: '上面像一隻停在「山」上的「鳥」，把最後四點換成「山」字！' },
+      { char: '繁', zhuyin: 'ㄈㄢˊ', radical: '糸', strokes: 17, firstStroke: '撇', structure: '上下結構', parts: '敏 ＋ 糸', meaning: '眾多、茂盛、熱鬧興盛。', words: ['繁華', '繁多', '繁忙'], strokeTip: '上半「敏」左右寫緊湊，下半「糸」寫在正中央穩住重心。' },
+      { char: '華', zhuyin: 'ㄏㄨㄚˊ', radical: '艸', strokes: 12, firstStroke: '橫', structure: '上下結構', parts: '艹 ＋ 垂（變形）', meaning: '光彩美麗、熱鬧昌盛。', words: ['繁華', '華麗', '中華'], strokeTip: '中間「十」字旁左右對齊，最底下一橫要長，最後一豎穿中到底！' },
+      { char: '客', zhuyin: 'ㄎㄜˋ', radical: '宀', strokes: 9, firstStroke: '點', structure: '上下結構', parts: '宀 ＋ 各', meaning: '來訪的人、旅客。', words: ['客人', '遊客', '好客'], strokeTip: '寶蓋頭「宀」蓋住下面的「各」，「各」的撇捺要展開！' },
     ],
     vocabList: [
       {
@@ -3855,6 +4056,12 @@ const CHINESE_LESSONS_4A = [
       { char: '龐', zhuyin: 'ㄆㄤˊ', radical: '龍', strokes: 19, firstStroke: '點', structure: '半包圍', parts: '广 ＋ 龍', meaning: '巨大、眾多；也指臉頰（臉龐）。', words: ['龐大', '臉龐'], strokeTip: '「广」的撇畫包住裡面的「龍」，把「龍」寫在右下角重心最穩。' },
       { char: '榮', zhuyin: 'ㄖㄨㄥˊ', radical: '木', strokes: 14, firstStroke: '點', structure: '上下結構', parts: '炏 ＋ 冖 ＋ 木', meaning: '草木茂盛、興盛，或光彩榮譽。', words: ['光榮', '繁榮', '榮譽'], strokeTip: '上面是兩個「火」，中間禿寶蓋「冖」要夠寬才能蓋住底下的「木」。' },
       { char: '遍', zhuyin: 'ㄅㄧㄢˋ', radical: '辵', strokes: 12, firstStroke: '點', structure: '半包圍', parts: '扁 ＋ 辶', meaning: '全面、到處，或計算動作的次數。', words: ['普遍', '一遍', '遍布'], strokeTip: '裡面是「扁」，注意不要寫成「偏（人部）」或「篇（竹部）」！' },
+      { char: '奏', zhuyin: 'ㄗㄡˋ', radical: '大', strokes: 9, firstStroke: '橫', structure: '上下結構', parts: '𡗗 ＋ 天', meaning: '彈奏樂器、表演音樂。', words: ['演奏', '彈奏', '節奏'], strokeTip: '上面三橫一撇一捺像「春」頭，底下「天」最後一捺改為點或短捺！' },
+      { char: '琴', zhuyin: 'ㄑㄧㄣˊ', radical: '玉', strokes: 12, firstStroke: '橫', structure: '上下結構', parts: '王 ＋ 王 ＋ 今', meaning: '有弦或鍵盤的樂器總稱（鋼琴、小提琴）。', words: ['鋼琴', '琴聲', '小提琴'], strokeTip: '上面兩個「王」並排，下面「今」要蓋住重心，注意最後一筆沒有點喔！' },
+      { char: '音', zhuyin: 'ㄧㄣ', radical: '音', strokes: 9, firstStroke: '點', structure: '上下結構', parts: '立 ＋ 日', meaning: '聲音、樂音、消息。', words: ['音樂', '聲音', '音符'], strokeTip: '上面「立」的底橫寫長，下面「日」寫窄正對齊。' },
+      { char: '幻', zhuyin: 'ㄏㄨㄢˋ', radical: '幺', strokes: 4, firstStroke: '折', structure: '左右結構', parts: '幺 ＋ 𠃌', meaning: '虛無不真實、神奇變化。', words: ['奇幻', '幻想', '夢幻'], strokeTip: '只有 4 畫！右邊「𠃌」折鉤圓潤有力，不要寫成「幼」。' },
+      { char: '篇', zhuyin: 'ㄆㄧㄢ', radical: '竹', strokes: 15, firstStroke: '撇', structure: '上下結構', parts: '竹 ＋ 扁', meaning: '文章、書頁的單位（一篇故事、篇章）。', words: ['篇章', '一篇', '短篇'], strokeTip: '竹字頭「⺮」和文章書簡有關，和「遍（辶）」、偏（亻）」分清楚！' },
+      { char: '曲', zhuyin: 'ㄑㄩˇ', radical: '曰', strokes: 6, firstStroke: '豎', structure: '獨體結構', parts: '曰 ＋ 兩豎穿過', meaning: '樂曲歌曲（ㄑㄩˇ）；彎折不直（ㄑㄩ）。', words: ['樂曲', '歌曲', '彎曲'], strokeTip: '多音字：歌曲、旋律讀三聲 ㄑㄩˇ；彎曲、曲折讀一聲 ㄑㄩ。' },
     ],
     vocabList: [
       {
@@ -3951,6 +4158,12 @@ const CHINESE_LESSONS_4A = [
       { char: '洞', zhuyin: 'ㄉㄨㄥˋ', radical: '水', strokes: 9, firstStroke: '點', structure: '左右結構', parts: '氵 ＋ 同', meaning: '窟窿、孔穴，或深透了解（洞察）。', words: ['樹洞', '山洞', '洞穴'], strokeTip: '左窄右寬，「同」字的外框寫端正。' },
       { char: '奇', zhuyin: 'ㄑㄧˊ', radical: '大', strokes: 8, firstStroke: '橫', structure: '上下結構', parts: '大 ＋ 可', meaning: '特別、少見、令人驚異的。', words: ['奇妙', '好奇', '奇怪'], strokeTip: '上面的「大」最後捺畫改為點，下面「可」的橫畫要拉長！' },
       { char: '夢', zhuyin: 'ㄇㄥˋ', radical: '夕', strokes: 14, firstStroke: '橫', structure: '上下結構', parts: '艹 ＋ 罒 ＋ 冖 ＋ 夕', meaning: '睡眠時腦海出現的影像，也指心中想實現的願望。', words: ['夢想', '做夢', '夢幻'], strokeTip: '分四層寫扁平才不會超格，最下面是「夕」（和夜晚做夢有關！）。' },
+      { char: '追', zhuyin: 'ㄓㄨㄟ', radical: '辵', strokes: 10, firstStroke: '撇', structure: '半包圍', parts: '𠂤 ＋ 辶', meaning: '趕上、跟隨在後面跑。', words: ['追趕', '追求', '追逐'], strokeTip: '先寫右上的「𠂤」（撇、豎、橫折、橫、橫折、橫），最後寫「辶」！' },
+      { char: '趕', zhuyin: 'ㄍㄢˇ', radical: '走', strokes: 14, firstStroke: '橫', structure: '半包圍', parts: '走 ＋ 旱', meaning: '快步追上、急忙做某事。', words: ['趕快', '追趕', '趕路'], strokeTip: '「走」字底的最後一捺要寫長，穩穩托住右上的「旱」。' },
+      { char: '掉', zhuyin: 'ㄉㄧㄠˋ', radical: '手', strokes: 11, firstStroke: '橫', structure: '左右結構', parts: '扌 ＋ 卓', meaning: '落下、失去，或轉動。', words: ['掉進', '掉落', '忘掉'], strokeTip: '提手旁寫窄長，右邊「卓」下面「十」的豎畫寫直。' },
+      { char: '袋', zhuyin: 'ㄉㄞˋ', radical: '衣', strokes: 11, firstStroke: '撇', structure: '上下結構', parts: '代 ＋ 衣', meaning: '用布或紙做成的裝物容器（口袋、書袋）。', words: ['口袋', '袋子', '書袋'], strokeTip: '上面是「代」（右上有一點！），下面是「衣」字底。' },
+      { char: '探', zhuyin: 'ㄊㄢˋ', radical: '手', strokes: 11, firstStroke: '橫', structure: '左右結構', parts: '扌 ＋ 罙', meaning: '伸手摸索、尋求查看、打聽。', words: ['探索', '探險', '探頭'], strokeTip: '右邊上面是「冖」加兩點（不是「穴」喔！），下面寫「木」。' },
+      { char: '險', zhuyin: 'ㄒㄧㄢˇ', radical: '阜', strokes: 16, firstStroke: '折', structure: '左右結構', parts: '阝 ＋ 僉', meaning: '危險、不易通過，或差點發生。', words: ['探險', '冒險', '危險'], strokeTip: '左耳旁「阝」寫瘦，右邊「僉」兩個人要寫對稱。' },
     ],
     vocabList: [
       {
@@ -4047,6 +4260,12 @@ const CHINESE_LESSONS_4A = [
       { char: '製', zhuyin: 'ㄓˋ', radical: '衣', strokes: 14, firstStroke: '撇', structure: '上下結構', parts: '制 ＋ 衣', meaning: '依照樣式做出物品或衣物。', words: ['製作', '縫製', '手製'], strokeTip: '上面是「制」，下面是「衣」，和製造衣物器物有關！' },
       { char: '革', zhuyin: 'ㄍㄜˊ', radical: '革', strokes: 9, firstStroke: '橫', structure: '獨體結構', parts: '皮革部首本身', meaning: '去掉毛加工後的獸皮；也可指改變革新。', words: ['皮革', '改革', '革新'], strokeTip: '中間「口」寫扁，最後一豎從頭穿過中央直到底部，寫直就很好看！' },
       { char: '驚', zhuyin: 'ㄐㄧㄥ', radical: '馬', strokes: 22, firstStroke: '橫', structure: '上下結構', parts: '敬 ＋ 馬', meaning: '受到震動、意外或害怕。', words: ['驚喜', '驚訝', '吃驚'], strokeTip: '上「敬」下「馬」，底下馬的四點水要排整齊。' },
+      { char: '巧', zhuyin: 'ㄑㄧㄠˇ', radical: '工', strokes: 5, firstStroke: '橫', structure: '左右結構', parts: '工 ＋ 丂', meaning: '靈敏技術高明、剛剛好。', words: ['靈巧', '精巧', '巧合'], strokeTip: '左邊「工」最後一橫變提，右邊「丂」一筆豎折折鉤要圓轉。' },
+      { char: '細', zhuyin: 'ㄒㄧˋ', radical: '糸', strokes: 11, firstStroke: '折', structure: '左右結構', parts: '糸 ＋ 田', meaning: '微小不粗、仔細用心、精緻。', words: ['仔細', '細心', '細膩'], strokeTip: '「糸」和絲線有關，右邊「田」寫得方正一點。' },
+      { char: '暖', zhuyin: 'ㄋㄨㄢˇ', radical: '日', strokes: 13, firstStroke: '豎', structure: '左右結構', parts: '日 ＋ 爰', meaning: '溫度適中不冷、使人感到溫馨。', words: ['溫暖', '暖和', '保暖'], strokeTip: '太陽「日」照著帶來溫暖，右邊「爰」底下是「友」不是「反」！' },
+      { char: '謝', zhuyin: 'ㄒㄧㄝˋ', radical: '言', strokes: 17, firstStroke: '點', structure: '左中右', parts: '言 ＋ 身 ＋ 寸', meaning: '對別人的好意表示感激、花朵凋落。', words: ['感謝', '謝謝', '道謝'], strokeTip: '左中右三部分寫緊湊，中間「身」的一撇穿出去但不要太長。' },
+      { char: '贈', zhuyin: 'ㄗㄥˋ', radical: '貝', strokes: 19, firstStroke: '豎', structure: '左右結構', parts: '貝 ＋ 曾', meaning: '把東西送給別人（贈送、回贈）。', words: ['贈送', '回贈', '贈品'], strokeTip: '古代用「貝」殼當禮物或錢幣，右邊「曾」筆畫多要寫勻稱。' },
+      { char: '補', zhuyin: 'ㄅㄨˇ', radical: '衣', strokes: 12, firstStroke: '點', structure: '左右結構', parts: '衤 ＋ 甫', meaning: '修補破損、增添不足。', words: ['縫補', '修補', '補充'], strokeTip: '左邊是衣字旁「衤」（有兩點！），不是示字旁「礻」喔！' },
     ],
     vocabList: [
       {
@@ -4207,6 +4426,348 @@ function getAllChineseChars(customChars = []) {
   }));
   return [...base, ...custom];
 }
+
+// === curriculum-science.js ===
+// ============================================================================
+// 台灣 108 課綱 四上自然科期末考重點（水生植物與水中生物、光的現象、水的移動、電路與能源）
+// 包含：重點概念卡（concepts）＋ 期末考互動測驗（quizzes）
+// ============================================================================
+
+const SCIENCE_UNITS_4A = [
+  {
+    id: 'S4A_U1',
+    title: '單元 1｜水的移動（毛細、虹吸與連通管）',
+    short: '💧 水的移動',
+    topics: '毛細現象、虹吸現象、連通管原理',
+    concepts: [
+      {
+        title: '毛細現象',
+        body: '水會沿著物體裡細小的縫隙往上或往四面八方移動，例如衛生紙吸水、毛巾擦乾手、植物的根吸收水分。',
+        tip: '縫隙越細小，水上升的高度通常越高；縫隙越大，上升得越低（但水流速度可能較快）。塑膠袋、玻璃片等沒有細縫的材質不會產生毛細現象。',
+      },
+      {
+        title: '虹吸現象',
+        body: '利用水管裝滿水，把一端放在高處的水族箱、另一端放在低處的水桶，水就會先往上流再往下流出，幫魚缸換水！',
+        tip: '成功條件：1. 水管內必須「裝滿水、沒有空氣」；2. 出水口必須「低於」原本的水面。',
+      },
+      {
+        title: '連通管原理',
+        body: '底部互相連通的容器，裝入水並靜止後，各個管子的水面高度都會一樣高（水平面一致）。',
+        tip: '生活應用：透明軟管水平儀、熱水瓶的水位視窗、茶壺壺嘴與壺身、洗手台 U 型存水彎（防臭）。',
+      },
+    ],
+    quizzes: [
+      {
+        q: '拿四條寬度相同但材質不同的長條紙同時浸入水中，哪一種材質的水上升得最高？',
+        choices: ['有細小縫隙的衛生紙／宣紙', '光滑的塑膠片', '塗滿蠟的蠟紙', '不透水的鋁箔紙'],
+        answer: '有細小縫隙的衛生紙／宣紙',
+        explain: '毛細現象需要有細小縫隙才能讓水沿著縫隙移動，衛生紙與宣紙的纖維縫隙最豐富。',
+      },
+      {
+        q: '將兩片玻璃片緊緊夾在一起，一側夾入一張厚紙片、另一側直接貼合，放入水中會看到什麼現象？',
+        choices: ['縫隙越細的那一側，水上升得越高', '縫隙越寬的那一側，水上升得越高', '兩邊水面完全一樣高', '水完全不會上升'],
+        answer: '縫隙越細的那一側，水上升得越高',
+        explain: '毛細現象中，細縫越小，水柱能上升的高度越高。',
+      },
+      {
+        q: '用一條塑膠軟管幫魚缸換水（虹吸現象），為什麼水一直流不出來？最可能的原因是？',
+        choices: ['水管裡面還有空氣（沒裝滿水），或出水口高於魚缸水面', '魚缸裡的水太乾淨了', '水管太軟了', '房間光線太暗'],
+        answer: '水管裡面還有空氣（沒裝滿水），或出水口高於魚缸水面',
+        explain: '虹吸現象必須滿足兩個條件：管內裝滿水無空氣，且出水口低於進水端水面。',
+      },
+      {
+        q: '熱水瓶側面有一條透明細管，不用打開蓋子就能知道裡面還剩多少水，這是應用哪一個原理？',
+        choices: ['連通管原理', '虹吸現象', '光的折射', '電磁鐵原理'],
+        answer: '連通管原理',
+        explain: '透明水位計與瓶身底部相通，水靜止時兩邊水面等高，這就是連通管原理。',
+      },
+    ],
+  },
+  {
+    id: 'S4A_U2',
+    title: '單元 2｜燈泡亮了（電路、串並聯與導體）',
+    short: '💡 燈泡亮了',
+    topics: '通路/斷路/短路、串聯與並聯、導體與絕緣體',
+    concepts: [
+      {
+        title: '讓燈泡發亮的通路',
+        body: '電線必須分別連接電池的正極（＋）和負極（－），以及燈泡底部的接點與側邊的螺紋金屬處，形成一個完整的封閉迴圈（通路），燈泡才會亮。',
+        tip: '如果電池正負極被電線直接連在一起、沒有經過燈泡，會發生「短路」，電線會發燙且電池很快沒電！',
+      },
+      {
+        title: '電池的串聯 vs 並聯',
+        body: '電池串聯（正接負排一列）：燈泡會更亮，但電力用得較快；電池並聯（正接正、負接負）：燈泡亮度和單顆電池差不多，但可以亮得更久！',
+        tip: '燈泡串聯時，只要拆掉一顆燈泡，另一顆也會熄滅；燈泡並聯時，拆掉一顆，另一顆還是會亮！',
+      },
+      {
+        title: '導體與不良導體（絕緣體）',
+        body: '容易讓電流通過的物品稱為「導體」，例如銅線、鐵釘、鋁箔紙、迴紋針（多為金屬）；不容易導電的稱為「絕緣體」，例如塑膠尺、橡皮擦、木頭、玻璃。',
+        tip: '電線外面包著塑膠皮，就是利用塑膠是絕緣體來保護我們不觸電！',
+      },
+    ],
+    quizzes: [
+      {
+        q: '要讓小燈泡發亮，電線的兩端應該接在燈泡的哪兩個位置？',
+        choices: ['底部的圓形接點與側邊的螺紋金屬處', '兩個都接在玻璃罩上', '兩個都接在底部的圓形接點', '兩個都接在側邊螺紋上'],
+        answer: '底部的圓形接點與側邊的螺紋金屬處',
+        explain: '小燈泡的兩個接點分別是底部接點與側邊螺紋金屬，必須形成完整通路才會亮。',
+      },
+      {
+        q: '將兩顆電池「串聯」起來接一顆小燈泡，和只用一顆電池相比，燈泡會怎麼樣？',
+        choices: ['變得更亮', '變得更暗', '完全不會亮', '亮度完全不變但閃爍'],
+        answer: '變得更亮',
+        explain: '電池串聯（正極接負極）會增加電壓，讓燈泡變得更亮。',
+      },
+      {
+        q: '家裡客廳的電燈關掉時，廚房的電燈依然可以亮著，這代表家裡的電器通常是怎麼連接的？',
+        choices: ['並聯', '串聯', '短路', '斷路'],
+        answer: '並聯',
+        explain: '並聯電路中各個支路互不影響，關掉一個電器，其他電器仍可正常運作。',
+      },
+      {
+        q: '下列哪一組物品全都是「電的良導體」（容易導電）？',
+        choices: ['鐵釘、銅片、鋁箔紙', '橡皮擦、塑膠尺、木筷', '玻璃杯、陶瓷碗、鐵釘', '棉線、橡皮筋、銅線'],
+        answer: '鐵釘、銅片、鋁箔紙',
+        explain: '鐵、銅、鋁等金屬都是良好的導電體；塑膠、橡膠、玻璃、木頭則是不良導體（絕緣體）。',
+      },
+    ],
+  },
+  {
+    id: 'S4A_U3',
+    title: '單元 3｜光的現象（直線前進、反射與折射）',
+    short: '🌈 光的現象',
+    topics: '光的直線前進、鏡面反射、光的折射與彩虹',
+    concepts: [
+      {
+        title: '光的直線前進與影子',
+        body: '光在均勻的空氣或水中會沿著「直線」前進。當光被不透光的物體擋住時，就會在後方形成影子。',
+        tip: '物體越靠近光源，影子會變得越大；物體越遠離光源，影子會越小。',
+      },
+      {
+        title: '光的反射',
+        body: '光照射到鏡子或光滑水面時會改變方向彈回來，這就是「光的反射」。',
+        tip: '生活應用：汽車後照鏡、路口轉角凸面鏡、潛水艇的潛望鏡（裡面有兩片斜放的平面鏡）。',
+      },
+      {
+        title: '光的折射與色散（彩虹）',
+        body: '光從空氣斜射進入水中或玻璃時，前進方向會偏折，稱為「折射」。例如水裡的吸管看起來像折斷、水池看起來比實際淺。',
+        tip: '太陽光經過空中的小水滴發生折射和反射，會色散成紅、橙、黃、綠、藍、靛、紫七種顏色的彩虹！',
+      },
+    ],
+    quizzes: [
+      {
+        q: '把一支鉛筆斜放進裝滿水的透明杯子裡，從側面看覺得鉛筆好像折斷了，這是什麼現象？',
+        choices: ['光的折射', '光的直線前進', '毛細現象', '光的色散'],
+        answer: '光的折射',
+        explain: '光線從水進入空氣時發生偏折，讓眼睛覺得水中的鉛筆位置偏移、像折斷一樣。',
+      },
+      {
+        q: '潛水艇在水面下能看到海面上的船隻，主要是利用潛望鏡裡的鏡子產生什麼現象？',
+        choices: ['光的反射', '光的折射', '光的直線前進消失了', '連通管原理'],
+        answer: '光的反射',
+        explain: '潛望鏡內有兩片成 45 度角的平面鏡，利用光的反射把海面的影像傳到水下。',
+      },
+      {
+        q: '在大太陽下背對著太陽向空中噴水霧，常會看到美麗的彩虹，為什麼要「背對太陽」？',
+        choices: ['讓太陽光從背後射入前方的小水滴，經折射與反射後進入眼睛', '因為面對太陽會太刺眼看不見', '彩虹只會出現在太陽那邊', '背對太陽才會有風'],
+        answer: '讓太陽光從背後射入前方的小水滴，經折射與反射後進入眼睛',
+        explain: '彩虹總是出現在與太陽相反的方向，陽光進入小水滴折射、反射後色散成七彩光芒。',
+      },
+    ],
+  },
+  {
+    id: 'S4A_U4',
+    title: '單元 4｜運輸工具與能源',
+    short: '🚄 運輸與能源',
+    topics: '陸海空交通工具、能源種類與節能減碳',
+    concepts: [
+      {
+        title: '能源的種類',
+        body: '讓交通工具或電器運作的能量來源叫「能源」，包括電力、石油（汽油/柴油）、太陽能、風力、水力等。',
+        tip: '再生能源（太陽能、風力、水力）可重複使用且較環保；石化燃料（煤、石油、天然氣）用完就沒有了，且會排放二氧化碳。',
+      },
+      {
+        title: '節約能源愛地球',
+        body: '多搭乘捷運、公車等大眾運輸工具，短距離改騎腳踏車或走路，隨手關燈、選用節能標章電器，都是愛護地球的好習慣！',
+        tip: '電動車或高鐵使用電力驅動，能減少行駛時直接排放的廢氣。',
+      },
+    ],
+    quizzes: [
+      {
+        q: '下列哪一種能源屬於「取之不盡、較環保」的再生能源？',
+        choices: ['太陽能與風力', '汽油與柴油', '煤炭與石油', '天然氣'],
+        answer: '太陽能與風力',
+        explain: '太陽能、風力與水力屬於再生能源；煤、石油、天然氣則是會耗盡的石化燃料。',
+      },
+      {
+        q: '下列哪一種做法最能達到「節能減碳」的效果？',
+        choices: ['出門多搭乘捷運或公車等大眾運輸工具', '短距離也請爸媽開汽車接送', '冷氣開整天且把窗戶打開', '房間沒人時電燈繼續開著'],
+        answer: '出門多搭乘捷運或公車等大眾運輸工具',
+        explain: '搭乘大眾運輸工具可以大幅減少每人平均消耗的能源與二氧化碳排放。',
+      },
+    ],
+  },
+];
+
+// === curriculum-social.js ===
+// ============================================================================
+// 台灣 108 課綱 四上社會科期末考重點（家鄉的開發、產業生活、風俗節慶、環境與永續）
+// 包含：重點概念卡（concepts）＋ 期末考互動測驗（quizzes）
+// ============================================================================
+
+const SOCIAL_UNITS_4A = [
+  {
+    id: 'SO4A_U1',
+    title: '單元 1｜家鄉的開發與地名故事',
+    short: '🏯 家鄉開發與地名',
+    topics: '原住民族與漢人先民、地名由來、古蹟與水圳',
+    concepts: [
+      {
+        title: '家鄉地名的由來',
+        body: '許多台灣地名都藏著先民生活的線索，可能和「地形景觀」、「動植物」、「開墾方式」或「原住民族語音譯」有關。',
+        tip: '例如：「大坪林」因過去是平坦的樹林地而得名；「艋舺」來自凱達格蘭族語（獨木舟聚集處）；「新竹」以前叫「竹塹」。',
+      },
+      {
+        title: '水圳與農田開發',
+        body: '先民開墾荒地時，需要充足的水源灌溉農田，因此合力修築水圳，例如新店與台北一帶著名的「瑠公圳」。',
+        tip: '有水圳的地方就能種出更多稻米，人口也會跟著聚集形成聚落與市集！',
+      },
+      {
+        title: '愛護家鄉的古蹟與老街',
+        body: '寺廟、老街、砲臺、書院等古蹟見證了家鄉的發展歷史，我們參觀時不亂塗鴉、不觸摸脆弱文物，共同保存文化資產。',
+        tip: '想了解家鄉歷史，可以訪問長輩、參觀地方文物館或查閱老照片。',
+      },
+    ],
+    quizzes: [
+      {
+        q: '先民開墾家鄉時常修築「水圳」（例如新店與台北的瑠公圳），最主要的用途是什麼？',
+        choices: ['引水灌溉農田，種植稻米等作物', '用來舉辦划龍舟比賽', '專門用來發電', '當作地下道躲避颱風'],
+        answer: '引水灌溉農田，種植稻米等作物',
+        explain: '農業時代水源最重要，修築水圳能穩定灌溉農田、促進聚落發展。',
+      },
+      {
+        q: '台北萬華的舊名「艋舺」、宜蘭的「噶瑪蘭」，這類地名主要源自於什麼？',
+        choices: ['台灣原住民族的語言音譯', '荷蘭人的姓氏', '當地的工廠名稱', '現代捷運站編號'],
+        answer: '台灣原住民族的語言音譯',
+        explain: '台灣許多早期地名是原住民族語的音譯，見證了原住民族最早在這片土地生活的歷史。',
+      },
+      {
+        q: '參觀家鄉的百年古蹟或寺廟時，下列哪一種行為才是正確的守護方式？',
+        choices: ['遵守參觀規定，不隨意觸摸或刻字留念', '在石柱上簽名表示到此一遊', '把地上的小石磚撿回家收藏', '在古蹟牆邊大聲奔跑推擠'],
+        answer: '遵守參觀規定，不隨意觸摸或刻字留念',
+        explain: '古蹟是珍貴的文化資產，不觸摸、不破壞、保持整潔才能讓後代也看得到。',
+      },
+    ],
+  },
+  {
+    id: 'SO4A_U2',
+    title: '單元 2｜家鄉的產業與生活',
+    short: '🌾 產業與交通',
+    topics: '農林漁牧業、工商業與服務業、產業轉型',
+    concepts: [
+      {
+        title: '家鄉的三大產業類型',
+        body: '1. 農林漁牧業（第一級產業）：種稻、種茶、捕魚、畜牧。\n2. 工業與製造業（第二級產業）：把原料加工製成產品，如食品工廠、科技電子廠。\n3. 服務業與商業（第三級產業）：商店、餐飲、運輸、醫療、觀光旅遊。',
+        tip: '新北市坪林、新店山區適合種茶；沿海漁港發展漁業與觀光魚市；市區則以商業與服務業為主。',
+      },
+      {
+        title: '交通與產業轉型',
+        body: '隨著公路、鐵路、捷運越來越方便，農產品能快速運到各地銷售；許多傳統農場也轉型成「觀光工廠」或「休閒農場」，結合體驗活動吸引遊客！',
+        tip: '產銷履歷與網路購物讓小農的好產品也能直接送到消費者手上。',
+      },
+    ],
+    quizzes: [
+      {
+        q: '老師傅把採收來的茶葉經過揉捻、烘焙製成好喝的包種茶包裝販售，這屬於哪一種產業活動？',
+        choices: ['加工製造業（第二級產業）', '漁業（第一級產業）', '礦業', '航空運輸業'],
+        answer: '加工製造業（第二級產業）',
+        explain: '將農產品原料加工製成商品，屬於製造業；若開設茶行門市接待客人，則屬於商業／服務業。',
+      },
+      {
+        q: '為了讓傳統產業更有活力，許多果園或工廠開放民眾體驗採果、DIY 做餅乾，這叫做什麼？',
+        choices: ['產業轉型與觀光結合', '放棄原本的產業', '減少商品品質', '只賣給外國人'],
+        answer: '產業轉型與觀光結合',
+        explain: '結合體驗與觀光的「休閒農業」與「觀光工廠」，能替家鄉帶來更多元收入。',
+      },
+      {
+        q: '下列哪一項交通建設最能幫助我們迅速往返台灣南北各大城市？',
+        choices: ['台灣高鐵與高速公路', '公園裡的腳踏車道', '社區裡的小巷弄', '溪流上的獨木舟'],
+        answer: '台灣高鐵與高速公路',
+        explain: '高鐵與國道高速公路縮短了城鄉距離，帶動商業交流與觀光發展。',
+      },
+    ],
+  },
+  {
+    id: 'SO4A_U3',
+    title: '單元 3｜家鄉的風俗、節慶與多元文化',
+    short: '🏮 風俗與節慶',
+    topics: '傳統歲時節慶、廟宇信仰、多元文化尊重',
+    concepts: [
+      {
+        title: '傳統節慶與習俗',
+        body: '春節（貼春聯、領紅包、圍爐）、元宵節（提燈籠、猜燈謎）、清明節（掃墓慎終追遠）、端午節（包粽子、划龍舟）、中秋節（賞月、吃月餅）、冬至（吃湯圓）。',
+        tip: '這些節慶多半依照「農曆」日期計算，和農業社會的四季作息息息相關！',
+      },
+      {
+        title: '尊重多元文化',
+        body: '家鄉裡除了閩南、客家與原住民族（如泰雅族、阿美族豐年祭），還有許多來自東南亞與世界各地的新住民朋友，帶來豐富的美食、服飾與節慶（如潑水節、開齋節）。',
+        tip: '面對不同文化習俗，我們應該抱持「好奇、尊重、欣賞、包容」的態度。',
+      },
+    ],
+    quizzes: [
+      {
+        q: '下列哪一個傳統節日與習俗的配對「完全正確」？',
+        choices: ['端午節 — 吃粽子、划龍舟', '中秋節 — 貼春聯、領壓歲錢', '元宵節 — 掃墓祭祖', '清明節 — 吃湯圓、賞月亮'],
+        answer: '端午節 — 吃粽子、划龍舟',
+        explain: '春節貼春聯圍爐、元宵節賞花燈、清明節掃墓、端午節吃粽子划龍舟、中秋節賞月、冬至吃湯圓。',
+      },
+      {
+        q: '台灣原住民族有許多極具特色的祭典，下列哪一項是阿美族感謝祖靈與慶祝收穫的重要祭典？',
+        choices: ['豐年祭', '潑水節', '感恩節', '萬聖節'],
+        answer: '豐年祭',
+        explain: '阿美族「豐年祭」感謝神靈庇佑農作豐收，並凝聚部落族人情感。',
+      },
+      {
+        q: '班上轉來一位來自越南的新住民同學，分享家鄉特別的節慶食物，我們應該怎麼做？',
+        choices: ['開心認識並尊重不同國家的文化特色', '笑他的食物和我們不一樣', '要求他以後只能吃台灣食物', '完全不理會他'],
+        answer: '開心認識並尊重不同國家的文化特色',
+        explain: '多元文化讓家鄉更豐富，尊重與欣賞彼此的文化是現代好公民的表現。',
+      },
+    ],
+  },
+  {
+    id: 'SO4A_U4',
+    title: '單元 4｜認識家鄉環境與守護家園',
+    short: '🌿 家鄉環境守護',
+    topics: '地形氣候與生活、環境問題、永續愛護家鄉',
+    concepts: [
+      {
+        title: '地形與生活的關係',
+        body: '台灣地形多樣，有平原、盆地（如台北盆地）、台地、丘陵與山地。平原與盆地交通方便、人口密集；山地與丘陵則適合發展茶園、森林遊樂區。',
+        tip: '台灣夏季常有颱風與豪雨，住在山坡地或河邊要特別注意水土保持與防洪安全。',
+      },
+      {
+        title: '守護家鄉的環境行動',
+        body: '減少使用一次性塑膠製品、確實做好資源回收與垃圾分類、愛惜河川不亂丟垃圾、參與社區淨灘或植樹，都是我們從四年級就能做到的守護行動！',
+        tip: '看到家鄉有環境汙染或公共設施損壞時，可以告訴師長或撥打市民專線（如 1999）反映。',
+      },
+    ],
+    quizzes: [
+      {
+        q: '新店與台北市區主要位於哪一種地形上，因此人口密集、商業與交通十分發達？',
+        choices: ['盆地（台北盆地）', '高山山頂', '沙漠地形', '珊瑚礁島'],
+        answer: '盆地（台北盆地）',
+        explain: '台北盆地四周被山丘環繞、中間地勢平坦且有淡水河流域經過，適合聚落與都市發展。',
+      },
+      {
+        q: '身為四年級的小公民，下列哪一項是平時就能做到「愛護家鄉環境」的行動？',
+        choices: ['自備環保杯與購物袋，確實做好垃圾分類', '把喝完的飲料罐隨手丟進排水溝', '每次買東西都要拿好幾個塑膠袋', '在公園草地摘折花木'],
+        answer: '自備環保杯與購物袋，確實做好垃圾分類',
+        explain: '從日常生活減塑與資源回收做起，就能減少家鄉的環境負擔。',
+      },
+    ],
+  },
+];
 
 // === canvas-engine.js ===
 // ============================================================================
@@ -5382,6 +5943,8 @@ const gdrive = new GoogleDriveSync();
 
 
 
+
+
 // Runtime UI state
 let activeTab = 'home';
 let activeMathUnit = 'M4A_U6';
@@ -5396,6 +5959,13 @@ let activeVocabQuizIndex = 0;
 let activeQuizIndex = 0;
 let chineseCanvas = null;
 
+let activeScienceUnitId = 'S4A_U1';
+let activeScienceQuizIdx = 0;
+let activeSocialUnitId = 'SO4A_U1';
+let activeSocialQuizIdx = 0;
+
+const FONT_SCALES = [1, 1.15, 1.3, 1.45];
+
 let openRouterModels = [...FALLBACK_OPENROUTER_MODELS];
 let openRouterModelsSource = 'fallback';
 
@@ -5403,6 +5973,17 @@ let activeWardrobeCat = 'headwear';
 let activeRemedyNode = null;
 let activeRemedyQ = null;
 let remedyStreak = 0;
+
+function applyFontScale(scale) {
+  const num = Number(scale) || 1.15;
+  document.documentElement.style.fontSize = `${Math.round(16 * num)}px`;
+  const pct = Math.round(num * 100);
+  const hudLabel = document.getElementById('hud-font-label');
+  if (hudLabel) hudLabel.textContent = `${pct}%`;
+  document.querySelectorAll('#parent-font-scale-group [data-scale]').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.scale) === num);
+  });
+}
 
 // ----------------------------------------------------------------------------
 // Toast & Badge Celebration
@@ -5569,6 +6150,54 @@ function renderHome() {
       switchTab('chinese');
     });
   });
+
+  // Science units quick list
+  const sciList = document.getElementById('home-science-units');
+  if (sciList) {
+    sciList.innerHTML = SCIENCE_UNITS_4A.map((u) => {
+      const m = s.mastery[u.id];
+      const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+      return `
+        <div class="unit-mini-item" data-jump-sci="${u.id}">
+          <div>
+            <div class="unit-mini-title">${u.title}</div>
+            <div class="unit-mini-sub">${u.topics}</div>
+          </div>
+          <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+        </div>
+      `;
+    }).join('');
+    sciList.querySelectorAll('[data-jump-sci]').forEach((el) => {
+      el.addEventListener('click', () => {
+        selectScienceUnit(el.dataset.jumpSci);
+        switchTab('science');
+      });
+    });
+  }
+
+  // Social units quick list
+  const socList = document.getElementById('home-social-units');
+  if (socList) {
+    socList.innerHTML = SOCIAL_UNITS_4A.map((u) => {
+      const m = s.mastery[u.id];
+      const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+      return `
+        <div class="unit-mini-item" data-jump-soc="${u.id}">
+          <div>
+            <div class="unit-mini-title">${u.title}</div>
+            <div class="unit-mini-sub">${u.topics}</div>
+          </div>
+          <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+        </div>
+      `;
+    }).join('');
+    socList.querySelectorAll('[data-jump-soc]').forEach((el) => {
+      el.addEventListener('click', () => {
+        selectSocialUnit(el.dataset.jumpSoc);
+        switchTab('social');
+      });
+    });
+  }
 
   // Badges preview
   const badgePrev = document.getElementById('home-badges-preview');
@@ -6338,15 +6967,215 @@ function renderStudio() {
 }
 
 // ----------------------------------------------------------------------------
+// Science & Social Studies Views (自然 & 社會)
+// ----------------------------------------------------------------------------
+function renderScienceUnitBar() {
+  const bar = document.getElementById('science-unit-bar');
+  if (!bar) return;
+  bar.innerHTML = SCIENCE_UNITS_4A.map((u) => `
+    <button class="unit-pill ${activeScienceUnitId === u.id ? 'active' : ''}" data-sci-unit="${u.id}" type="button">${u.short}</button>
+  `).join('');
+  bar.querySelectorAll('[data-sci-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => selectScienceUnit(btn.dataset.sciUnit));
+  });
+}
+
+function selectScienceUnit(unitId) {
+  activeScienceUnitId = unitId;
+  activeScienceQuizIdx = 0;
+  renderScienceUnitBar();
+
+  const unit = SCIENCE_UNITS_4A.find((u) => u.id === unitId) || SCIENCE_UNITS_4A[0];
+  document.getElementById('sci-unit-title').textContent = unit.title;
+  document.getElementById('sci-unit-topics').textContent = unit.topics;
+  document.getElementById('sci-concepts-list').innerHTML = unit.concepts.map((c) => `
+    <div class="concept-card">
+      <div class="concept-card-title">🔬 ${c.title}</div>
+      <div class="concept-card-body">${c.body}</div>
+      <div class="concept-card-tip">💡 重點提醒：${c.tip}</div>
+    </div>
+  `).join('');
+
+  renderScienceQuiz();
+}
+
+function renderScienceQuiz() {
+  const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
+  const quiz = unit.quizzes[activeScienceQuizIdx % unit.quizzes.length];
+  document.getElementById('sci-quiz-prompt').textContent = quiz.q;
+  document.getElementById('sci-feedback-box').style.display = 'none';
+
+  const wrap = document.getElementById('sci-quiz-choices');
+  wrap.innerHTML = quiz.choices.map((c) => `
+    <button class="choice-btn" data-sci-ans="${c}" type="button">${c}</button>
+  `).join('');
+
+  wrap.querySelectorAll('.choice-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ok = btn.dataset.sciAns === quiz.answer;
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      store.recordAttempt({
+        nodeId: unit.id,
+        correct: ok,
+        subject: 'science',
+        errorReason: quiz.explain,
+      });
+      if (ok) {
+        store.addCoins(15, 12);
+        showToast('🔬 自然答對囉！獲得 15 星星幣！');
+        checkAndCelebrateBadges();
+      }
+      document.getElementById('sci-feedback-box').style.display = 'flex';
+      setBuddyMood('sci-buddy-avatar', ok ? 'cheering' : 'encourage');
+      document.getElementById('sci-ai-tag').textContent = ok ? '🎉 答對了！' : '💡 觀念解析';
+      document.getElementById('sci-feedback-text').textContent =
+        `${ok ? '太棒了，自然觀念好清楚！' : `正確答案是「${quiz.answer}」喔！`}\n📖 解析：${quiz.explain}`;
+      renderHUD();
+    });
+  });
+}
+
+async function handleScienceAIExplain() {
+  const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
+  const quiz = unit.quizzes[activeScienceQuizIdx % unit.quizzes.length];
+  const btn = document.getElementById('sci-ai-btn');
+  const box = document.getElementById('sci-feedback-box');
+  btn.disabled = true;
+  box.style.display = 'flex';
+  setBuddyMood('sci-buddy-avatar', 'thinking');
+  document.getElementById('sci-ai-tag').textContent = 'AI 思考中…';
+  document.getElementById('sci-feedback-text').textContent = '自然小老師正在找生活中的有趣實驗例子… 🔬✨';
+
+  const res = await requestAIFeedback({
+    taskType: 'chinese_vocab',
+    promptText: `台灣國小四年級自然科「${unit.title}」題目：${quiz.q}\n標準解析：${quiz.explain}\n請用四年級小朋友聽得懂的比喻和生活中的小實驗例子，溫柔講解背後的科學原理！`,
+    imageDataUrl: null,
+    settings: store.state.settings,
+    offlineFallback: {
+      mood: 'happy',
+      feedback: `🔬 科學小整理：\n${quiz.explain}\n\n（於家長後台接上 OpenRouter API Key 後，AI 老師還能為你舉更多生活實驗例子喔！）`,
+      stepCheck: '離線自然解析',
+      suggestedPrereq: null,
+    },
+  });
+
+  setBuddyMood('sci-buddy-avatar', res.mood || 'happy');
+  document.getElementById('sci-ai-tag').textContent =
+    res.mode === 'live_openrouter' ? `🤖 ${res.modelUsed || 'OpenRouter'}` : '☁️ 自然小幫手';
+  document.getElementById('sci-feedback-text').textContent = res.feedback;
+  btn.disabled = false;
+}
+
+function renderSocialUnitBar() {
+  const bar = document.getElementById('social-unit-bar');
+  if (!bar) return;
+  bar.innerHTML = SOCIAL_UNITS_4A.map((u) => `
+    <button class="unit-pill ${activeSocialUnitId === u.id ? 'active' : ''}" data-soc-unit="${u.id}" type="button">${u.short}</button>
+  `).join('');
+  bar.querySelectorAll('[data-soc-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => selectSocialUnit(btn.dataset.socUnit));
+  });
+}
+
+function selectSocialUnit(unitId) {
+  activeSocialUnitId = unitId;
+  activeSocialQuizIdx = 0;
+  renderSocialUnitBar();
+
+  const unit = SOCIAL_UNITS_4A.find((u) => u.id === unitId) || SOCIAL_UNITS_4A[0];
+  document.getElementById('soc-unit-title').textContent = unit.title;
+  document.getElementById('soc-unit-topics').textContent = unit.topics;
+  document.getElementById('soc-concepts-list').innerHTML = unit.concepts.map((c) => `
+    <div class="concept-card">
+      <div class="concept-card-title">🗺️ ${c.title}</div>
+      <div class="concept-card-body">${c.body}</div>
+      <div class="concept-card-tip">💡 重點提醒：${c.tip}</div>
+    </div>
+  `).join('');
+
+  renderSocialQuiz();
+}
+
+function renderSocialQuiz() {
+  const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
+  const quiz = unit.quizzes[activeSocialQuizIdx % unit.quizzes.length];
+  document.getElementById('soc-quiz-prompt').textContent = quiz.q;
+  document.getElementById('soc-feedback-box').style.display = 'none';
+
+  const wrap = document.getElementById('soc-quiz-choices');
+  wrap.innerHTML = quiz.choices.map((c) => `
+    <button class="choice-btn" data-soc-ans="${c}" type="button">${c}</button>
+  `).join('');
+
+  wrap.querySelectorAll('.choice-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ok = btn.dataset.socAns === quiz.answer;
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      store.recordAttempt({
+        nodeId: unit.id,
+        correct: ok,
+        subject: 'social',
+        errorReason: quiz.explain,
+      });
+      if (ok) {
+        store.addCoins(15, 12);
+        showToast('🗺️ 社會答對囉！獲得 15 星星幣！');
+        checkAndCelebrateBadges();
+      }
+      document.getElementById('soc-feedback-box').style.display = 'flex';
+      setBuddyMood('soc-buddy-avatar', ok ? 'cheering' : 'encourage');
+      document.getElementById('soc-ai-tag').textContent = ok ? '🎉 答對了！' : '💡 觀念解析';
+      document.getElementById('soc-feedback-text').textContent =
+        `${ok ? '太厲害了，家鄉小博士就是你！' : `正確答案是「${quiz.answer}」喔！`}\n📖 解析：${quiz.explain}`;
+      renderHUD();
+    });
+  });
+}
+
+async function handleSocialAIExplain() {
+  const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
+  const quiz = unit.quizzes[activeSocialQuizIdx % unit.quizzes.length];
+  const btn = document.getElementById('soc-ai-btn');
+  const box = document.getElementById('soc-feedback-box');
+  btn.disabled = true;
+  box.style.display = 'flex';
+  setBuddyMood('soc-buddy-avatar', 'thinking');
+  document.getElementById('soc-ai-tag').textContent = 'AI 思考中…';
+  document.getElementById('soc-feedback-text').textContent = '社會小老師正在翻閱台灣家鄉故事書… 🗺️✨';
+
+  const res = await requestAIFeedback({
+    taskType: 'chinese_vocab',
+    promptText: `台灣國小四年級社會科「${unit.title}」題目：${quiz.q}\n標準解析：${quiz.explain}\n請用四年級小朋友聽得懂的方式，結合台灣或新北市新店在地的故事與生活經驗，講解這個社會觀念！`,
+    imageDataUrl: null,
+    settings: store.state.settings,
+    offlineFallback: {
+      mood: 'happy',
+      feedback: `🗺️ 社會小整理：\n${quiz.explain}\n\n（於家長後台接上 OpenRouter API Key 後，AI 老師還能為你講更多台灣家鄉故事喔！）`,
+      stepCheck: '離線社會解析',
+      suggestedPrereq: null,
+    },
+  });
+
+  setBuddyMood('soc-buddy-avatar', res.mood || 'happy');
+  document.getElementById('soc-ai-tag').textContent =
+    res.mode === 'live_openrouter' ? `🤖 ${res.modelUsed || 'OpenRouter'}` : '☁️ 社會小幫手';
+  document.getElementById('soc-feedback-text').textContent = res.feedback;
+  btn.disabled = false;
+}
+
+// ----------------------------------------------------------------------------
 // Parent Dashboard
 // ----------------------------------------------------------------------------
 function renderParentDashboard() {
   const s = store.state;
+  applyFontScale(s.settings.fontScale || 1.15);
 
   // 1. Heatmap
   const allNodes = [
     ...MATH_UNITS_4A.map((u) => ({ id: u.id, label: `四上數學｜${u.title}` })),
     ...CHINESE_LESSONS_4A.map((l) => ({ id: l.id, label: `四上國語｜${l.title}` })),
+    ...SCIENCE_UNITS_4A.map((u) => ({ id: u.id, label: `四上自然｜${u.title}` })),
+    ...SOCIAL_UNITS_4A.map((u) => ({ id: u.id, label: `四上社會｜${u.title}` })),
     ...PREREQ_NODES.map((p) => ({ id: p.id, label: `${p.gradeLabel}｜${p.title}` })),
   ];
 
@@ -6515,9 +7344,20 @@ function initApp() {
   document.getElementById('home-avatar-stage').addEventListener('click', () => switchTab('studio'));
   document.getElementById('quick-go-math').addEventListener('click', () => switchTab('math'));
   document.getElementById('quick-go-chinese').addEventListener('click', () => switchTab('chinese'));
+  document.getElementById('quick-go-science')?.addEventListener('click', () => switchTab('science'));
+  document.getElementById('quick-go-social')?.addEventListener('click', () => switchTab('social'));
   document.getElementById('quick-go-studio').addEventListener('click', () => switchTab('studio'));
   document.getElementById('home-view-all-badges').addEventListener('click', () => switchTab('studio'));
   document.getElementById('hud-sync-btn').addEventListener('click', syncToGoogleDrive);
+  document.getElementById('hud-font-btn')?.addEventListener('click', () => {
+    const cur = Number(store.state.settings.fontScale) || 1.15;
+    const idx = FONT_SCALES.indexOf(cur);
+    const next = FONT_SCALES[(idx + 1) % FONT_SCALES.length];
+    store.state.settings.fontScale = next;
+    store.save();
+    applyFontScale(next);
+    showToast(`🔤 字體大小已切換為 ${Math.round(next * 100)}%`);
+  });
 
   // Init Math Scratchpad Canvas
   mathScratchpad = new HandwritingCanvas(document.getElementById('math-scratchpad'), {
@@ -6779,12 +7619,38 @@ function initApp() {
     showToast(`➕ 已加入 ${chars.length} 個自訂生字到康軒國語生字簿！`);
   });
 
+  // Science & Social listeners
+  document.getElementById('sci-next-btn')?.addEventListener('click', () => {
+    activeScienceQuizIdx += 1;
+    renderScienceQuiz();
+  });
+  document.getElementById('sci-ai-btn')?.addEventListener('click', handleScienceAIExplain);
+  document.getElementById('soc-next-btn')?.addEventListener('click', () => {
+    activeSocialQuizIdx += 1;
+    renderSocialQuiz();
+  });
+  document.getElementById('soc-ai-btn')?.addEventListener('click', handleSocialAIExplain);
+
+  // Parent font scale buttons
+  document.querySelectorAll('#parent-font-scale-group [data-scale]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = Number(btn.dataset.scale) || 1.15;
+      store.state.settings.fontScale = next;
+      store.save();
+      applyFontScale(next);
+      showToast(`🔤 全站字體已調整為 ${Math.round(next * 100)}%`);
+    });
+  });
+
   // Initial renders
+  applyFontScale(store.state.settings.fontScale || 1.15);
   renderHUD();
   renderHome();
   renderMathUnitBar();
   loadNewMathQuestion();
   selectChineseLesson('C4A_L7');
+  selectScienceUnit('S4A_U1');
+  selectSocialUnit('SO4A_U1');
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

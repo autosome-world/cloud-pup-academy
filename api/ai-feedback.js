@@ -74,7 +74,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       mode: 'no_api_key',
       error: 'NO_API_KEY',
-      message: '伺服器尚未設定 OPENROUTER_API_KEY 環境變數。請至 Vercel 設定，或在「家長後台」暫時輸入 Key 測試。',
+      message: '伺服器尚未讀到 OPENROUTER_API_KEY 環境變數。若剛在 Vercel 新增，請務必到 Deployments → 右側「⋯」→ Redeploy 重新部署才會生效；或先於「家長後台」填入 Key 直連。',
     });
   }
 

@@ -17,6 +17,8 @@ import {
   CHINESE_REMEDY_NODES,
   getAllChineseChars,
 } from './curriculum-chinese.js';
+import { SCIENCE_UNITS_4A } from './curriculum-science.js';
+import { SOCIAL_UNITS_4A } from './curriculum-social.js';
 import { HandwritingCanvas } from './canvas-engine.js';
 import {
   DEFAULT_OPENROUTER_MODEL,
@@ -41,6 +43,13 @@ let activeVocabQuizIndex = 0;
 let activeQuizIndex = 0;
 let chineseCanvas = null;
 
+let activeScienceUnitId = 'S4A_U1';
+let activeScienceQuizIdx = 0;
+let activeSocialUnitId = 'SO4A_U1';
+let activeSocialQuizIdx = 0;
+
+const FONT_SCALES = [1, 1.15, 1.3, 1.45];
+
 let openRouterModels = [...FALLBACK_OPENROUTER_MODELS];
 let openRouterModelsSource = 'fallback';
 
@@ -48,6 +57,17 @@ let activeWardrobeCat = 'headwear';
 let activeRemedyNode = null;
 let activeRemedyQ = null;
 let remedyStreak = 0;
+
+function applyFontScale(scale) {
+  const num = Number(scale) || 1.15;
+  document.documentElement.style.fontSize = `${Math.round(16 * num)}px`;
+  const pct = Math.round(num * 100);
+  const hudLabel = document.getElementById('hud-font-label');
+  if (hudLabel) hudLabel.textContent = `${pct}%`;
+  document.querySelectorAll('#parent-font-scale-group [data-scale]').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.scale) === num);
+  });
+}
 
 // ----------------------------------------------------------------------------
 // Toast & Badge Celebration
@@ -214,6 +234,54 @@ function renderHome() {
       switchTab('chinese');
     });
   });
+
+  // Science units quick list
+  const sciList = document.getElementById('home-science-units');
+  if (sciList) {
+    sciList.innerHTML = SCIENCE_UNITS_4A.map((u) => {
+      const m = s.mastery[u.id];
+      const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+      return `
+        <div class="unit-mini-item" data-jump-sci="${u.id}">
+          <div>
+            <div class="unit-mini-title">${u.title}</div>
+            <div class="unit-mini-sub">${u.topics}</div>
+          </div>
+          <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+        </div>
+      `;
+    }).join('');
+    sciList.querySelectorAll('[data-jump-sci]').forEach((el) => {
+      el.addEventListener('click', () => {
+        selectScienceUnit(el.dataset.jumpSci);
+        switchTab('science');
+      });
+    });
+  }
+
+  // Social units quick list
+  const socList = document.getElementById('home-social-units');
+  if (socList) {
+    socList.innerHTML = SOCIAL_UNITS_4A.map((u) => {
+      const m = s.mastery[u.id];
+      const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+      return `
+        <div class="unit-mini-item" data-jump-soc="${u.id}">
+          <div>
+            <div class="unit-mini-title">${u.title}</div>
+            <div class="unit-mini-sub">${u.topics}</div>
+          </div>
+          <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+        </div>
+      `;
+    }).join('');
+    socList.querySelectorAll('[data-jump-soc]').forEach((el) => {
+      el.addEventListener('click', () => {
+        selectSocialUnit(el.dataset.jumpSoc);
+        switchTab('social');
+      });
+    });
+  }
 
   // Badges preview
   const badgePrev = document.getElementById('home-badges-preview');
@@ -983,15 +1051,215 @@ function renderStudio() {
 }
 
 // ----------------------------------------------------------------------------
+// Science & Social Studies Views (自然 & 社會)
+// ----------------------------------------------------------------------------
+function renderScienceUnitBar() {
+  const bar = document.getElementById('science-unit-bar');
+  if (!bar) return;
+  bar.innerHTML = SCIENCE_UNITS_4A.map((u) => `
+    <button class="unit-pill ${activeScienceUnitId === u.id ? 'active' : ''}" data-sci-unit="${u.id}" type="button">${u.short}</button>
+  `).join('');
+  bar.querySelectorAll('[data-sci-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => selectScienceUnit(btn.dataset.sciUnit));
+  });
+}
+
+function selectScienceUnit(unitId) {
+  activeScienceUnitId = unitId;
+  activeScienceQuizIdx = 0;
+  renderScienceUnitBar();
+
+  const unit = SCIENCE_UNITS_4A.find((u) => u.id === unitId) || SCIENCE_UNITS_4A[0];
+  document.getElementById('sci-unit-title').textContent = unit.title;
+  document.getElementById('sci-unit-topics').textContent = unit.topics;
+  document.getElementById('sci-concepts-list').innerHTML = unit.concepts.map((c) => `
+    <div class="concept-card">
+      <div class="concept-card-title">🔬 ${c.title}</div>
+      <div class="concept-card-body">${c.body}</div>
+      <div class="concept-card-tip">💡 重點提醒：${c.tip}</div>
+    </div>
+  `).join('');
+
+  renderScienceQuiz();
+}
+
+function renderScienceQuiz() {
+  const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
+  const quiz = unit.quizzes[activeScienceQuizIdx % unit.quizzes.length];
+  document.getElementById('sci-quiz-prompt').textContent = quiz.q;
+  document.getElementById('sci-feedback-box').style.display = 'none';
+
+  const wrap = document.getElementById('sci-quiz-choices');
+  wrap.innerHTML = quiz.choices.map((c) => `
+    <button class="choice-btn" data-sci-ans="${c}" type="button">${c}</button>
+  `).join('');
+
+  wrap.querySelectorAll('.choice-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ok = btn.dataset.sciAns === quiz.answer;
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      store.recordAttempt({
+        nodeId: unit.id,
+        correct: ok,
+        subject: 'science',
+        errorReason: quiz.explain,
+      });
+      if (ok) {
+        store.addCoins(15, 12);
+        showToast('🔬 自然答對囉！獲得 15 星星幣！');
+        checkAndCelebrateBadges();
+      }
+      document.getElementById('sci-feedback-box').style.display = 'flex';
+      setBuddyMood('sci-buddy-avatar', ok ? 'cheering' : 'encourage');
+      document.getElementById('sci-ai-tag').textContent = ok ? '🎉 答對了！' : '💡 觀念解析';
+      document.getElementById('sci-feedback-text').textContent =
+        `${ok ? '太棒了，自然觀念好清楚！' : `正確答案是「${quiz.answer}」喔！`}\n📖 解析：${quiz.explain}`;
+      renderHUD();
+    });
+  });
+}
+
+async function handleScienceAIExplain() {
+  const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
+  const quiz = unit.quizzes[activeScienceQuizIdx % unit.quizzes.length];
+  const btn = document.getElementById('sci-ai-btn');
+  const box = document.getElementById('sci-feedback-box');
+  btn.disabled = true;
+  box.style.display = 'flex';
+  setBuddyMood('sci-buddy-avatar', 'thinking');
+  document.getElementById('sci-ai-tag').textContent = 'AI 思考中…';
+  document.getElementById('sci-feedback-text').textContent = '自然小老師正在找生活中的有趣實驗例子… 🔬✨';
+
+  const res = await requestAIFeedback({
+    taskType: 'chinese_vocab',
+    promptText: `台灣國小四年級自然科「${unit.title}」題目：${quiz.q}\n標準解析：${quiz.explain}\n請用四年級小朋友聽得懂的比喻和生活中的小實驗例子，溫柔講解背後的科學原理！`,
+    imageDataUrl: null,
+    settings: store.state.settings,
+    offlineFallback: {
+      mood: 'happy',
+      feedback: `🔬 科學小整理：\n${quiz.explain}\n\n（於家長後台接上 OpenRouter API Key 後，AI 老師還能為你舉更多生活實驗例子喔！）`,
+      stepCheck: '離線自然解析',
+      suggestedPrereq: null,
+    },
+  });
+
+  setBuddyMood('sci-buddy-avatar', res.mood || 'happy');
+  document.getElementById('sci-ai-tag').textContent =
+    res.mode === 'live_openrouter' ? `🤖 ${res.modelUsed || 'OpenRouter'}` : '☁️ 自然小幫手';
+  document.getElementById('sci-feedback-text').textContent = res.feedback;
+  btn.disabled = false;
+}
+
+function renderSocialUnitBar() {
+  const bar = document.getElementById('social-unit-bar');
+  if (!bar) return;
+  bar.innerHTML = SOCIAL_UNITS_4A.map((u) => `
+    <button class="unit-pill ${activeSocialUnitId === u.id ? 'active' : ''}" data-soc-unit="${u.id}" type="button">${u.short}</button>
+  `).join('');
+  bar.querySelectorAll('[data-soc-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => selectSocialUnit(btn.dataset.socUnit));
+  });
+}
+
+function selectSocialUnit(unitId) {
+  activeSocialUnitId = unitId;
+  activeSocialQuizIdx = 0;
+  renderSocialUnitBar();
+
+  const unit = SOCIAL_UNITS_4A.find((u) => u.id === unitId) || SOCIAL_UNITS_4A[0];
+  document.getElementById('soc-unit-title').textContent = unit.title;
+  document.getElementById('soc-unit-topics').textContent = unit.topics;
+  document.getElementById('soc-concepts-list').innerHTML = unit.concepts.map((c) => `
+    <div class="concept-card">
+      <div class="concept-card-title">🗺️ ${c.title}</div>
+      <div class="concept-card-body">${c.body}</div>
+      <div class="concept-card-tip">💡 重點提醒：${c.tip}</div>
+    </div>
+  `).join('');
+
+  renderSocialQuiz();
+}
+
+function renderSocialQuiz() {
+  const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
+  const quiz = unit.quizzes[activeSocialQuizIdx % unit.quizzes.length];
+  document.getElementById('soc-quiz-prompt').textContent = quiz.q;
+  document.getElementById('soc-feedback-box').style.display = 'none';
+
+  const wrap = document.getElementById('soc-quiz-choices');
+  wrap.innerHTML = quiz.choices.map((c) => `
+    <button class="choice-btn" data-soc-ans="${c}" type="button">${c}</button>
+  `).join('');
+
+  wrap.querySelectorAll('.choice-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ok = btn.dataset.socAns === quiz.answer;
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      store.recordAttempt({
+        nodeId: unit.id,
+        correct: ok,
+        subject: 'social',
+        errorReason: quiz.explain,
+      });
+      if (ok) {
+        store.addCoins(15, 12);
+        showToast('🗺️ 社會答對囉！獲得 15 星星幣！');
+        checkAndCelebrateBadges();
+      }
+      document.getElementById('soc-feedback-box').style.display = 'flex';
+      setBuddyMood('soc-buddy-avatar', ok ? 'cheering' : 'encourage');
+      document.getElementById('soc-ai-tag').textContent = ok ? '🎉 答對了！' : '💡 觀念解析';
+      document.getElementById('soc-feedback-text').textContent =
+        `${ok ? '太厲害了，家鄉小博士就是你！' : `正確答案是「${quiz.answer}」喔！`}\n📖 解析：${quiz.explain}`;
+      renderHUD();
+    });
+  });
+}
+
+async function handleSocialAIExplain() {
+  const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
+  const quiz = unit.quizzes[activeSocialQuizIdx % unit.quizzes.length];
+  const btn = document.getElementById('soc-ai-btn');
+  const box = document.getElementById('soc-feedback-box');
+  btn.disabled = true;
+  box.style.display = 'flex';
+  setBuddyMood('soc-buddy-avatar', 'thinking');
+  document.getElementById('soc-ai-tag').textContent = 'AI 思考中…';
+  document.getElementById('soc-feedback-text').textContent = '社會小老師正在翻閱台灣家鄉故事書… 🗺️✨';
+
+  const res = await requestAIFeedback({
+    taskType: 'chinese_vocab',
+    promptText: `台灣國小四年級社會科「${unit.title}」題目：${quiz.q}\n標準解析：${quiz.explain}\n請用四年級小朋友聽得懂的方式，結合台灣或新北市新店在地的故事與生活經驗，講解這個社會觀念！`,
+    imageDataUrl: null,
+    settings: store.state.settings,
+    offlineFallback: {
+      mood: 'happy',
+      feedback: `🗺️ 社會小整理：\n${quiz.explain}\n\n（於家長後台接上 OpenRouter API Key 後，AI 老師還能為你講更多台灣家鄉故事喔！）`,
+      stepCheck: '離線社會解析',
+      suggestedPrereq: null,
+    },
+  });
+
+  setBuddyMood('soc-buddy-avatar', res.mood || 'happy');
+  document.getElementById('soc-ai-tag').textContent =
+    res.mode === 'live_openrouter' ? `🤖 ${res.modelUsed || 'OpenRouter'}` : '☁️ 社會小幫手';
+  document.getElementById('soc-feedback-text').textContent = res.feedback;
+  btn.disabled = false;
+}
+
+// ----------------------------------------------------------------------------
 // Parent Dashboard
 // ----------------------------------------------------------------------------
 function renderParentDashboard() {
   const s = store.state;
+  applyFontScale(s.settings.fontScale || 1.15);
 
   // 1. Heatmap
   const allNodes = [
     ...MATH_UNITS_4A.map((u) => ({ id: u.id, label: `四上數學｜${u.title}` })),
     ...CHINESE_LESSONS_4A.map((l) => ({ id: l.id, label: `四上國語｜${l.title}` })),
+    ...SCIENCE_UNITS_4A.map((u) => ({ id: u.id, label: `四上自然｜${u.title}` })),
+    ...SOCIAL_UNITS_4A.map((u) => ({ id: u.id, label: `四上社會｜${u.title}` })),
     ...PREREQ_NODES.map((p) => ({ id: p.id, label: `${p.gradeLabel}｜${p.title}` })),
   ];
 
@@ -1160,9 +1428,20 @@ function initApp() {
   document.getElementById('home-avatar-stage').addEventListener('click', () => switchTab('studio'));
   document.getElementById('quick-go-math').addEventListener('click', () => switchTab('math'));
   document.getElementById('quick-go-chinese').addEventListener('click', () => switchTab('chinese'));
+  document.getElementById('quick-go-science')?.addEventListener('click', () => switchTab('science'));
+  document.getElementById('quick-go-social')?.addEventListener('click', () => switchTab('social'));
   document.getElementById('quick-go-studio').addEventListener('click', () => switchTab('studio'));
   document.getElementById('home-view-all-badges').addEventListener('click', () => switchTab('studio'));
   document.getElementById('hud-sync-btn').addEventListener('click', syncToGoogleDrive);
+  document.getElementById('hud-font-btn')?.addEventListener('click', () => {
+    const cur = Number(store.state.settings.fontScale) || 1.15;
+    const idx = FONT_SCALES.indexOf(cur);
+    const next = FONT_SCALES[(idx + 1) % FONT_SCALES.length];
+    store.state.settings.fontScale = next;
+    store.save();
+    applyFontScale(next);
+    showToast(`🔤 字體大小已切換為 ${Math.round(next * 100)}%`);
+  });
 
   // Init Math Scratchpad Canvas
   mathScratchpad = new HandwritingCanvas(document.getElementById('math-scratchpad'), {
@@ -1424,12 +1703,38 @@ function initApp() {
     showToast(`➕ 已加入 ${chars.length} 個自訂生字到康軒國語生字簿！`);
   });
 
+  // Science & Social listeners
+  document.getElementById('sci-next-btn')?.addEventListener('click', () => {
+    activeScienceQuizIdx += 1;
+    renderScienceQuiz();
+  });
+  document.getElementById('sci-ai-btn')?.addEventListener('click', handleScienceAIExplain);
+  document.getElementById('soc-next-btn')?.addEventListener('click', () => {
+    activeSocialQuizIdx += 1;
+    renderSocialQuiz();
+  });
+  document.getElementById('soc-ai-btn')?.addEventListener('click', handleSocialAIExplain);
+
+  // Parent font scale buttons
+  document.querySelectorAll('#parent-font-scale-group [data-scale]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = Number(btn.dataset.scale) || 1.15;
+      store.state.settings.fontScale = next;
+      store.save();
+      applyFontScale(next);
+      showToast(`🔤 全站字體已調整為 ${Math.round(next * 100)}%`);
+    });
+  });
+
   // Initial renders
+  applyFontScale(store.state.settings.fontScale || 1.15);
   renderHUD();
   renderHome();
   renderMathUnitBar();
   loadNewMathQuestion();
   selectChineseLesson('C4A_L7');
+  selectScienceUnit('S4A_U1');
+  selectSocialUnit('SO4A_U1');
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

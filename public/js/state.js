@@ -72,6 +72,7 @@ export function createDefaultState() {
       directApiKey: '',
       useBackendProxy: true,
       palmRejectionDefault: true,
+      fontScale: 1.15,
       googleClientId: '',
       googleSyncEnabled: false,
       lastCloudSync: null,

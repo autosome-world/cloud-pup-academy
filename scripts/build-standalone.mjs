@@ -17,6 +17,8 @@ const JS_ORDER = [
   'badges.js',
   'curriculum-math.js',
   'curriculum-chinese.js',
+  'curriculum-science.js',
+  'curriculum-social.js',
   'canvas-engine.js',
   'ai-client.js',
   'gdrive.js',
