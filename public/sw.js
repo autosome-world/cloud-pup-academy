@@ -1,4 +1,8 @@
-const CACHE_NAME = 'cloud-pup-v1';
+// ============================================================================
+// Service Worker — Network-First 策略（線上永遠優先取得最新版，離線才退回快取）
+// ============================================================================
+
+const CACHE_NAME = 'cloud-pup-v3';
 const ASSETS = [
   '/',
   '/index.html',
@@ -10,6 +14,8 @@ const ASSETS = [
   '/js/badges.js',
   '/js/curriculum-math.js',
   '/js/curriculum-chinese.js',
+  '/js/curriculum-science.js',
+  '/js/curriculum-social.js',
   '/js/canvas-engine.js',
   '/js/ai-client.js',
   '/js/gdrive.js',
@@ -24,25 +30,27 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
+// Network-First：有網路時永遠先抓最新檔案，避免看到舊版快取；離線時才讀快取
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.pathname.startsWith('/api/') || event.request.method !== 'GET') return;
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request).then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
+    fetch(event.request, { cache: 'no-cache' })
+      .then((res) => {
+        if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return res;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });

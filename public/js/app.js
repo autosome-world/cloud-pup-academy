@@ -1415,9 +1415,9 @@ async function syncToGoogleDrive() {
 // Initialization
 // ----------------------------------------------------------------------------
 function initApp() {
-  // Register PWA Service Worker
+  // Register PWA Service Worker & force update check
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').then((reg) => reg.update()).catch(() => {});
   }
 
   // Navigation listeners
