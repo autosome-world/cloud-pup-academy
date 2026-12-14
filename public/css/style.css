@@ -1422,3 +1422,126 @@ button, input, select, textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Student Progress Dashboard, Real Pet Thumbnails & Vercel Status Box
+   ========================================================================== */
+.progress-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.subject-prog-card {
+  background: var(--cream);
+  border: 2px solid var(--border-sky);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.subject-prog-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sky-400);
+}
+.subject-prog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 900;
+  font-size: 1rem;
+}
+.subject-prog-meta {
+  font-size: 0.85rem;
+  color: var(--cocoa-soft);
+}
+
+.student-map-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--sky-100);
+  background: var(--cream);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+.student-map-row:hover {
+  background: var(--sky-50);
+  transform: translateX(2px);
+}
+
+.wardrobe-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--border-sky);
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.wardrobe-tag {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: #FEE2E2;
+  color: #B91C1C;
+  border: 1px solid #FCA5A5;
+}
+.wardrobe-tag.real {
+  background: var(--sky-100);
+  color: var(--sky-600);
+  border-color: var(--sky-300);
+}
+
+.wardrobe-item {
+  position: relative;
+}
+
+.vercel-status-box {
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  border: 2px solid var(--border-sky);
+  background: var(--sky-50);
+  color: var(--cocoa);
+}
+.vercel-status-box.ok {
+  background: var(--mint-soft);
+  border-color: #8CE0BC;
+  color: #165B40;
+}
+.vercel-status-box.warn {
+  background: var(--butter-soft);
+  border-color: #F3CA62;
+  color: #7A5106;
+}
+.vercel-status-box.err {
+  background: var(--coral-soft);
+  border-color: #F5A3A3;
+  color: #991B1B;
+}
+
+@media (max-width: 920px) {
+  .progress-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .progress-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}

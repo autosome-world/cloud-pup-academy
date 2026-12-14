@@ -2,13 +2,18 @@
 // Service Worker — Network-First 策略（線上永遠優先取得最新版，離線才退回快取）
 // ============================================================================
 
-const CACHE_NAME = 'cloud-pup-v3';
+const CACHE_NAME = 'cloud-pup-v4';
 const ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/icon.svg',
   '/css/style.css',
+  '/assets/pets/bichon.jpg',
+  '/assets/pets/corgi.jpg',
+  '/assets/pets/golden.jpg',
+  '/assets/pets/ragdoll.jpg',
+  '/assets/pets/orange-cat.jpg',
   '/js/state.js',
   '/js/avatar.js',
   '/js/badges.js',

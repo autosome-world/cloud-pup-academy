@@ -36,10 +36,23 @@ function stripModuleSyntax(code) {
 const html = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(PUBLIC_DIR, 'css', 'style.css'), 'utf8');
 
-const bundledJs = JS_ORDER.map((file) => {
+let bundledJs = JS_ORDER.map((file) => {
   const raw = fs.readFileSync(path.join(PUBLIC_DIR, 'js', file), 'utf8');
   return `// === ${file} ===\n${stripModuleSyntax(raw).trim()}`;
 }).join('\n\n');
+
+// 將寫真萌寵圖片內嵌為 base64 Data URI，讓單檔離線版也能完整顯示所有小貓小狗寫真
+const petsDir = path.join(PUBLIC_DIR, 'assets', 'pets');
+if (fs.existsSync(petsDir)) {
+  for (const filename of fs.readdirSync(petsDir)) {
+    if (!/\.(jpg|jpeg|png|webp)$/i.test(filename)) continue;
+    const ext = path.extname(filename).slice(1).toLowerCase();
+    const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : `image/${ext}`;
+    const b64 = fs.readFileSync(path.join(petsDir, filename)).toString('base64');
+    const dataUri = `data:${mime};base64,${b64}`;
+    bundledJs = bundledJs.replaceAll(`/assets/pets/${filename}`, dataUri);
+  }
+}
 
 const standalone = html
   .replace(/^\s*<link rel="manifest"[^>]*>\r?\n/m, '')

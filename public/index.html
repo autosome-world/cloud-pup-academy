@@ -24,7 +24,7 @@
 
       <div class="hud-pills">
         <div class="hud-pill coins" title="答題與練字可賺星星幣換新衣服！">
-          ⭐ <span id="hud-coins">120</span> 星星幣
+          ⭐ <span id="hud-coins">60</span> 星星幣
         </div>
         <div class="hud-pill streak" title="連續學習天數">
           🎀 連續 <span id="hud-streak">1</span> 天
@@ -41,6 +41,7 @@
     <!-- Primary Navigation Tabs -->
     <nav class="main-nav" aria-label="主要功能選單">
       <button class="nav-tab active" data-tab="home" id="nav-home" type="button">🌤️ 首頁總覽</button>
+      <button class="nav-tab" data-tab="progress" id="nav-progress" type="button">📊 我的進度</button>
       <button class="nav-tab" data-tab="math" id="nav-math" type="button">📐 數學（計算紙）</button>
       <button class="nav-tab" data-tab="chinese" id="nav-chinese" type="button">🖌️ 國語（練字＋語義）</button>
       <button class="nav-tab" data-tab="science" id="nav-science" type="button">🔬 自然（實驗概念）</button>
@@ -48,7 +49,7 @@
       <button class="nav-tab" data-tab="remedy" id="nav-remedy" type="button">
         ⚡ 基礎充電站 <span class="badge-count" id="nav-remedy-count">1</span>
       </button>
-      <button class="nav-tab" data-tab="studio" id="nav-studio" type="button">🎀 換裝與徽章</button>
+      <button class="nav-tab" data-tab="studio" id="nav-studio" type="button">🎄 換裝與徽章</button>
       <button class="nav-tab" data-tab="parent" id="nav-parent" type="button">👨‍👩‍👧 家長後台</button>
     </nav>
 
@@ -62,13 +63,14 @@
             <div class="hero-mascot-stage" id="home-avatar-stage" title="點我去更衣室幫小夥伴換裝！"></div>
             <div class="hero-copy">
               <h2 id="home-greeting">嗨～小雲朵，今天一起輕鬆拿高分吧！</h2>
-              <p>拿出你的 <strong>S-Pen</strong> 或 <strong>繪王繪圖筆</strong>，算數學、練國字與語詞、複習自然和社會，賺星星幣幫雲朵小夥伴換新洋裝喔！</p>
+              <p>拿出你的 <strong>S-Pen</strong> 或 <strong>繪王繪圖筆</strong>，算數學、練國字與語詞、複習自然和社會，賺星星幣幫寫真小貓小狗換聖誕新裝喔！</p>
               <div class="hero-actions">
                 <button class="btn btn-sky" id="quick-go-math" type="button">📐 數學</button>
                 <button class="btn btn-blush" id="quick-go-chinese" type="button">🖌️ 國語</button>
                 <button class="btn btn-mint" id="quick-go-science" type="button">🔬 自然</button>
                 <button class="btn btn-butter" id="quick-go-social" type="button">🗺️ 社會</button>
-                <button class="btn btn-soft" id="quick-go-studio" type="button">🎀 換裝</button>
+                <button class="btn btn-soft" id="quick-go-progress" type="button">📊 我的進度</button>
+                <button class="btn btn-soft" id="quick-go-studio" type="button">🎄 換裝</button>
               </div>
             </div>
           </div>
@@ -136,6 +138,37 @@
               <button class="btn btn-soft btn-sm" id="home-view-all-badges" type="button">看全部</button>
             </div>
             <div id="home-badges-preview" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 1.5: 📊 我的學習進度（學生也能隨時掌握自己的學習地圖！）
+           ================================================================ -->
+      <section class="view-panel" id="view-progress">
+        <div class="cloud-card soft-sky" style="margin-bottom: 16px;">
+          <div class="section-heading">
+            <h2>📊 我的期末考學習總覽</h2>
+            <span class="tag-chip good" id="student-overall-pill">持續累積中 ✨</span>
+          </div>
+          <div class="progress-summary-grid" id="student-subject-cards"></div>
+        </div>
+
+        <div class="parent-grid">
+          <div class="cloud-card">
+            <div class="section-heading">
+              <h2>🗺️ 各科單元闖關地圖</h2>
+              <span class="tag-chip">點選單元直接去挑戰 →</span>
+            </div>
+            <div id="student-progress-map"></div>
+          </div>
+
+          <div class="cloud-card">
+            <div class="section-heading">
+              <h2>🖼️ 我最近的手寫與練字作品</h2>
+              <span class="tag-chip" id="student-works-count">0 件</span>
+            </div>
+            <div class="snapshot-gallery" id="student-recent-works"></div>
           </div>
         </div>
       </section>
@@ -505,7 +538,7 @@
         <div class="cloud-card soft-sky" style="margin-bottom: 16px;">
           <div class="section-heading">
             <h2>⚡ 基本功充電站（1～3 年級核心技能）</h2>
-            <span class="tag-chip warn">連續答對 3 題＝充電完成＋賺 30 星星幣！</span>
+            <span class="tag-chip warn">連續答對 3 題＝充電完成＋賺 15 星星幣！</span>
           </div>
           <p style="margin:0; color:var(--cocoa-soft); font-size:0.93rem; line-height:1.55;">
             當你在四年級題目遇到小卡關時，系統會悄悄幫你找到對應的基本功技能卡！花 2 分鐘把技能充滿電，回到四年級馬上變超輕鬆，還能解鎖<strong>「⚡ 基礎修復師」</strong>壓克力徽章喔！
@@ -543,26 +576,26 @@
       </section>
 
       <!-- ================================================================
-           TAB 5: 🎀 三麗鷗風更衣室 ＆ 壓克力徽章牆
+           TAB 5: 🎄 寫真萌寵更衣室（聖誕限定！）＆ 壓克力徽章牆
            ================================================================ -->
       <section class="view-panel" id="view-studio">
         <div class="studio-layout" style="margin-bottom: 18px;">
           <div class="cloud-card avatar-showcase">
-            <span class="tag-chip pink">✨ 我的專屬頭像（Profile Pic）</span>
+            <span class="tag-chip pink">✨ 我的專屬萌寵頭像（Profile Pic）</span>
             <div class="avatar-stage-big" id="studio-avatar-preview"></div>
             <div style="display:flex; gap:8px; width:100%; margin-bottom:10px;">
               <input type="text" id="studio-name-input" class="kawaii-input" style="font-size:0.94rem; padding:8px 12px;" placeholder="輸入小朋友暱稱" />
               <button class="btn btn-sky btn-sm" id="studio-save-name-btn" type="button">儲存名字</button>
             </div>
-            <div style="font-size:0.84rem; color:var(--cocoa-soft);">
-              換好的造型會即時出現在左上角大頭貼、首頁舞台與 AI 小老師對話框旁喔！
+            <div style="font-size:0.86rem; color:var(--cocoa-soft);">
+              🎄 聖誕限定上線！挑一隻寫真小貓小狗，真的把聖誕帽、鹿角、紅綠圍巾與眼鏡套上去吧！
             </div>
           </div>
 
           <div class="cloud-card">
             <div class="section-heading">
-              <h2>🛍️ 雲朵夢幻小舖與更衣室</h2>
-              <span class="hud-pill coins">⭐ <span id="studio-coins">120</span> 星星幣</span>
+              <h2>🛍️ 萌寵夢幻小舖與聖誕更衣室</h2>
+              <span class="hud-pill coins">⭐ <span id="studio-coins">60</span> 星星幣</span>
             </div>
             <div class="wardrobe-tabs" id="wardrobe-cat-tabs"></div>
             <div class="wardrobe-grid" id="wardrobe-items-grid"></div>
@@ -625,11 +658,14 @@
                 <h2>🤖 OpenRouter AI 老師設定</h2>
                 <button class="btn btn-soft btn-sm" id="parent-refresh-models-btn" type="button">🔄 更新模型列表</button>
               </div>
+              <div id="parent-vercel-status" class="vercel-status-box">
+                🔍 正在檢查 Vercel 伺服器環境變數狀態…
+              </div>
               <div class="form-field">
                 <label for="parent-model-search">篩選 OpenRouter 模型</label>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                   <input type="text" id="parent-model-search" class="kawaii-input" style="flex:1; min-width:160px; font-size:0.9rem; padding:8px 12px;" placeholder="輸入關鍵字篩選，例如 gemini、gpt、claude、deepseek" />
-                  <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.84rem; font-weight:700; cursor:pointer; margin:0;">
+                  <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.86rem; font-weight:700; cursor:pointer; margin:0;">
                     <input type="checkbox" id="parent-model-vision-only" checked />
                     僅顯示支援看圖模型
                   </label>
@@ -641,13 +677,14 @@
                 <small id="parent-model-status">正在讀取 OpenRouter 可用模型列表…</small>
               </div>
               <div class="form-field">
-                <label for="parent-api-key">選填：本機／單檔直連 OpenRouter API Key</label>
-                <input type="password" id="parent-api-key" class="kawaii-input" style="width:100%;" placeholder="sk-or-v1-...（部署 Vercel 後設於環境變數即可留空）" />
-                <small>若已部署到 Vercel 並設定 <code>OPENROUTER_API_KEY</code> 環境變數，這裡可留空，由伺服器端安全代理；若使用單機版或想從瀏覽器直連，可填於此（僅存於您的瀏覽器本機，不會上傳 Google Drive）。</small>
+                <label for="parent-api-key">選填：瀏覽器本機直連 OpenRouter API Key</label>
+                <input type="password" id="parent-api-key" class="kawaii-input" style="width:100%;" placeholder="sk-or-v1-...（若上方顯示 Vercel 環境變數已生效，這裡留空即可！）" />
+                <small>當此欄留空時，會自動走 Vercel 伺服器端安全代理（<code>OPENROUTER_API_KEY</code>）；若有填值則優先由瀏覽器直連。</small>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                 <button class="btn btn-sky btn-sm" id="parent-save-ai-btn" type="button">💾 儲存 AI 設定</button>
                 <button class="btn btn-mint btn-sm" id="parent-test-ai-btn" type="button">🔌 測試 OpenRouter 連線</button>
+                <button class="btn btn-soft btn-sm" id="parent-clear-key-btn" type="button">🧹 清空本機 Key（改用 Vercel）</button>
               </div>
               <div id="parent-ai-test-result" class="ai-test-result" style="display:none;"></div>
             </div>

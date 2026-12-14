@@ -166,6 +166,47 @@ function buildDirectSystemPrompt(taskType) {
 }
 
 /**
+ * 安全檢查伺服器端（Vercel / server.mjs）是否已啟用 /api/ai-feedback 且讀到 OPENROUTER_API_KEY
+ */
+export async function checkServerProxyStatus() {
+  if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) {
+    return { status: 'offline_file', message: '目前為單檔離線開啟，請在下方填入瀏覽器直連 API Key。' };
+  }
+  try {
+    const res = await fetch('/api/ai-feedback', { method: 'GET', cache: 'no-store' });
+    if (res.status === 404) {
+      return {
+        status: 'server_404',
+        message: '找不到 /api/ai-feedback（HTTP 404）。請檢查 Vercel 專案 Settings → General → Root Directory 必須留空（不要設成 public），改完後按 Redeploy。',
+      };
+    }
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      return {
+        status: 'server_not_api',
+        message: '目前伺服器沒有啟用 Serverless Function（/api/ai-feedback 未回傳 JSON），請確認 Vercel Root Directory 留空並已重新部署。',
+      };
+    }
+    const data = await res.json();
+    if (data?.hasServerKey) {
+      return {
+        status: 'server_ready',
+        message: '🟢 Vercel 伺服器環境變數 OPENROUTER_API_KEY 已生效！下方瀏覽器直連 Key 留空即可讓所有平板安全使用。',
+      };
+    }
+    return {
+      status: 'server_missing_key',
+      message: '🟡 已連上伺服器 API，但尚未讀到 OPENROUTER_API_KEY。請確認 Vercel 環境變數名稱拼寫完全為 OPENROUTER_API_KEY、已勾選 Production，且點過 Deployments → Redeploy。',
+    };
+  } catch (err) {
+    return {
+      status: 'server_error',
+      message: `⚠️ 檢查伺服器 API 狀態時發生錯誤：${err?.message || '網路錯誤'}`,
+    };
+  }
+}
+
+/**
  * 測試目前設定的 OpenRouter API Key 與模型是否真的能連線並回傳內容
  */
 export async function testOpenRouterConnection({ model, directApiKey, useBackendProxy = true }) {

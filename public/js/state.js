@@ -13,7 +13,7 @@ export function createDefaultState() {
       childName: '小雲朵',
       school: '新店北新國小 四年級',
       avatar: {
-        base: 'cloud_pup',
+        base: 'real_bichon',
         headwear: 'sky_bow',
         outfit: 'sailor_sky',
         face: 'rosy_blush',
@@ -21,7 +21,7 @@ export function createDefaultState() {
         frame: 'sky_clouds',
       },
       unlockedItems: [
-        'cloud_pup', 'berry_bunny',
+        'real_bichon', 'cloud_pup', 'berry_bunny',
         'sky_bow', 'none_head',
         'sailor_sky', 'none_outfit',
         'rosy_blush', 'none_face',
@@ -30,7 +30,7 @@ export function createDefaultState() {
       ],
     },
     economy: {
-      coins: 120,
+      coins: 60,
       xp: 0,
       streakDays: 1,
       lastActiveDate: today,
@@ -45,11 +45,13 @@ export function createDefaultState() {
       chineseCharsPracticed: 0,
       chineseStrokePerfects: 0,
       chineseQuizCorrect: 0,
+      scienceCorrect: 0,
+      socialCorrect: 0,
       remediationCompleted: 0,
       aiHintsUsed: 0,
       unitsMastered: [],
     },
-    // 知識點熟練度（含四上國數與 1~3 年級先備節點）
+    // 知識點熟練度（含四上國數自社與 1~3 年級先備節點）
     mastery: {},
     // 系統自動標記建議補強的 1~3 年級節點 { [nodeId]: { count, reason, lastTriggered } }
     remediationQueue: {
@@ -96,10 +98,18 @@ class AppStore {
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const def = createDefaultState();
+      const mergedUnlocked = Array.from(
+        new Set([...(Array.isArray(parsed.profile?.unlockedItems) ? parsed.profile.unlockedItems : def.profile.unlockedItems), 'real_bichon'])
+      );
       return {
         ...def,
         ...parsed,
-        profile: { ...def.profile, ...(parsed.profile || {}), avatar: { ...def.profile.avatar, ...(parsed.profile?.avatar || {}) } },
+        profile: {
+          ...def.profile,
+          ...(parsed.profile || {}),
+          avatar: { ...def.profile.avatar, ...(parsed.profile?.avatar || {}) },
+          unlockedItems: mergedUnlocked,
+        },
         economy: { ...def.economy, ...(parsed.economy || {}) },
         stats: { ...def.stats, ...(parsed.stats || {}) },
         settings: { ...def.settings, ...(parsed.settings || {}) },
@@ -182,6 +192,16 @@ class AppStore {
     } else if (subject === 'chinese_quiz') {
       if (correct) {
         this.state.stats.chineseQuizCorrect += 1;
+        this.state.economy.dailySolved += 1;
+      }
+    } else if (subject === 'science') {
+      if (correct) {
+        this.state.stats.scienceCorrect = (this.state.stats.scienceCorrect || 0) + 1;
+        this.state.economy.dailySolved += 1;
+      }
+    } else if (subject === 'social') {
+      if (correct) {
+        this.state.stats.socialCorrect = (this.state.stats.socialCorrect || 0) + 1;
         this.state.economy.dailySolved += 1;
       }
     }

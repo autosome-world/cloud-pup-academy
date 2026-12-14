@@ -59,22 +59,34 @@ function buildSystemPrompt(taskType) {
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
+
+  const rawKey = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_KEY || '';
+  const apiKey = rawKey.trim().replace(/^["']|["']$/g, '');
+
+  // 供「家長後台」安全檢查伺服器是否已讀到環境變數（絕不回傳金鑰內容）
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      ok: true,
+      hasServerKey: Boolean(apiKey),
+      envName: 'OPENROUTER_API_KEY',
+    });
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     return res.status(200).json({
       mode: 'no_api_key',
       error: 'NO_API_KEY',
-      message: '伺服器尚未讀到 OPENROUTER_API_KEY 環境變數。若剛在 Vercel 新增，請務必到 Deployments → 右側「⋯」→ Redeploy 重新部署才會生效；或先於「家長後台」填入 Key 直連。',
+      message: '伺服器尚未讀到 OPENROUTER_API_KEY 環境變數。請確認 Vercel Settings → Environment Variables 變數名完全為 OPENROUTER_API_KEY、已勾選 Production，且已執行 Deployments → Redeploy。',
     });
   }
 

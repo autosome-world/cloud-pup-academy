@@ -3,7 +3,7 @@
 // ============================================================================
 
 import { store } from './state.js';
-import { WARDROBE_CATEGORIES, WARDROBE_ITEMS, renderAvatarSVG } from './avatar.js';
+import { WARDROBE_CATEGORIES, WARDROBE_ITEMS, REAL_PET_PROFILES, renderAvatarSVG } from './avatar.js';
 import { BADGE_CATALOG, evaluateNewBadges, renderBadgeSVG } from './badges.js';
 import {
   MATH_UNITS_4A,
@@ -24,6 +24,7 @@ import {
   DEFAULT_OPENROUTER_MODEL,
   FALLBACK_OPENROUTER_MODELS,
   fetchOpenRouterModels,
+  checkServerProxyStatus,
   testOpenRouterConnection,
   requestAIFeedback,
 } from './ai-client.js';
@@ -53,7 +54,7 @@ const FONT_SCALES = [1, 1.15, 1.3, 1.45];
 let openRouterModels = [...FALLBACK_OPENROUTER_MODELS];
 let openRouterModelsSource = 'fallback';
 
-let activeWardrobeCat = 'headwear';
+let activeWardrobeCat = 'base';
 let activeRemedyNode = null;
 let activeRemedyQ = null;
 let remedyStreak = 0;
@@ -91,8 +92,8 @@ function checkAndCelebrateBadges() {
   if (unlocked.length > 0) {
     store.save();
     for (const b of unlocked) {
-      showToast(`🏅 解鎖新徽章：「${b.title}」＋25 星星幣！`);
-      store.addCoins(25, 20);
+      showToast(`🏅 解鎖新徽章：「${b.title}」＋12 星星幣！`);
+      store.addCoins(12, 20);
     }
   }
 }
@@ -113,6 +114,8 @@ function switchTab(tabId) {
     setTimeout(() => mathScratchpad?.resize(), 30);
   } else if (tabId === 'chinese') {
     setTimeout(() => chineseCanvas?.resize(), 30);
+  } else if (tabId === 'progress') {
+    renderStudentProgress();
   } else if (tabId === 'remedy') {
     renderRemedyGrid();
   } else if (tabId === 'studio') {
@@ -179,7 +182,7 @@ function renderHome() {
       <div class="unit-mini-item" id="home-jump-remedy" style="background:var(--butter-soft); border-color:#F3CA62;">
         <div>
           <div class="unit-mini-title">⚡ 建議先充個電：${firstNode ? firstNode.title : '基本功暖身'}</div>
-          <div class="unit-mini-sub">花 2 分鐘做 3 題，立刻賺 30 星星幣！</div>
+          <div class="unit-mini-sub">花 2 分鐘做 3 題，立刻賺 15 星星幣！</div>
         </div>
         <span class="tag-chip warn">去充電 →</span>
       </div>
@@ -385,12 +388,12 @@ function handleMathSubmit(overrideVal = null, clickedBtn = null) {
 
   if (isCorrect) {
     const usedScratchpad = mathScratchpad?.hasInk();
-    const reward = usedScratchpad ? 20 : 15;
+    const reward = usedScratchpad ? 10 : 8;
     store.addCoins(reward, 15);
     setMathFeedback(
       'cheering',
       `🎉 答對了 ＋${reward}⭐`,
-      `太棒了！答案就是「${currentMathQ.answer}」！\n${usedScratchpad ? '而且你有乖乖在計算紙上算，特別加碼送你 5 星星幣喔！\n' : ''}解題小整理：${currentMathQ.solution}`,
+      `太棒了！答案就是「${currentMathQ.answer}」！\n${usedScratchpad ? '而且你有乖乖在計算紙上算，特別加碼送你 2 星星幣喔！\n' : ''}解題小整理：${currentMathQ.solution}`,
       'success'
     );
     showToast(`⭐ 太厲害了！獲得 ${reward} 星星幣！`);
@@ -670,8 +673,8 @@ function renderVocabQuiz() {
         errorReason: quiz.explain,
       });
       if (ok) {
-        store.addCoins(15, 12);
-        showToast('📚 語詞語義答對囉！獲得 15 星星幣！');
+        store.addCoins(8, 12);
+        showToast('📚 語詞語義答對囉！獲得 8 星星幣！');
         checkAndCelebrateBadges();
       }
       document.getElementById('ch-vocab-quiz-feedback').style.display = 'flex';
@@ -692,7 +695,7 @@ function handleLocalCalligraphyGrade() {
   }
 
   store.recordCharPractice(activeCharObj.char, ev.score);
-  const coinsEarned = ev.score >= 85 ? 20 : 10;
+  const coinsEarned = ev.score >= 85 ? 10 : 5;
   store.addCoins(coinsEarned, 12);
   checkAndCelebrateBadges();
 
@@ -741,7 +744,7 @@ async function handleAICalligraphyGrade() {
   });
 
   store.recordCharPractice(activeCharObj.char, localEv.score);
-  store.addCoins(15, 12);
+  store.addCoins(8, 12);
   store.addHistoryEntry({
     type: 'chinese',
     title: `國語練字「${activeCharObj.char}」（${activeCharObj.zhuyin}）`,
@@ -789,8 +792,8 @@ function renderChineseQuiz() {
         errorReason: quiz.explain,
       });
       if (ok) {
-        store.addCoins(15, 12);
-        showToast('🎉 國語答對囉！獲得 15 星星幣！');
+        store.addCoins(8, 12);
+        showToast('🎉 國語答對囉！獲得 8 星星幣！');
         checkAndCelebrateBadges();
       }
       document.getElementById('ch-quiz-feedback').style.display = 'flex';
@@ -834,7 +837,7 @@ async function handleSentenceSubmit() {
     },
   });
 
-  store.addCoins(20, 15);
+  store.addCoins(10, 15);
   checkAndCelebrateBadges();
   setBuddyMood('ch-sent-buddy', res.mood || 'proud');
   document.getElementById('ch-sent-feedback-text').textContent = res.feedback;
@@ -958,11 +961,11 @@ function handleRemediationAnswer(val = null, clickedBtn = null) {
     if (remedyStreak >= 3) {
       delete store.state.remediationQueue[activeRemedyNode.id];
       store.state.stats.remediationCompleted += 1;
-      store.addCoins(30, 30);
+      store.addCoins(15, 30);
       checkAndCelebrateBadges();
       document.getElementById('remedy-streak-pill').textContent = '🎉 充電 100% 完成！';
-      document.getElementById('remedy-feedback-text').textContent = `太神啦！連過 3 關，基本功電力全滿！獲得 30 星星幣獎勵，現在回到四年級一定超順手！✨`;
-      showToast('⚡ 基本功充電完成！獲得 30 星星幣！');
+      document.getElementById('remedy-feedback-text').textContent = `太神啦！連過 3 關，基本功電力全滿！獲得 15 星星幣獎勵，現在回到四年級一定超順手！✨`;
+      showToast('⚡ 基本功充電完成！獲得 15 星星幣！');
       renderRemedyGrid();
     } else {
       document.getElementById('remedy-feedback-text').textContent = `答對了！（進度 ${remedyStreak}/3）${activeRemedyQ.solution || activeRemedyQ.explain || ''} 馬上來下一題～`;
@@ -1002,9 +1005,17 @@ function renderStudio() {
   itemsWrap.innerHTML = items.map((item) => {
     const owned = s.profile.unlockedItems.includes(item.id);
     const equipped = s.profile.avatar[item.cat] === item.id;
+    const realPet = REAL_PET_PROFILES[item.id];
+    const visual = realPet
+      ? `<img class="wardrobe-thumb" src="${realPet.src}" alt="${item.name}" />`
+      : `<div class="wardrobe-icon">${item.icon}</div>`;
+    const tagBadge = item.tag
+      ? `<span class="wardrobe-tag ${item.tag === '寫真' ? 'real' : ''}">${item.tag === '聖誕' ? '🎄 聖誕' : '📷 寫真'}</span>`
+      : '';
     return `
       <button class="wardrobe-item ${equipped ? 'equipped' : ''} ${owned ? '' : 'locked'}" data-item="${item.id}" type="button">
-        <div class="wardrobe-icon">${item.icon}</div>
+        ${tagBadge}
+        ${visual}
         <div class="wardrobe-name">${item.name}</div>
         <div class="wardrobe-price ${owned ? 'owned' : ''}">
           ${equipped ? '✨ 穿戴中' : owned ? '點我換上' : `⭐ ${item.price}`}
@@ -1105,8 +1116,8 @@ function renderScienceQuiz() {
         errorReason: quiz.explain,
       });
       if (ok) {
-        store.addCoins(15, 12);
-        showToast('🔬 自然答對囉！獲得 15 星星幣！');
+        store.addCoins(8, 12);
+        showToast('🔬 自然答對囉！獲得 8 星星幣！');
         checkAndCelebrateBadges();
       }
       document.getElementById('sci-feedback-box').style.display = 'flex';
@@ -1202,8 +1213,8 @@ function renderSocialQuiz() {
         errorReason: quiz.explain,
       });
       if (ok) {
-        store.addCoins(15, 12);
-        showToast('🗺️ 社會答對囉！獲得 15 星星幣！');
+        store.addCoins(8, 12);
+        showToast('🗺️ 社會答對囉！獲得 8 星星幣！');
         checkAndCelebrateBadges();
       }
       document.getElementById('soc-feedback-box').style.display = 'flex';
@@ -1248,11 +1259,211 @@ async function handleSocialAIExplain() {
 }
 
 // ----------------------------------------------------------------------------
+// Student Progress Dashboard (📊 我的學習進度)
+// ----------------------------------------------------------------------------
+function renderStudentProgress() {
+  const s = store.state;
+
+  const calcGroup = (ids) => {
+    let mastered = 0;
+    let totalCorrect = 0;
+    let totalAttempts = 0;
+    for (const id of ids) {
+      const m = s.mastery[id];
+      if (m && m.attempts > 0) {
+        totalCorrect += m.correct;
+        totalAttempts += m.attempts;
+        if (m.correct / m.attempts >= 0.8 && m.correct >= 2) mastered += 1;
+      }
+    }
+    const pct = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+    return { mastered, total: ids.length, totalCorrect, totalAttempts, pct };
+  };
+
+  const mathG = calcGroup(MATH_UNITS_4A.map((u) => u.id));
+  const sciG = calcGroup(SCIENCE_UNITS_4A.map((u) => u.id));
+  const socG = calcGroup(SOCIAL_UNITS_4A.map((u) => u.id));
+  const totalChChars = CHINESE_LESSONS_4A.reduce((acc, l) => acc + l.chars.length, 0);
+  const practicedChChars = CHINESE_LESSONS_4A.reduce(
+    (acc, l) => acc + l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length,
+    0
+  );
+  const chPct = totalChChars > 0 ? Math.round((practicedChChars / totalChChars) * 100) : 0;
+
+  const totalUnits = MATH_UNITS_4A.length + CHINESE_LESSONS_4A.length + SCIENCE_UNITS_4A.length + SOCIAL_UNITS_4A.length;
+  const startedUnits = [
+    ...MATH_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
+    ...CHINESE_LESSONS_4A.map((l) => s.mastery[l.id]?.attempts > 0 || l.chars.some((c) => s.charProgress[c.char]?.count > 0)),
+    ...SCIENCE_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
+    ...SOCIAL_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
+  ].filter(Boolean).length;
+
+  const overallPill = document.getElementById('student-overall-pill');
+  if (overallPill) {
+    overallPill.textContent = `已展開 ${startedUnits} / ${totalUnits} 個單元挑戰 ✨`;
+  }
+
+  const cardsEl = document.getElementById('student-subject-cards');
+  if (cardsEl) {
+    const cards = [
+      {
+        tab: 'math',
+        title: '📐 數學',
+        pct: mathG.pct,
+        badge: mathG.totalAttempts > 0 ? `正確率 ${mathG.pct}%` : '還沒開始',
+        meta: `已答對 ${s.stats.mathCorrect} 題｜熟練 ${mathG.mastered}/${mathG.total} 單元`,
+      },
+      {
+        tab: 'chinese',
+        title: '🖌️ 國語',
+        pct: chPct,
+        badge: `生字 ${practicedChChars}/${totalChChars}`,
+        meta: `練寫 ${s.stats.chineseCharsPracticed} 次｜測驗答對 ${s.stats.chineseQuizCorrect} 題`,
+      },
+      {
+        tab: 'science',
+        title: '🔬 自然',
+        pct: sciG.pct,
+        badge: sciG.totalAttempts > 0 ? `正確率 ${sciG.pct}%` : '還沒開始',
+        meta: `已答對 ${sciG.totalCorrect} 題｜熟練 ${sciG.mastered}/${sciG.total} 單元`,
+      },
+      {
+        tab: 'social',
+        title: '🗺️ 社會',
+        pct: socG.pct,
+        badge: socG.totalAttempts > 0 ? `正確率 ${socG.pct}%` : '還沒開始',
+        meta: `已答對 ${socG.totalCorrect} 題｜熟練 ${socG.mastered}/${socG.total} 單元`,
+      },
+    ];
+    cardsEl.innerHTML = cards
+      .map(
+        (c) => `
+      <div class="subject-prog-card" data-prog-tab="${c.tab}">
+        <div class="subject-prog-head">
+          <span>${c.title}</span>
+          <span class="tag-chip ${c.pct >= 80 ? 'good' : c.pct > 0 ? 'warn' : ''}">${c.badge}</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill mint" style="width:${Math.min(100, c.pct)}%;"></div>
+        </div>
+        <div class="subject-prog-meta">${c.meta}</div>
+      </div>
+    `
+      )
+      .join('');
+    cardsEl.querySelectorAll('[data-prog-tab]').forEach((el) => {
+      el.addEventListener('click', () => switchTab(el.dataset.progTab));
+    });
+  }
+
+  const mapEl = document.getElementById('student-progress-map');
+  if (mapEl) {
+    const rows = [
+      ...MATH_UNITS_4A.map((u) => ({ kind: 'math', id: u.id, label: `📐 ${u.title}` })),
+      ...CHINESE_LESSONS_4A.map((l) => ({
+        kind: 'chinese',
+        id: l.id,
+        label: `🖌️ ${l.title}`,
+        extra: `已練 ${l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length}/${l.chars.length} 字`,
+      })),
+      ...SCIENCE_UNITS_4A.map((u) => ({ kind: 'science', id: u.id, label: `🔬 ${u.title}` })),
+      ...SOCIAL_UNITS_4A.map((u) => ({ kind: 'social', id: u.id, label: `🗺️ ${u.title}` })),
+    ];
+
+    mapEl.innerHTML = rows
+      .map((r) => {
+        const m = s.mastery[r.id];
+        let chipClass = '';
+        let status = '還沒挑戰 →';
+        if (m && m.attempts > 0) {
+          const pct = Math.round((m.correct / m.attempts) * 100);
+          chipClass = pct >= 80 ? 'good' : 'warn';
+          status = pct >= 80 ? `⭐⭐⭐ ${pct}% (${m.correct}/${m.attempts})` : `⭐ 加油 ${pct}% (${m.correct}/${m.attempts})`;
+        } else if (r.extra) {
+          status = `${r.extra} →`;
+        }
+        return `
+          <div class="student-map-row" data-map-kind="${r.kind}" data-map-id="${r.id}">
+            <div>
+              <div style="font-weight:800; font-size:0.92rem;">${r.label}</div>
+              ${r.extra ? `<div style="font-size:0.8rem; color:var(--cocoa-soft);">${r.extra}</div>` : ''}
+            </div>
+            <span class="tag-chip ${chipClass}">${status}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    mapEl.querySelectorAll('.student-map-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const { mapKind, mapId } = row.dataset;
+        if (mapKind === 'math') {
+          activeMathUnit = mapId;
+          renderMathUnitBar();
+          loadNewMathQuestion();
+          switchTab('math');
+        } else if (mapKind === 'chinese') {
+          selectChineseLesson(mapId);
+          switchTab('chinese');
+        } else if (mapKind === 'science') {
+          selectScienceUnit(mapId);
+          switchTab('science');
+        } else if (mapKind === 'social') {
+          selectSocialUnit(mapId);
+          switchTab('social');
+        }
+      });
+    });
+  }
+
+  const worksCount = document.getElementById('student-works-count');
+  const worksEl = document.getElementById('student-recent-works');
+  if (worksCount) worksCount.textContent = `${s.history.length} 件`;
+  if (worksEl) {
+    if (s.history.length === 0) {
+      worksEl.innerHTML = `<div style="font-size:0.88rem; color:var(--cocoa-soft); grid-column:1/-1;">你用計算紙算數學或米字格練字並請 AI 老師評分後，作品集就會收藏在這裡喔！</div>`;
+    } else {
+      worksEl.innerHTML = s.history
+        .slice(0, 8)
+        .map(
+          (h) => `
+        <div class="snapshot-card">
+          ${h.imageDataUrl ? `<img src="${h.imageDataUrl}" alt="${h.title}" />` : ''}
+          <div class="cap">
+            <div style="font-weight:800; color:var(--cocoa); margin-bottom:2px;">${h.title}</div>
+            <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${h.feedback}">${h.feedback}</div>
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+  }
+}
+
+async function refreshVercelProxyStatus() {
+  const box = document.getElementById('parent-vercel-status');
+  if (!box) return;
+  box.className = 'vercel-status-box';
+  box.textContent = '🔍 正在檢查 Vercel 伺服器環境變數狀態…';
+  const info = await checkServerProxyStatus();
+  if (info.status === 'server_ready') {
+    box.className = 'vercel-status-box ok';
+  } else if (info.status === 'server_404' || info.status === 'server_not_api' || info.status === 'server_error') {
+    box.className = 'vercel-status-box err';
+  } else {
+    box.className = 'vercel-status-box warn';
+  }
+  box.textContent = info.message;
+}
+
+// ----------------------------------------------------------------------------
 // Parent Dashboard
 // ----------------------------------------------------------------------------
 function renderParentDashboard() {
   const s = store.state;
   applyFontScale(s.settings.fontScale || 1.15);
+  refreshVercelProxyStatus();
 
   // 1. Heatmap
   const allNodes = [
@@ -1430,6 +1641,7 @@ function initApp() {
   document.getElementById('quick-go-chinese').addEventListener('click', () => switchTab('chinese'));
   document.getElementById('quick-go-science')?.addEventListener('click', () => switchTab('science'));
   document.getElementById('quick-go-social')?.addEventListener('click', () => switchTab('social'));
+  document.getElementById('quick-go-progress')?.addEventListener('click', () => switchTab('progress'));
   document.getElementById('quick-go-studio').addEventListener('click', () => switchTab('studio'));
   document.getElementById('home-view-all-badges').addEventListener('click', () => switchTab('studio'));
   document.getElementById('hud-sync-btn').addEventListener('click', syncToGoogleDrive);
@@ -1599,6 +1811,13 @@ function initApp() {
     store.state.settings.directApiKey = document.getElementById('parent-api-key').value.trim();
     store.save();
     showToast('✅ OpenRouter 模型與設定已儲存！');
+  });
+  document.getElementById('parent-clear-key-btn')?.addEventListener('click', () => {
+    document.getElementById('parent-api-key').value = '';
+    store.state.settings.directApiKey = '';
+    store.save();
+    refreshVercelProxyStatus();
+    showToast('🧹 已清空瀏覽器本機 Key，接下來會改用 Vercel 伺服器環境變數！');
   });
   document.getElementById('parent-test-ai-btn').addEventListener('click', async () => {
     const model = document.getElementById('parent-model-select').value;
