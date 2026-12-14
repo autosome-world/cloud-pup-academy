@@ -18,7 +18,13 @@ import {
   getAllChineseChars,
 } from './curriculum-chinese.js';
 import { HandwritingCanvas } from './canvas-engine.js';
-import { OPENROUTER_MODELS, requestAIFeedback } from './ai-client.js';
+import {
+  DEFAULT_OPENROUTER_MODEL,
+  FALLBACK_OPENROUTER_MODELS,
+  fetchOpenRouterModels,
+  testOpenRouterConnection,
+  requestAIFeedback,
+} from './ai-client.js';
 import { gdrive } from './gdrive.js';
 
 // Runtime UI state
@@ -28,10 +34,15 @@ let currentMathQ = null;
 let mathScratchpad = null;
 
 let activeChineseLessonId = 'C4A_L7';
-let activeChineseMode = 'write'; // write | quiz | sentence
+let activeChineseMode = 'write'; // write | vocab | quiz | sentence
 let activeCharObj = CHINESE_LESSONS_4A[0].chars[0];
+let activeVocabObj = CHINESE_LESSONS_4A[0].vocabList[0];
+let activeVocabQuizIndex = 0;
 let activeQuizIndex = 0;
 let chineseCanvas = null;
+
+let openRouterModels = [...FALLBACK_OPENROUTER_MODELS];
+let openRouterModelsSource = 'fallback';
 
 let activeWardrobeCat = 'headwear';
 let activeRemedyNode = null;
@@ -354,7 +365,7 @@ async function handleMathAICheck() {
     offlineFallback: {
       mood: hasInk ? 'happy' : 'thinking',
       feedback: hasInk
-        ? `老師看到你很認真在計算紙動手算了！（目前為離線示範模式，於家長後台接上 OpenRouter Key 後，DeepSeek V4.1 Flash 就能精準讀懂你每一行手寫算式！）\n\n💡 步驟檢查提示：${currentMathQ.hint}`
+        ? `老師看到你很認真在計算紙動手算了！（目前為離線示範模式，於家長後台接上 OpenRouter API Key 後，AI 老師就能直接看懂你每一行手寫算式！）\n\n💡 步驟檢查提示：${currentMathQ.hint}`
         : `計算紙還空空的喔！可以先在右邊寫下第一步：\n💡 ${currentMathQ.hint}`,
       stepCheck: hasInk ? '已記錄手寫計算紙快照' : '尚未落筆',
       suggestedPrereq: null,
@@ -379,7 +390,12 @@ async function handleMathAICheck() {
   store.save();
   checkAndCelebrateBadges();
 
-  const tag = result.mode === 'live_openrouter' ? `🤖 ${result.modelUsed || 'OpenRouter'}` : '☁️ 離線小幫手模式';
+  const tag =
+    result.mode === 'live_openrouter'
+      ? `🤖 ${result.modelUsed || 'OpenRouter'}`
+      : result.mode === 'error_fallback'
+      ? `⚠️ ${result.stepCheck || 'OpenRouter 連線異常'}`
+      : '☁️ 離線小幫手模式';
   const extraPrereq = result.suggestedPrereq
     ? `\n\n⚡ 老師已幫你把「${PREREQ_NODES.find((n) => n.id === result.suggestedPrereq)?.title || result.suggestedPrereq}」加入基礎充電站！`
     : '';
@@ -408,6 +424,7 @@ function renderChineseLessonBar() {
 function selectChineseLesson(lessonId) {
   activeChineseLessonId = lessonId;
   activeQuizIndex = 0;
+  activeVocabQuizIndex = 0;
   renderChineseLessonBar();
 
   const lesson = CHINESE_LESSONS_4A.find((l) => l.id === lessonId);
@@ -422,6 +439,7 @@ function selectChineseLesson(lessonId) {
   if (chars.length > 0) {
     selectChar(chars[0]);
   }
+  renderChineseVocab();
   renderChineseQuiz();
   renderSentencePrompt();
 }
@@ -456,6 +474,8 @@ function selectChar(charObj) {
   document.getElementById('ch-strokes').textContent = charObj.strokes;
   document.getElementById('ch-structure').textContent = charObj.structure;
   document.getElementById('ch-parts').textContent = charObj.parts;
+  const meaningEl = document.getElementById('ch-meaning');
+  if (meaningEl) meaningEl.textContent = charObj.meaning || '課文重點生字。';
   document.getElementById('ch-words').textContent = (charObj.words || []).join('、');
   document.getElementById('ch-stroke-tip').textContent = charObj.strokeTip;
 
@@ -471,12 +491,128 @@ function selectChar(charObj) {
 
 function switchChineseMode(mode) {
   activeChineseMode = mode;
-  ['write', 'quiz', 'sentence'].forEach((m) => {
+  ['write', 'vocab', 'quiz', 'sentence'].forEach((m) => {
     const btn = document.getElementById(`ch-mode-${m}`);
-    btn.className = `btn btn-sm ${m === mode ? 'btn-sky' : 'btn-soft'}`;
-    document.getElementById(`ch-panel-${m}`).style.display = m === mode ? (m === 'write' ? 'grid' : 'block') : 'none';
+    const panel = document.getElementById(`ch-panel-${m}`);
+    if (btn) btn.className = `btn btn-sm ${m === mode ? 'btn-sky' : 'btn-soft'}`;
+    if (panel) panel.style.display = m === mode ? (m === 'write' || m === 'vocab' ? 'grid' : 'block') : 'none';
   });
   if (mode === 'write') setTimeout(() => chineseCanvas?.resize(), 30);
+}
+
+function renderChineseVocab() {
+  const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
+  const vocabList = lesson.vocabList || [];
+  document.getElementById('ch-vocab-title').textContent = `${lesson.title}｜重點語詞與語義卡`;
+
+  const listEl = document.getElementById('ch-vocab-list');
+  listEl.innerHTML = vocabList.map((v, idx) => `
+    <button class="vocab-chip ${idx === 0 ? 'active' : ''}" data-vocab-idx="${idx}" type="button">
+      ${v.word}
+    </button>
+  `).join('');
+
+  listEl.querySelectorAll('[data-vocab-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.vocabIdx);
+      listEl.querySelectorAll('.vocab-chip').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (vocabList[idx]) selectVocab(vocabList[idx]);
+    });
+  });
+
+  if (vocabList.length > 0) {
+    selectVocab(vocabList[0]);
+  }
+  renderVocabQuiz();
+}
+
+function selectVocab(vocabObj) {
+  activeVocabObj = vocabObj;
+  document.getElementById('ch-vocab-word').textContent = vocabObj.word;
+  document.getElementById('ch-vocab-zhuyin').textContent = vocabObj.zhuyin;
+  document.getElementById('ch-vocab-meaning').textContent = vocabObj.meaning;
+  document.getElementById('ch-vocab-syn').textContent = `近義詞：${vocabObj.synonym || '—'}`;
+  document.getElementById('ch-vocab-ant').textContent = `反義詞：${vocabObj.antonym || '—'}`;
+  document.getElementById('ch-vocab-example').textContent = vocabObj.example;
+  document.getElementById('ch-vocab-ai-box').style.display = 'none';
+}
+
+async function handleVocabAIExplain() {
+  if (!activeVocabObj) return;
+  const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
+  const btn = document.getElementById('ch-vocab-ai-btn');
+  const box = document.getElementById('ch-vocab-ai-box');
+  btn.disabled = true;
+  box.style.display = 'flex';
+  setBuddyMood('ch-vocab-ai-buddy', 'thinking');
+  document.getElementById('ch-vocab-ai-tag').textContent = 'AI 思考中…';
+  document.getElementById('ch-vocab-ai-text').textContent = `語詞小老師正在為「${activeVocabObj.word}」想生活故事與例句… ✨`;
+
+  const res = await requestAIFeedback({
+    taskType: 'chinese_vocab',
+    promptText: `康軒四上國語「${lesson.title}」語詞：「${activeVocabObj.word}」（注音：${activeVocabObj.zhuyin}，課本意思：${activeVocabObj.meaning}）。
+請用國小四年級聽得懂的方式：
+1. 拆解每個字的意思，幫助記憶這個語詞。
+2. 舉 2 個貼近校園或家庭生活的造句。
+3. 出 1 句「小挑戰」讓孩子試著接話使用這個語詞。`,
+    imageDataUrl: null,
+    settings: store.state.settings,
+    offlineFallback: {
+      mood: 'happy',
+      feedback: `「${activeVocabObj.word}」的意思是：${activeVocabObj.meaning}\n\n💬 例句參考：${activeVocabObj.example}\n✨ 記法小撇步：可以搭配近義詞「${activeVocabObj.synonym || '相關詞'}」一起記，並試著用自己的生活經驗造一個句子喔！（於家長後台接上 OpenRouter API Key 後，AI 老師會為你量身舉更多延伸例句！）`,
+      stepCheck: '離線語詞解析',
+      suggestedPrereq: null,
+    },
+  });
+
+  setBuddyMood('ch-vocab-ai-buddy', res.mood || 'happy');
+  document.getElementById('ch-vocab-ai-tag').textContent =
+    res.mode === 'live_openrouter'
+      ? `🤖 ${res.modelUsed || 'OpenRouter'}`
+      : res.mode === 'error_fallback'
+      ? `⚠️ ${res.stepCheck || '連線異常'}`
+      : '☁️ 離線小幫手';
+  document.getElementById('ch-vocab-ai-text').textContent = res.feedback;
+  btn.disabled = false;
+}
+
+function renderVocabQuiz() {
+  const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
+  const quizzes = lesson.vocabQuizzes || [];
+  if (quizzes.length === 0) return;
+
+  const quiz = quizzes[activeVocabQuizIndex % quizzes.length];
+  document.getElementById('ch-vocab-quiz-prompt').textContent = quiz.q;
+  document.getElementById('ch-vocab-quiz-feedback').style.display = 'none';
+
+  const wrap = document.getElementById('ch-vocab-quiz-choices');
+  wrap.innerHTML = quiz.choices.map((c) => `
+    <button class="choice-btn" data-vans="${c}" type="button">${c}</button>
+  `).join('');
+
+  wrap.querySelectorAll('.choice-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ok = btn.dataset.vans === quiz.answer;
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      store.recordAttempt({
+        nodeId: lesson.id,
+        correct: ok,
+        subject: 'chinese_quiz',
+        errorReason: quiz.explain,
+      });
+      if (ok) {
+        store.addCoins(15, 12);
+        showToast('📚 語詞語義答對囉！獲得 15 星星幣！');
+        checkAndCelebrateBadges();
+      }
+      document.getElementById('ch-vocab-quiz-feedback').style.display = 'flex';
+      setBuddyMood('ch-vocab-quiz-buddy', ok ? 'cheering' : 'encourage');
+      document.getElementById('ch-vocab-quiz-feedback-text').textContent =
+        `${ok ? '太棒了，語義完全掌握！' : `正確答案是「${quiz.answer}」喔！`}\n📖 解析：${quiz.explain}`;
+      renderHUD();
+    });
+  });
 }
 
 function handleLocalCalligraphyGrade() {
@@ -530,7 +666,7 @@ async function handleAICalligraphyGrade() {
     settings: store.state.settings,
     offlineFallback: {
       mood: localEv.score >= 85 ? 'proud' : 'happy',
-      feedback: `${localEv.summary}\n${localEv.tips.join('\n')}\n\n（目前為本機筆畫評分模式；至「家長後台」填入或設定 OpenRouter API Key 後，DeepSeek V4.1 Flash 會直接看你的手寫圖片點評結構美感喔！）`,
+      feedback: `${localEv.summary}\n${localEv.tips.join('\n')}\n\n（目前為本機筆畫評分模式；至「家長後台」填入或設定 OpenRouter API Key 後，AI 老師會直接看你的手寫圖片點評結構美感喔！）`,
       stepCheck: `本地筆畫評分 ${localEv.score} 分`,
       suggestedPrereq: null,
     },
@@ -550,7 +686,12 @@ async function handleAICalligraphyGrade() {
   checkAndCelebrateBadges();
 
   setBuddyMood('ch-buddy-avatar', res.mood || 'proud');
-  document.getElementById('ch-score-pill').textContent = res.mode === 'live_openrouter' ? '🤖 AI 美字評語' : `本地 ${localEv.score} 分`;
+  document.getElementById('ch-score-pill').textContent =
+    res.mode === 'live_openrouter'
+      ? `🤖 ${res.modelUsed || 'AI 美字評語'}`
+      : res.mode === 'error_fallback'
+      ? `⚠️ ${res.stepCheck || '連線異常'}`
+      : `本地 ${localEv.score} 分`;
   document.getElementById('ch-feedback-text').textContent = res.feedback;
   btn.disabled = false;
   renderHUD();
@@ -893,16 +1034,86 @@ function renderParentDashboard() {
   }
 
   // 3. Settings inputs
-  const modelSel = document.getElementById('parent-model-select');
-  modelSel.innerHTML = OPENROUTER_MODELS.map((m) => `
-    <option value="${m.id}" ${s.settings.openRouterModel === m.id ? 'selected' : ''}>${m.label}</option>
-  `).join('');
   document.getElementById('parent-api-key').value = s.settings.directApiKey || '';
   document.getElementById('parent-gdrive-client').value = s.settings.googleClientId || '';
   document.getElementById('parent-custom-chars-list').textContent =
     s.settings.customChineseChars.length > 0
       ? `目前自訂字：${s.settings.customChineseChars.join('、')}`
       : '目前自訂字：無';
+
+  renderOpenRouterModelSelect();
+  if (openRouterModelsSource === 'fallback') {
+    loadOpenRouterModels({ forceRefresh: false });
+  }
+}
+
+function renderOpenRouterModelSelect() {
+  const modelSel = document.getElementById('parent-model-select');
+  const statusEl = document.getElementById('parent-model-status');
+  if (!modelSel) return;
+
+  const query = (document.getElementById('parent-model-search')?.value || '').trim().toLowerCase();
+  const visionOnly = Boolean(document.getElementById('parent-model-vision-only')?.checked);
+  const currentId = store.state.settings.openRouterModel || DEFAULT_OPENROUTER_MODEL;
+
+  let filtered = openRouterModels.filter((m) => {
+    if (visionOnly && !m.supportsVision) return false;
+    if (query) {
+      const hay = `${m.id} ${m.name || ''}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  // 確保目前已儲存的模型一定在選單中，方便辨識
+  const hasCurrent = filtered.some((m) => m.id === currentId);
+  if (!hasCurrent && currentId) {
+    const fromFull = openRouterModels.find((m) => m.id === currentId);
+    filtered = [fromFull || { id: currentId, name: currentId, supportsVision: true }, ...filtered];
+  }
+
+  modelSel.innerHTML = filtered
+    .map((m) => {
+      const label = m.name && m.name !== m.id ? `${m.id} (${m.name})` : m.id;
+      return `<option value="${m.id}" ${m.id === currentId ? 'selected' : ''}>${label}</option>`;
+    })
+    .join('');
+
+  if (statusEl) {
+    const visionCount = openRouterModels.filter((m) => m.supportsVision).length;
+    if (openRouterModelsSource === 'live' || openRouterModelsSource === 'cache') {
+      statusEl.textContent = `已引用 OpenRouter 模型列表：共 ${openRouterModels.length} 個模型（支援看圖：${visionCount} 個；目前顯示 ${filtered.length} 個）。`;
+    } else {
+      statusEl.textContent = `目前顯示離線備用清單（${filtered.length} 個）；可按右上角「🔄 更新模型列表」從 OpenRouter 即時抓取。`;
+    }
+  }
+}
+
+async function loadOpenRouterModels({ forceRefresh = false } = {}) {
+  const statusEl = document.getElementById('parent-model-status');
+  const btn = document.getElementById('parent-refresh-models-btn');
+  if (statusEl) statusEl.textContent = '正在從 OpenRouter 讀取可用模型列表…';
+  if (btn) btn.disabled = true;
+
+  try {
+    const apiKey = document.getElementById('parent-api-key')?.value?.trim() || store.state.settings.directApiKey || '';
+    const { models, source } = await fetchOpenRouterModels({ apiKey, forceRefresh });
+    if (models.length > 0) {
+      openRouterModels = models;
+      openRouterModelsSource = source;
+    }
+    renderOpenRouterModelSelect();
+    if (forceRefresh) {
+      showToast(`🔄 已更新 OpenRouter 模型列表（共 ${openRouterModels.length} 個）`);
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.textContent = `無法即時讀取 OpenRouter 模型列表（${err?.message || '網路錯誤'}），暫用備用清單。`;
+    }
+    renderOpenRouterModelSelect();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -1055,8 +1266,23 @@ function initApp() {
 
   // Chinese sub-modes
   document.getElementById('ch-mode-write').addEventListener('click', () => switchChineseMode('write'));
+  document.getElementById('ch-mode-vocab').addEventListener('click', () => switchChineseMode('vocab'));
   document.getElementById('ch-mode-quiz').addEventListener('click', () => switchChineseMode('quiz'));
   document.getElementById('ch-mode-sentence').addEventListener('click', () => switchChineseMode('sentence'));
+  document.getElementById('ch-vocab-speak-btn').addEventListener('click', () => {
+    if ('speechSynthesis' in window && activeVocabObj) {
+      const utter = new SpeechSynthesisUtterance(`${activeVocabObj.word}。${activeVocabObj.meaning}。例句：${activeVocabObj.example}`);
+      utter.lang = 'zh-TW';
+      utter.rate = 0.88;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+  });
+  document.getElementById('ch-vocab-ai-btn').addEventListener('click', handleVocabAIExplain);
+  document.getElementById('ch-vocab-quiz-next-btn').addEventListener('click', () => {
+    activeVocabQuizIndex += 1;
+    renderVocabQuiz();
+  });
   document.getElementById('ch-quiz-next-btn').addEventListener('click', () => {
     activeQuizIndex += 1;
     renderChineseQuiz();
@@ -1084,11 +1310,50 @@ function initApp() {
   });
 
   // Parent dashboard controls
+  document.getElementById('parent-refresh-models-btn').addEventListener('click', () => {
+    loadOpenRouterModels({ forceRefresh: true });
+  });
+  document.getElementById('parent-model-search').addEventListener('input', renderOpenRouterModelSelect);
+  document.getElementById('parent-model-vision-only').addEventListener('change', renderOpenRouterModelSelect);
   document.getElementById('parent-save-ai-btn').addEventListener('click', () => {
     store.state.settings.openRouterModel = document.getElementById('parent-model-select').value;
     store.state.settings.directApiKey = document.getElementById('parent-api-key').value.trim();
     store.save();
     showToast('✅ OpenRouter 模型與設定已儲存！');
+  });
+  document.getElementById('parent-test-ai-btn').addEventListener('click', async () => {
+    const model = document.getElementById('parent-model-select').value;
+    const directApiKey = document.getElementById('parent-api-key').value.trim();
+    store.state.settings.openRouterModel = model;
+    store.state.settings.directApiKey = directApiKey;
+    store.save();
+
+    const btn = document.getElementById('parent-test-ai-btn');
+    const box = document.getElementById('parent-ai-test-result');
+    btn.disabled = true;
+    box.style.display = 'block';
+    box.className = 'ai-test-result';
+    box.textContent = `🔌 正在測試連線至 OpenRouter（模型：${model}）…`;
+
+    try {
+      const res = await testOpenRouterConnection({
+        model,
+        directApiKey,
+        useBackendProxy: store.state.settings.useBackendProxy,
+      });
+      if (res.ok) {
+        box.className = 'ai-test-result ok';
+        box.textContent = `✅ 連線成功！（${res.ms} ms｜通道：${res.via === 'backend_proxy' ? '後端代理' : '瀏覽器直連'}）\n模型：${res.modelUsed}\n實際回覆：「${res.preview}」`;
+      } else {
+        box.className = 'ai-test-result err';
+        box.textContent = `❌ 連線失敗（${res.ms} ms）：\n${res.message}`;
+      }
+    } catch (err) {
+      box.className = 'ai-test-result err';
+      box.textContent = `❌ 測試時發生錯誤：${err?.message || err}`;
+    } finally {
+      btn.disabled = false;
+    }
   });
   document.getElementById('parent-gdrive-connect-btn').addEventListener('click', syncToGoogleDrive);
   document.getElementById('parent-gdrive-pull-btn').addEventListener('click', async () => {

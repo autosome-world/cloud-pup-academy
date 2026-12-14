@@ -46,6 +46,12 @@ function buildSystemPrompt(taskType) {
 請從「整體美觀度、重心是否置中、左右/上下部件比例、筆畫工整與力度」給予具體的讚美（先挑出 1~2 處寫得漂亮的地方！）與 1 個具體可立刻改進的小建議。若字跡太草或明顯漏筆，溫柔鼓勵再寫一次。`;
   }
 
+  if (taskType === 'chinese_vocab') {
+    return `${base}
+【任務：國語語詞與語義講解】
+請用國小四年級孩子聽得懂的溫柔口吻，說明語詞的意思、拆字聯想，並舉出 2 個貼近校園或家庭生活的生動例句。`;
+  }
+
   return `${base}
 【任務：國語造句／學習引導】
 請先稱讚孩子造句裡有創意或用對詞語的地方，再檢查句子是否通順、標點符號是否恰當，並示範一個「升級版更生動的小句子」當作參考！`;
@@ -76,7 +82,7 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const {
       taskType = 'math_scratchpad',
-      model = 'deepseek/deepseek-v4.1-flash',
+      model = 'google/gemini-2.5-flash',
       promptText = '',
       imageDataUrl = null,
     } = body;
@@ -100,7 +106,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model,
         temperature: 0.4,
-        max_tokens: 450,
+        max_tokens: 1200,
         messages: [
           { role: 'system', content: buildSystemPrompt(taskType) },
           { role: 'user', content: userContent },
@@ -108,16 +114,32 @@ export default async function handler(req, res) {
       }),
     });
 
-    if (!upstream.ok) {
-      const errText = await upstream.text().catch(() => '');
-      return res.status(upstream.status).json({
+    const data = await upstream.json().catch(() => ({}));
+
+    if (!upstream.ok || data?.error) {
+      const errMsg = data?.error?.message || data?.message || `HTTP ${upstream.status}`;
+      return res.status(upstream.ok ? 502 : upstream.status).json({
         error: 'UPSTREAM_ERROR',
-        message: `OpenRouter 回應錯誤 (${upstream.status})：${errText.slice(0, 200)}`,
+        message: `OpenRouter 回應錯誤 (${upstream.status})：${String(errMsg).slice(0, 240)}`,
       });
     }
 
-    const data = await upstream.json();
-    const rawText = data?.choices?.[0]?.message?.content || '';
+    const msg = data?.choices?.[0]?.message || {};
+    let rawText = '';
+    if (typeof msg.content === 'string') {
+      rawText = msg.content;
+    } else if (Array.isArray(msg.content)) {
+      rawText = msg.content.map((p) => (typeof p === 'string' ? p : p?.text || '')).join('\n');
+    }
+
+    if (!rawText.trim()) {
+      const finishReason = data?.choices?.[0]?.finish_reason || 'unknown';
+      return res.status(502).json({
+        error: 'EMPTY_RESPONSE',
+        message: `模型（${data?.model || model}）回傳空白內容（finish_reason: ${finishReason}），請更換模型再試。`,
+      });
+    }
+
     const parsed = parseTutorJSON(rawText);
 
     return res.status(200).json({
@@ -138,20 +160,30 @@ function parseTutorJSON(rawText) {
     .trim()
     .replace(/^```json\s*/i, '')
     .replace(/^```\s*/i, '')
-    .replace(/\s*```$/, '');
+    .replace(/\s*```$/, '')
+    .trim();
+
+  let jsonCandidate = cleaned;
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    jsonCandidate = cleaned.slice(firstBrace, lastBrace + 1);
+  }
+
   try {
-    const obj = JSON.parse(cleaned);
+    const obj = JSON.parse(jsonCandidate);
     const prereq = ALLOWED_PREREQS.includes(obj.suggestedPrereq) ? obj.suggestedPrereq : null;
+    const fb = typeof obj.feedback === 'string' ? obj.feedback.trim() : '';
     return {
       mood: obj.mood || 'happy',
-      feedback: obj.feedback || rawText,
+      feedback: fb || cleaned,
       stepCheck: obj.stepCheck || '',
       suggestedPrereq: prereq,
     };
   } catch {
     return {
       mood: 'happy',
-      feedback: cleaned || '老師看到你的作品囉！寫得很用心，繼續加油！',
+      feedback: cleaned,
       stepCheck: '',
       suggestedPrereq: null,
     };

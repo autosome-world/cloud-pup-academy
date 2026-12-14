@@ -1,0 +1,56 @@
+// ============================================================================
+// 將 public/ (index.html + style.css + js/*.js) 打包為單檔 standalone-offline.html
+// 用法：node scripts/build-standalone.mjs
+// ============================================================================
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+
+const JS_ORDER = [
+  'state.js',
+  'avatar.js',
+  'badges.js',
+  'curriculum-math.js',
+  'curriculum-chinese.js',
+  'canvas-engine.js',
+  'ai-client.js',
+  'gdrive.js',
+  'app.js',
+];
+
+function stripModuleSyntax(code) {
+  // Remove multi-line or single-line import statements
+  let out = code.replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '');
+  // Replace `export const/let/var/function/async function/class` with non-exported declaration
+  out = out.replace(/^export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)/gm, '');
+  return out;
+}
+
+const html = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(PUBLIC_DIR, 'css', 'style.css'), 'utf8');
+
+const bundledJs = JS_ORDER.map((file) => {
+  const raw = fs.readFileSync(path.join(PUBLIC_DIR, 'js', file), 'utf8');
+  return `// === ${file} ===\n${stripModuleSyntax(raw).trim()}`;
+}).join('\n\n');
+
+const standalone = html
+  .replace(/^\s*<link rel="manifest"[^>]*>\r?\n/m, '')
+  .replace(/^\s*<link rel="icon"[^>]*>\r?\n/m, '')
+  .replace(
+    /<link rel="stylesheet" href="\/css\/style\.css" \/>/,
+    `<style>\n${css}\n  </style>`
+  )
+  .replace(
+    /<script type="module" src="\/js\/app\.js"><\/script>/,
+    `<script>\n(function () {\n${bundledJs}\n})();\n  </script>`
+  );
+
+const outPath = path.join(ROOT, 'standalone-offline.html');
+fs.writeFileSync(outPath, standalone, 'utf8');
+console.log(`Built ${outPath} (${(standalone.length / 1024).toFixed(1)} KB)`);

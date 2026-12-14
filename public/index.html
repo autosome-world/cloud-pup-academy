@@ -211,6 +211,7 @@
           <div class="unit-selector-bar" id="chinese-lesson-bar"></div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
             <button class="btn btn-sky btn-sm" id="ch-mode-write" type="button">🖌️ 米字格寫字練習</button>
+            <button class="btn btn-soft btn-sm" id="ch-mode-vocab" type="button">📚 語詞與語義（詞卡＋填空）</button>
             <button class="btn btn-soft btn-sm" id="ch-mode-quiz" type="button">🔎 字音字形＋改錯字測驗</button>
             <button class="btn btn-soft btn-sm" id="ch-mode-sentence" type="button">✍️ 課文造句 AI 潤飾</button>
           </div>
@@ -259,6 +260,7 @@
                     <div><strong>注音：</strong><span id="ch-zhuyin">ㄘㄞˊ</span>　<strong>部首：</strong><span id="ch-radical">木</span>部</div>
                     <div><strong>標準筆畫：</strong><span id="ch-strokes">7</span> 畫　<strong>結構：</strong><span id="ch-structure">左右結構</span></div>
                     <div><strong>部件記憶：</strong><span id="ch-parts">木 ＋ 才</span></div>
+                    <div><strong>字義：</strong><span id="ch-meaning">原料、木料，或有才能的人。</span></div>
                     <div><strong>常見造詞：</strong><span id="ch-words">食材、材料</span></div>
                   </div>
                 </div>
@@ -286,6 +288,67 @@
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-mode V: Vocabulary & Semantics (語詞與語義) -->
+        <div id="ch-panel-vocab" class="vocab-workspace" style="display:none;">
+          <div class="cloud-card">
+            <div class="section-heading">
+              <h2 id="ch-vocab-title">第七課｜重點語詞與語義卡</h2>
+              <span class="tag-chip">點選語詞看解釋與例句</span>
+            </div>
+            <div class="vocab-chip-grid" id="ch-vocab-list"></div>
+            <div class="vocab-detail-card" id="ch-vocab-detail">
+              <div class="vocab-detail-head">
+                <div>
+                  <span class="vocab-word-big" id="ch-vocab-word">濃郁</span>
+                  <span class="tag-chip" id="ch-vocab-zhuyin">ㄋㄨㄥˊ ㄩˋ</span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-soft btn-sm" id="ch-vocab-speak-btn" type="button">🔊 聽詞語與例句</button>
+                  <button class="btn btn-mint btn-sm" id="ch-vocab-ai-btn" type="button">🤖 請 AI 老師延伸講解</button>
+                </div>
+              </div>
+              <div class="vocab-meta-block">
+                <div><strong>📖 詞義解釋：</strong><span id="ch-vocab-meaning"></span></div>
+                <div class="vocab-rel-row">
+                  <span class="tag-chip good" id="ch-vocab-syn">近義詞：—</span>
+                  <span class="tag-chip pink" id="ch-vocab-ant">反義詞：—</span>
+                </div>
+                <div class="vocab-example-box">
+                  <strong>💬 生活例句：</strong><span id="ch-vocab-example"></span>
+                </div>
+              </div>
+            </div>
+            <div class="ai-feedback-box" id="ch-vocab-ai-box" style="display:none;">
+              <div class="ai-buddy-avatar" id="ch-vocab-ai-buddy"></div>
+              <div class="ai-feedback-content">
+                <div class="ai-feedback-header">
+                  <span class="ai-feedback-name">語詞小老師</span>
+                  <span class="tag-chip" id="ch-vocab-ai-tag">延伸講解</span>
+                </div>
+                <div class="ai-feedback-text" id="ch-vocab-ai-text"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cloud-card soft-sky">
+            <div class="section-heading">
+              <h2>🎯 語義理解與語境填空挑戰</h2>
+              <button class="btn btn-soft btn-sm" id="ch-vocab-quiz-next-btn" type="button">➡️ 下一題</button>
+            </div>
+            <div class="question-box">
+              <div class="question-prompt" id="ch-vocab-quiz-prompt"></div>
+            </div>
+            <div class="choice-grid" id="ch-vocab-quiz-choices"></div>
+            <div class="ai-feedback-box" id="ch-vocab-quiz-feedback" style="display:none;">
+              <div class="ai-buddy-avatar" id="ch-vocab-quiz-buddy"></div>
+              <div class="ai-feedback-content">
+                <div class="ai-feedback-name">語義小老師解析</div>
+                <div class="ai-feedback-text" id="ch-vocab-quiz-feedback-text"></div>
               </div>
             </div>
           </div>
@@ -441,18 +504,33 @@
             <div class="cloud-card">
               <div class="section-heading">
                 <h2>🤖 OpenRouter AI 老師設定</h2>
+                <button class="btn btn-soft btn-sm" id="parent-refresh-models-btn" type="button">🔄 更新模型列表</button>
               </div>
               <div class="form-field">
-                <label for="parent-model-select">選擇 AI 模型（皆支援多模態看手寫圖）</label>
+                <label for="parent-model-search">篩選 OpenRouter 模型</label>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <input type="text" id="parent-model-search" class="kawaii-input" style="flex:1; min-width:160px; font-size:0.9rem; padding:8px 12px;" placeholder="輸入關鍵字篩選，例如 gemini、gpt、claude、deepseek" />
+                  <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.84rem; font-weight:700; cursor:pointer; margin:0;">
+                    <input type="checkbox" id="parent-model-vision-only" checked />
+                    僅顯示支援看圖模型
+                  </label>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="parent-model-select">選擇 OpenRouter 模型（直接引用 OpenRouter 官方模型列表）</label>
                 <select id="parent-model-select" class="kawaii-input" style="width:100%;"></select>
-                <small>推薦 <strong>DeepSeek V4.1 Flash</strong>：支援原生看手寫算式圖，單月家用費用僅約台幣 5～15 元！</small>
+                <small id="parent-model-status">正在讀取 OpenRouter 可用模型列表…</small>
               </div>
               <div class="form-field">
-                <label for="parent-api-key">選填：本機／預覽直連測試用 OpenRouter API Key</label>
-                <input type="password" id="parent-api-key" class="kawaii-input" style="width:100%;" placeholder="sk-or-v1-...（部署 Vercel 後建議設於環境變數即可留空）" />
-                <small>若已部署到 Vercel 並設定 <code>OPENROUTER_API_KEY</code> 環境變數，這裡可留空，由伺服器端安全代理；若想在單機／即時預覽測試，可暫填於此（僅存於您的瀏覽器本機，不會上傳 Google Drive）。</small>
+                <label for="parent-api-key">選填：本機／單檔直連 OpenRouter API Key</label>
+                <input type="password" id="parent-api-key" class="kawaii-input" style="width:100%;" placeholder="sk-or-v1-...（部署 Vercel 後設於環境變數即可留空）" />
+                <small>若已部署到 Vercel 並設定 <code>OPENROUTER_API_KEY</code> 環境變數，這裡可留空，由伺服器端安全代理；若使用單機版或想從瀏覽器直連，可填於此（僅存於您的瀏覽器本機，不會上傳 Google Drive）。</small>
               </div>
-              <button class="btn btn-sky btn-sm" id="parent-save-ai-btn" type="button">💾 儲存 AI 設定</button>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <button class="btn btn-sky btn-sm" id="parent-save-ai-btn" type="button">💾 儲存 AI 設定</button>
+                <button class="btn btn-mint btn-sm" id="parent-test-ai-btn" type="button">🔌 測試 OpenRouter 連線</button>
+              </div>
+              <div id="parent-ai-test-result" class="ai-test-result" style="display:none;"></div>
             </div>
 
             <div class="cloud-card soft-sky">

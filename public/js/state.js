@@ -67,7 +67,7 @@ export function createDefaultState() {
     badges: ['first_step'],
     // 家長與雲端設定
     settings: {
-      openRouterModel: 'deepseek/deepseek-v4.1-flash',
+      openRouterModel: 'google/gemini-2.5-flash',
       // 選填：僅在本機預覽／未部署 Vercel 後端時直連 OpenRouter 用
       directApiKey: '',
       useBackendProxy: true,
