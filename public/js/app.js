@@ -49,6 +49,12 @@ let activeScienceQuizIdx = 0;
 let activeSocialUnitId = 'SO4A_U1';
 let activeSocialQuizIdx = 0;
 
+let activeMathDiff = 'ALL';
+let activeChVocabDiff = 'ALL';
+let activeChQuizDiff = 'ALL';
+let activeSciDiff = 'ALL';
+let activeSocDiff = 'ALL';
+
 const FONT_SCALES = [1, 1.15, 1.3, 1.45];
 
 let openRouterModels = [...FALLBACK_OPENROUTER_MODELS];
@@ -58,6 +64,29 @@ let activeWardrobeCat = 'base';
 let activeRemedyNode = null;
 let activeRemedyQ = null;
 let remedyStreak = 0;
+
+function renderDifficultyBadge(diffElId, qTypeElId, diff = '中', qType = '') {
+  const dEl = document.getElementById(diffElId);
+  if (dEl) {
+    const d = diff || '中';
+    const cls = d === '易' ? 'diff-easy' : d === '難' ? 'diff-hard' : 'diff-med';
+    const icon = d === '易' ? '🟢' : d === '難' ? '🔴' : '🟡';
+    dEl.className = `diff-badge ${cls}`;
+    dEl.textContent = `${icon} ${d}`;
+  }
+  const tEl = document.getElementById(qTypeElId);
+  if (tEl) {
+    tEl.textContent = qType || '段考題型';
+    tEl.style.display = qType ? 'inline-flex' : 'none';
+  }
+}
+
+function filterByDifficulty(list, diff) {
+  if (!Array.isArray(list) || list.length === 0) return [];
+  if (!diff || diff === 'ALL') return list;
+  const filtered = list.filter((q) => (q.difficulty || '中') === diff);
+  return filtered.length > 0 ? filtered : list;
+}
 
 function applyFontScale(scale) {
   const num = Number(scale) || 1.15;
@@ -92,8 +121,8 @@ function checkAndCelebrateBadges() {
   if (unlocked.length > 0) {
     store.save();
     for (const b of unlocked) {
-      showToast(`🏅 解鎖新徽章：「${b.title}」＋12 星星幣！`);
-      store.addCoins(12, 20);
+      showToast(`🏅 解鎖新徽章：「${b.title}」＋6 星星幣！`);
+      store.addCoins(6, 20);
     }
   }
 }
@@ -182,7 +211,7 @@ function renderHome() {
       <div class="unit-mini-item" id="home-jump-remedy" style="background:var(--butter-soft); border-color:#F3CA62;">
         <div>
           <div class="unit-mini-title">⚡ 建議先充個電：${firstNode ? firstNode.title : '基本功暖身'}</div>
-          <div class="unit-mini-sub">花 2 分鐘做 3 題，立刻賺 15 星星幣！</div>
+          <div class="unit-mini-sub">花 2 分鐘做 3 題，立刻賺 8 星星幣！</div>
         </div>
         <span class="tag-chip warn">去充電 →</span>
       </div>
@@ -322,10 +351,11 @@ function renderMathUnitBar() {
 }
 
 function loadNewMathQuestion() {
-  currentMathQ = generateMathQuestion(activeMathUnit);
+  currentMathQ = generateMathQuestion(activeMathUnit, activeMathDiff);
   document.getElementById('math-unit-label').textContent = currentMathQ.unitTitle;
   document.getElementById('math-prompt').textContent = currentMathQ.prompt;
   document.getElementById('math-expr').innerHTML = currentMathQ.exprHtml;
+  renderDifficultyBadge('math-diff-chip', 'math-qtype-chip', currentMathQ.difficulty || '中', currentMathQ.qType || '段考題型');
 
   const prereqNames = (currentMathQ.prereqIds || [])
     .map((id) => PREREQ_NODES.find((n) => n.id === id)?.title)
@@ -388,12 +418,12 @@ function handleMathSubmit(overrideVal = null, clickedBtn = null) {
 
   if (isCorrect) {
     const usedScratchpad = mathScratchpad?.hasInk();
-    const reward = usedScratchpad ? 10 : 8;
+    const reward = usedScratchpad ? 5 : 4;
     store.addCoins(reward, 15);
     setMathFeedback(
       'cheering',
       `🎉 答對了 ＋${reward}⭐`,
-      `太棒了！答案就是「${currentMathQ.answer}」！\n${usedScratchpad ? '而且你有乖乖在計算紙上算，特別加碼送你 2 星星幣喔！\n' : ''}解題小整理：${currentMathQ.solution}`,
+      `太棒了！答案就是「${currentMathQ.answer}」！\n${usedScratchpad ? '而且你有乖乖在計算紙上算，特別加碼送你 1 星星幣喔！\n' : ''}解題小整理：${currentMathQ.solution}`,
       'success'
     );
     showToast(`⭐ 太厲害了！獲得 ${reward} 星星幣！`);
@@ -650,10 +680,11 @@ async function handleVocabAIExplain() {
 
 function renderVocabQuiz() {
   const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
-  const quizzes = lesson.vocabQuizzes || [];
+  const quizzes = filterByDifficulty(lesson.vocabQuizzes || [], activeChVocabDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeVocabQuizIndex % quizzes.length];
+  renderDifficultyBadge('ch-vocab-diff-chip', 'ch-vocab-qtype-chip', quiz.difficulty || '中', quiz.qType || '語義填空');
   document.getElementById('ch-vocab-quiz-prompt').textContent = quiz.q;
   document.getElementById('ch-vocab-quiz-feedback').style.display = 'none';
 
@@ -673,8 +704,8 @@ function renderVocabQuiz() {
         errorReason: quiz.explain,
       });
       if (ok) {
-        store.addCoins(8, 12);
-        showToast('📚 語詞語義答對囉！獲得 8 星星幣！');
+        store.addCoins(4, 12);
+        showToast('📚 語詞語義答對囉！獲得 4 星星幣！');
         checkAndCelebrateBadges();
       }
       document.getElementById('ch-vocab-quiz-feedback').style.display = 'flex';
@@ -695,7 +726,7 @@ function handleLocalCalligraphyGrade() {
   }
 
   store.recordCharPractice(activeCharObj.char, ev.score);
-  const coinsEarned = ev.score >= 85 ? 10 : 5;
+  const coinsEarned = ev.score >= 85 ? 5 : 3;
   store.addCoins(coinsEarned, 12);
   checkAndCelebrateBadges();
 
@@ -744,7 +775,7 @@ async function handleAICalligraphyGrade() {
   });
 
   store.recordCharPractice(activeCharObj.char, localEv.score);
-  store.addCoins(8, 12);
+  store.addCoins(4, 12);
   store.addHistoryEntry({
     type: 'chinese',
     title: `國語練字「${activeCharObj.char}」（${activeCharObj.zhuyin}）`,
@@ -770,8 +801,12 @@ async function handleAICalligraphyGrade() {
 
 function renderChineseQuiz() {
   const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
-  const quiz = lesson.quizzes[activeQuizIndex % lesson.quizzes.length];
-  document.getElementById('ch-quiz-title').textContent = `${lesson.title}｜字音字形與語詞測驗`;
+  const quizzes = filterByDifficulty(lesson.quizzes || [], activeChQuizDiff);
+  if (quizzes.length === 0) return;
+
+  const quiz = quizzes[activeQuizIndex % quizzes.length];
+  document.getElementById('ch-quiz-title').textContent = `${lesson.title}｜段考綜合題型`;
+  renderDifficultyBadge('ch-quiz-diff-chip', 'ch-quiz-qtype-chip', quiz.difficulty || '中', quiz.qType || '字音字形');
   document.getElementById('ch-quiz-prompt').textContent = quiz.q;
   document.getElementById('ch-quiz-feedback').style.display = 'none';
 
@@ -792,8 +827,8 @@ function renderChineseQuiz() {
         errorReason: quiz.explain,
       });
       if (ok) {
-        store.addCoins(8, 12);
-        showToast('🎉 國語答對囉！獲得 8 星星幣！');
+        store.addCoins(4, 12);
+        showToast('🎉 國語答對囉！獲得 4 星星幣！');
         checkAndCelebrateBadges();
       }
       document.getElementById('ch-quiz-feedback').style.display = 'flex';
@@ -837,7 +872,7 @@ async function handleSentenceSubmit() {
     },
   });
 
-  store.addCoins(10, 15);
+  store.addCoins(5, 15);
   checkAndCelebrateBadges();
   setBuddyMood('ch-sent-buddy', res.mood || 'proud');
   document.getElementById('ch-sent-feedback-text').textContent = res.feedback;
@@ -961,11 +996,11 @@ function handleRemediationAnswer(val = null, clickedBtn = null) {
     if (remedyStreak >= 3) {
       delete store.state.remediationQueue[activeRemedyNode.id];
       store.state.stats.remediationCompleted += 1;
-      store.addCoins(15, 30);
+      store.addCoins(8, 30);
       checkAndCelebrateBadges();
       document.getElementById('remedy-streak-pill').textContent = '🎉 充電 100% 完成！';
-      document.getElementById('remedy-feedback-text').textContent = `太神啦！連過 3 關，基本功電力全滿！獲得 15 星星幣獎勵，現在回到四年級一定超順手！✨`;
-      showToast('⚡ 基本功充電完成！獲得 15 星星幣！');
+      document.getElementById('remedy-feedback-text').textContent = `太神啦！連過 3 關，基本功電力全滿！獲得 8 星星幣獎勵，現在回到四年級一定超順手！✨`;
+      showToast('⚡ 基本功充電完成！獲得 8 星星幣！');
       renderRemedyGrid();
     } else {
       document.getElementById('remedy-feedback-text').textContent = `答對了！（進度 ${remedyStreak}/3）${activeRemedyQ.solution || activeRemedyQ.explain || ''} 馬上來下一題～`;
@@ -1009,9 +1044,9 @@ function renderStudio() {
     const visual = realPet
       ? `<img class="wardrobe-thumb" src="${realPet.src}" alt="${item.name}" />`
       : `<div class="wardrobe-icon">${item.icon}</div>`;
-    const tagBadge = item.tag
-      ? `<span class="wardrobe-tag ${item.tag === '寫真' ? 'real' : ''}">${item.tag === '聖誕' ? '🎄 聖誕' : '📷 寫真'}</span>`
-      : '';
+    const tagCls = item.tag === '寫真' ? 'real' : item.tag === '表情' ? 'expr' : '';
+    const tagLabel = item.tag === '聖誕' ? '🎄 聖誕' : item.tag === '寫真' ? '📷 寫真' : item.tag === '表情' ? '😊 表情' : '';
+    const tagBadge = item.tag ? `<span class="wardrobe-tag ${tagCls}">${tagLabel}</span>` : '';
     return `
       <button class="wardrobe-item ${equipped ? 'equipped' : ''} ${owned ? '' : 'locked'}" data-item="${item.id}" type="button">
         ${tagBadge}
@@ -1096,7 +1131,11 @@ function selectScienceUnit(unitId) {
 
 function renderScienceQuiz() {
   const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
-  const quiz = unit.quizzes[activeScienceQuizIdx % unit.quizzes.length];
+  const quizzes = filterByDifficulty(unit.quizzes || [], activeSciDiff);
+  if (quizzes.length === 0) return;
+
+  const quiz = quizzes[activeScienceQuizIdx % quizzes.length];
+  renderDifficultyBadge('sci-diff-chip', 'sci-qtype-chip', quiz.difficulty || '中', quiz.qType || '觀念選擇');
   document.getElementById('sci-quiz-prompt').textContent = quiz.q;
   document.getElementById('sci-feedback-box').style.display = 'none';
 
@@ -1116,8 +1155,8 @@ function renderScienceQuiz() {
         errorReason: quiz.explain,
       });
       if (ok) {
-        store.addCoins(8, 12);
-        showToast('🔬 自然答對囉！獲得 8 星星幣！');
+        store.addCoins(4, 12);
+        showToast('🔬 自然答對囉！獲得 4 星星幣！');
         checkAndCelebrateBadges();
       }
       document.getElementById('sci-feedback-box').style.display = 'flex';
@@ -1132,7 +1171,8 @@ function renderScienceQuiz() {
 
 async function handleScienceAIExplain() {
   const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
-  const quiz = unit.quizzes[activeScienceQuizIdx % unit.quizzes.length];
+  const quizzes = filterByDifficulty(unit.quizzes || [], activeSciDiff);
+  const quiz = quizzes[activeScienceQuizIdx % quizzes.length] || unit.quizzes[0];
   const btn = document.getElementById('sci-ai-btn');
   const box = document.getElementById('sci-feedback-box');
   btn.disabled = true;
@@ -1193,7 +1233,11 @@ function selectSocialUnit(unitId) {
 
 function renderSocialQuiz() {
   const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
-  const quiz = unit.quizzes[activeSocialQuizIdx % unit.quizzes.length];
+  const quizzes = filterByDifficulty(unit.quizzes || [], activeSocDiff);
+  if (quizzes.length === 0) return;
+
+  const quiz = quizzes[activeSocialQuizIdx % quizzes.length];
+  renderDifficultyBadge('soc-diff-chip', 'soc-qtype-chip', quiz.difficulty || '中', quiz.qType || '情境選擇');
   document.getElementById('soc-quiz-prompt').textContent = quiz.q;
   document.getElementById('soc-feedback-box').style.display = 'none';
 
@@ -1213,8 +1257,8 @@ function renderSocialQuiz() {
         errorReason: quiz.explain,
       });
       if (ok) {
-        store.addCoins(8, 12);
-        showToast('🗺️ 社會答對囉！獲得 8 星星幣！');
+        store.addCoins(4, 12);
+        showToast('🗺️ 社會答對囉！獲得 4 星星幣！');
         checkAndCelebrateBadges();
       }
       document.getElementById('soc-feedback-box').style.display = 'flex';
@@ -1229,7 +1273,8 @@ function renderSocialQuiz() {
 
 async function handleSocialAIExplain() {
   const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
-  const quiz = unit.quizzes[activeSocialQuizIdx % unit.quizzes.length];
+  const quizzes = filterByDifficulty(unit.quizzes || [], activeSocDiff);
+  const quiz = quizzes[activeSocialQuizIdx % quizzes.length] || unit.quizzes[0];
   const btn = document.getElementById('soc-ai-btn');
   const box = document.getElementById('soc-feedback-box');
   btn.disabled = true;
@@ -1943,6 +1988,43 @@ function initApp() {
       applyFontScale(next);
       showToast(`🔤 全站字體已調整為 ${Math.round(next * 100)}%`);
     });
+  });
+
+  // Difficulty filter bars (易 / 中 / 難)
+  const bindDiffBar = (barId, onPick) => {
+    const bar = document.getElementById(barId);
+    if (!bar) return;
+    bar.querySelectorAll('[data-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        bar.querySelectorAll('[data-diff]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        onPick(btn.dataset.diff);
+      });
+    });
+  };
+  bindDiffBar('math-diff-bar', (d) => {
+    activeMathDiff = d;
+    loadNewMathQuestion();
+  });
+  bindDiffBar('ch-vocab-diff-bar', (d) => {
+    activeChVocabDiff = d;
+    activeVocabQuizIndex = 0;
+    renderVocabQuiz();
+  });
+  bindDiffBar('ch-quiz-diff-bar', (d) => {
+    activeChQuizDiff = d;
+    activeQuizIndex = 0;
+    renderChineseQuiz();
+  });
+  bindDiffBar('sci-diff-bar', (d) => {
+    activeSciDiff = d;
+    activeScienceQuizIdx = 0;
+    renderScienceQuiz();
+  });
+  bindDiffBar('soc-diff-bar', (d) => {
+    activeSocDiff = d;
+    activeSocialQuizIdx = 0;
+    renderSocialQuiz();
   });
 
   // Initial renders

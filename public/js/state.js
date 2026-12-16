@@ -14,6 +14,7 @@ export function createDefaultState() {
       school: '新店北新國小 四年級',
       avatar: {
         base: 'real_bichon',
+        moodpack: 'expr_none',
         headwear: 'sky_bow',
         outfit: 'sailor_sky',
         face: 'rosy_blush',
@@ -22,6 +23,7 @@ export function createDefaultState() {
       },
       unlockedItems: [
         'real_bichon', 'cloud_pup', 'berry_bunny',
+        'expr_none', 'expr_happy_laugh',
         'sky_bow', 'none_head',
         'sailor_sky', 'none_outfit',
         'rosy_blush', 'none_face',
@@ -30,7 +32,7 @@ export function createDefaultState() {
       ],
     },
     economy: {
-      coins: 60,
+      coins: 30,
       xp: 0,
       streakDays: 1,
       lastActiveDate: today,
@@ -99,7 +101,12 @@ class AppStore {
       const parsed = JSON.parse(raw);
       const def = createDefaultState();
       const mergedUnlocked = Array.from(
-        new Set([...(Array.isArray(parsed.profile?.unlockedItems) ? parsed.profile.unlockedItems : def.profile.unlockedItems), 'real_bichon'])
+        new Set([
+          ...(Array.isArray(parsed.profile?.unlockedItems) ? parsed.profile.unlockedItems : def.profile.unlockedItems),
+          'real_bichon',
+          'expr_none',
+          'expr_happy_laugh',
+        ])
       );
       return {
         ...def,

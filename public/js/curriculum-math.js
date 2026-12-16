@@ -1,11 +1,11 @@
 // ============================================================================
 // 南一版 四上數學期末考（單元 6~10）＋ 1~3 年級先備知識圖譜與程式化出題器
-// 確保每一題計算答案 100% 精準無誤、無限不重複，並自動對應回溯節點！
+// 升級對標真實段考題型：新增「易 / 中 / 難」難度分級、比大小零位陷阱、
+// 括號等價概念、反向位值、空格推理、圖形規律與多步驟生活素養應用題！
 // ============================================================================
 
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
 
 export const MATH_UNITS_4A = [
   {
@@ -13,7 +13,7 @@ export const MATH_UNITS_4A = [
     unitNum: 6,
     title: '單元 6｜分數',
     short: 'U6 分數',
-    topics: '真分數・假分數・帶分數互換・分數數線',
+    topics: '真/假/帶分數互換・比大小・分數數線・平分應用題',
     prereqs: ['G3_DIV_REM', 'G2_MUL_TABLE', 'G3_FRAC_UNIT'],
   },
   {
@@ -21,7 +21,7 @@ export const MATH_UNITS_4A = [
     unitNum: 7,
     title: '單元 7｜數量關係',
     short: 'U7 數量關係',
-    topics: '數字規律・圖形週期・奇偶數規律',
+    topics: '數列規律・圖形週期・奇偶數・圖形火柴棒規律',
     prereqs: ['G3_DIV_REM', 'G2_MUL_TABLE', 'G1_ADD_SUB'],
   },
   {
@@ -29,7 +29,7 @@ export const MATH_UNITS_4A = [
     unitNum: 8,
     title: '單元 8｜整數四則',
     short: 'U8 整數四則',
-    topics: '併式由左而右・括號先算・先乘除後加減',
+    topics: '併式順序・括號等價判斷・多步驟素養應用題',
     prereqs: ['G2_BORROW_SUB', 'G3_MUL_2D', 'G2_MUL_TABLE'],
   },
   {
@@ -37,7 +37,7 @@ export const MATH_UNITS_4A = [
     unitNum: 9,
     title: '單元 9｜小數',
     short: 'U9 小數',
-    topics: '二位小數・大小比較・二位小數加減',
+    topics: '二位小數加減補零・反向位值・填空格比較・重疊長度',
     prereqs: ['G3_DEC_1D', 'G2_BORROW_SUB', 'G1_ADD_SUB'],
   },
   {
@@ -45,12 +45,11 @@ export const MATH_UNITS_4A = [
     unitNum: 10,
     title: '單元 10｜長度',
     short: 'U10 長度',
-    topics: '1 公里＝1000 公尺・公里/公尺/公分換算與計算',
+    topics: '公里/公尺/公分換算・比大小陷阱・複合長度乘除與來回應用',
     prereqs: ['G2_CM_M', 'G2_BORROW_SUB', 'G1_ADD_SUB'],
   },
 ];
 
-// 1~3 年級先備基礎充電站節點（不顯示「降級」，包裝成基本功技能卡！）
 export const PREREQ_NODES = [
   {
     id: 'G1_ADD_SUB',
@@ -119,7 +118,7 @@ export const PREREQ_NODES = [
 ];
 
 // ----------------------------------------------------------------------------
-// 答案標準化與比對工具（支援分數「3又2/5」或「3 2/5」、小數尾零、單位文字容錯）
+// 答案標準化與比對工具
 // ----------------------------------------------------------------------------
 export function normalizeMathAnswer(raw) {
   return String(raw || '')
@@ -141,7 +140,6 @@ export function checkMathAnswer(question, userRaw) {
   const accepted = [question.answer, ...(question.aliases || [])].map(normalizeMathAnswer);
   if (accepted.includes(norm)) return true;
 
-  // 若為數值比較（例如 4.50 === 4.5）
   if (question.numericAnswer !== undefined) {
     const cleaned = norm.replace(/[^\d.\-]/g, '');
     if (cleaned !== '' && !Number.isNaN(Number(cleaned))) {
@@ -151,31 +149,59 @@ export function checkMathAnswer(question, userRaw) {
   return false;
 }
 
-// ----------------------------------------------------------------------------
-// 南一四上 單元 6~10 出題生成器
-// ----------------------------------------------------------------------------
-function genU6Fraction() {
-  const variant = pick(['improperToMixed', 'mixedToImproper', 'classify', 'numberLine']);
+function pickByDiff(difficulty, map) {
+  if (difficulty && difficulty !== 'ALL' && map[difficulty]?.length) {
+    return pick(map[difficulty]);
+  }
+  const all = [...(map['易'] || []), ...(map['中'] || []), ...(map['難'] || [])];
+  return pick(all);
+}
 
-  if (variant === 'improperToMixed') {
-    const den = pick([3, 4, 5, 6, 7, 8, 9]);
-    const whole = randInt(2, 6);
-    const rem = randInt(1, den - 1);
-    const num = whole * den + rem;
+// ----------------------------------------------------------------------------
+// 南一四上 單元 6~10 出題生成器（含 易 / 中 / 難 與真實段考陷阱題）
+// ----------------------------------------------------------------------------
+function genU6Fraction(difficulty = 'ALL') {
+  const variant = pickByDiff(difficulty, {
+    '易': ['classify', 'mixedToImproper'],
+    '中': ['improperToMixed', 'compareMixedImproper', 'numberLine'],
+    '難': ['missingNumTrap', 'sharingWordProblem'],
+  });
+
+  if (variant === 'classify') {
+    const kind = pick(['真分數', '假分數', '帶分數']);
+    const den = pick([4, 5, 6, 7, 8]);
+    let exprHtml = '';
+    let plain = '';
+    if (kind === '真分數') {
+      const n = randInt(1, den - 1);
+      exprHtml = `<span class="fraction-inline"><span class="num">${n}</span><span class="den">${den}</span></span>`;
+      plain = `${n}/${den}`;
+    } else if (kind === '假分數') {
+      // 刻意常出 n === den（如 6/6）考假分數定義陷阱！
+      const n = Math.random() > 0.5 ? den : randInt(den + 1, den * 2 + 2);
+      exprHtml = `<span class="fraction-inline"><span class="num">${n}</span><span class="den">${den}</span></span>`;
+      plain = `${n}/${den}`;
+    } else {
+      const w = randInt(1, 4);
+      const n = randInt(1, den - 1);
+      exprHtml = `${w}<span class="fraction-inline"><span class="num">${n}</span><span class="den">${den}</span></span>`;
+      plain = `${w}又${n}/${den}`;
+    }
     return {
       nodeId: 'M4A_U6',
       unitTitle: '單元 6｜分數',
-      prereqIds: ['G3_DIV_REM', 'G2_MUL_TABLE'],
-      type: 'input',
-      prompt: '請把下面的「假分數」化成「帶分數」，可以先在右邊計算紙寫直式除法喔！',
-      exprHtml: `<span class="fraction-inline"><span class="num">${num}</span><span class="den">${den}</span></span> ＝ ？`,
-      plainQuestion: `把假分數 ${num}/${den} 化成帶分數`,
-      placeholder: '例：3又2/5（或 3 2/5）',
-      answer: `${whole}又${rem}/${den}`,
-      aliases: [`${whole} ${rem}/${den}`, `${whole}又${rem}分之${den}`],
-      hint: `用分子 ${num} 除以分母 ${den}：商是整數部分，餘數留在分子，分母還是 ${den}！`,
-      solution: `${num} ÷ ${den} ＝ ${whole} … ${rem}，所以 ${num}/${den} ＝ ${whole}又${rem}/${den}。`,
-      errorTip: '假分數換帶分數時需要用到「有餘數的除法」喔！',
+      difficulty: '易',
+      qType: '概念判斷',
+      prereqIds: ['G3_FRAC_UNIT'],
+      type: 'choice',
+      prompt: '觀察下面這個分數，請問它是哪一種分數呢？',
+      exprHtml,
+      plainQuestion: `判斷 ${plain} 是真分數、假分數還是帶分數`,
+      choices: ['真分數', '假分數', '帶分數', '無法判斷'],
+      answer: kind,
+      hint: '分子小於分母是真分數；分子大於或「等於」分母都是假分數；整數加真分數是帶分數！',
+      solution: `${plain} 屬於「${kind}」。注意：像 ${den}/${den} 這種分子等於分母的也是假分數喔！`,
+      errorTip: '特別注意：分子「等於」分母也是假分數喔！',
     };
   }
 
@@ -187,6 +213,8 @@ function genU6Fraction() {
     return {
       nodeId: 'M4A_U6',
       unitTitle: '單元 6｜分數',
+      difficulty: '易',
+      qType: '基礎互換',
       prereqIds: ['G2_MUL_TABLE', 'G3_FRAC_UNIT'],
       type: 'input',
       prompt: '請把下面的「帶分數」化成「假分數」：',
@@ -201,65 +229,139 @@ function genU6Fraction() {
     };
   }
 
-  if (variant === 'classify') {
-    const kind = pick(['真分數', '假分數', '帶分數']);
-    const den = pick([4, 5, 6, 7, 8]);
-    let exprHtml = '';
-    let plain = '';
-    if (kind === '真分數') {
-      const n = randInt(1, den - 1);
-      exprHtml = `<span class="fraction-inline"><span class="num">${n}</span><span class="den">${den}</span></span>`;
-      plain = `${n}/${den}`;
-    } else if (kind === '假分數') {
-      const n = randInt(den, den * 2 + 2);
-      exprHtml = `<span class="fraction-inline"><span class="num">${n}</span><span class="den">${den}</span></span>`;
-      plain = `${n}/${den}`;
-    } else {
-      const w = randInt(1, 4);
-      const n = randInt(1, den - 1);
-      exprHtml = `${w}<span class="fraction-inline"><span class="num">${n}</span><span class="den">${den}</span></span>`;
-      plain = `${w}又${n}/${den}`;
-    }
+  if (variant === 'improperToMixed') {
+    const den = pick([3, 4, 5, 6, 7, 8, 9]);
+    const whole = randInt(2, 7);
+    const rem = randInt(1, den - 1);
+    const num = whole * den + rem;
     return {
       nodeId: 'M4A_U6',
       unitTitle: '單元 6｜分數',
-      prereqIds: ['G3_FRAC_UNIT'],
-      type: 'choice',
-      prompt: '觀察下面這個分數，請問它是哪一種分數呢？',
-      exprHtml,
-      plainQuestion: `判斷 ${plain} 是真分數、假分數還是帶分數`,
-      choices: ['真分數', '假分數', '帶分數', '整數'],
-      answer: kind,
-      hint: '分子小於分母是真分數；分子大於或等於分母是假分數；整數加真分數是帶分數！',
-      solution: `${plain} 屬於「${kind}」。`,
-      errorTip: '特別注意：分子「等於」分母（像 5/5）也是假分數喔！',
+      difficulty: '中',
+      qType: '直式互換',
+      prereqIds: ['G3_DIV_REM', 'G2_MUL_TABLE'],
+      type: 'input',
+      prompt: '請把下面的「假分數」化成「帶分數」，可以先在右邊計算紙寫直式除法喔！',
+      exprHtml: `<span class="fraction-inline"><span class="num">${num}</span><span class="den">${den}</span></span> ＝ ？`,
+      plainQuestion: `把假分數 ${num}/${den} 化成帶分數`,
+      placeholder: '例：3又2/5（或 3 2/5）',
+      answer: `${whole}又${rem}/${den}`,
+      aliases: [`${whole} ${rem}/${den}`, `${whole}又${rem}分之${den}`],
+      hint: `用分子 ${num} 除以分母 ${den}：商是整數部分，餘數留在分子，分母還是 ${den}！`,
+      solution: `${num} ÷ ${den} ＝ ${whole} … ${rem}，所以 ${num}/${den} ＝ ${whole}又${rem}/${den}。`,
+      errorTip: '假分數換帶分數時需要用到「有餘數的除法」喔！',
     };
   }
 
-  // numberLine
-  const den = pick([4, 5, 6]);
-  const whole = randInt(1, 3);
-  const rem = randInt(1, den - 1);
-  const totalTicks = whole * den + rem;
+  if (variant === 'compareMixedImproper') {
+    const den = pick([4, 5, 6, 8]);
+    const whole = randInt(2, 5);
+    const rem = randInt(1, den - 1);
+    const leftVal = whole * den + rem;
+    const delta = pick([-2, -1, 0, 1, 2]);
+    const rightNum = Math.max(den + 1, leftVal + delta);
+    const ans = leftVal > rightNum ? '>' : leftVal < rightNum ? '<' : '=';
+    return {
+      nodeId: 'M4A_U6',
+      unitTitle: '單元 6｜分數',
+      difficulty: '中',
+      qType: '比大小',
+      prereqIds: ['G2_MUL_TABLE', 'G3_DIV_REM'],
+      type: 'choice',
+      prompt: '段考必考比大小！先通通換成假分數（或帶分數），再填入 ＞、＜ 或 ＝：',
+      exprHtml: `${whole}<span class="fraction-inline"><span class="num">${rem}</span><span class="den">${den}</span></span> ○ <span class="fraction-inline"><span class="num">${rightNum}</span><span class="den">${den}</span></span>`,
+      plainQuestion: `比較 ${whole}又${rem}/${den} 與 ${rightNum}/${den} 的大小`,
+      choices: ['>', '<', '='],
+      answer: ans,
+      hint: `先把左邊 ${whole}又${rem}/${den} 換成假分數：${whole} × ${den} ＋ ${rem} ＝ ${leftVal}，再和右邊分子 ${rightNum} 比大小！`,
+      solution: `${whole}又${rem}/${den} ＝ ${leftVal}/${den}，和 ${rightNum}/${den} 比較分子，答案是「${ans}」。`,
+      errorTip: '比較帶分數和假分數時，統一換成同一種形式最不容易看錯！',
+    };
+  }
+
+  if (variant === 'numberLine') {
+    const den = pick([4, 5, 6]);
+    const whole = randInt(1, 3);
+    const rem = randInt(1, den - 1);
+    const totalTicks = whole * den + rem;
+    return {
+      nodeId: 'M4A_U6',
+      unitTitle: '單元 6｜分數',
+      difficulty: '中',
+      qType: '分數數線',
+      prereqIds: ['G3_FRAC_UNIT', 'G3_DIV_REM'],
+      type: 'input',
+      prompt: `在分數數線上，每 1 個單位平分成 ${den} 等分。從 0 往右數第 ${totalTicks} 格的位置，用「帶分數」怎麼表示？`,
+      exprHtml: `0 ── (每大格分 ${den} 小格) ──▶ 第 ${totalTicks} 小格 ＝ ？`,
+      plainQuestion: `數線每1單位分${den}等分，第${totalTicks}格用帶分數表示`,
+      placeholder: '例：2又1/4',
+      answer: `${whole}又${rem}/${den}`,
+      aliases: [`${whole} ${rem}/${den}`],
+      hint: `每 ${den} 小格就是 1，想想看 ${totalTicks} 裡面有幾個 ${den}、剩下幾小格？`,
+      solution: `${totalTicks} ÷ ${den} ＝ ${whole} … ${rem}，所以是 ${whole}又${rem}/${den}。`,
+      errorTip: '數線每一大格代表 1，要先算經過了幾個完整的 1！',
+    };
+  }
+
+  if (variant === 'missingNumTrap') {
+    const den = pick([5, 6, 7, 8, 9]);
+    const whole = randInt(2, 6);
+    const rem = randInt(1, den - 1);
+    const num = whole * den + rem;
+    return {
+      nodeId: 'M4A_U6',
+      unitTitle: '單元 6｜分數',
+      difficulty: '難',
+      qType: '逆推空格題',
+      prereqIds: ['G3_DIV_REM', 'G2_MUL_TABLE'],
+      type: 'input',
+      prompt: `動腦逆推！如果「${whole}又□/${den} ＝ ${num}/${den}」，請問 □ 裡應該填入什麼數字？`,
+      exprHtml: `${whole}<span class="fraction-inline"><span class="num">□</span><span class="den">${den}</span></span> ＝ <span class="fraction-inline"><span class="num">${num}</span><span class="den">${den}</span></span>，□ ＝ ？`,
+      plainQuestion: `${whole}又□/${den} = ${num}/${den}，求 □`,
+      placeholder: '輸入數字',
+      answer: String(rem),
+      numericAnswer: rem,
+      hint: `先算整數 ${whole} 等於 ${whole * den}/${den}，看看還差多少才到 ${num}/${den}！`,
+      solution: `${whole} ＝ ${whole * den}/${den}，${num} － ${whole * den} ＝ ${rem}，所以 □ ＝ ${rem}。`,
+      errorTip: '逆推空格題先把已知整數換成假分數再相減，就能秒解！',
+    };
+  }
+
+  // sharingWordProblem (難)
+  const den = pick([4, 6, 8]);
+  const boxes = randInt(3, 5);
+  const eaten = randInt(den + 1, boxes * den - 3);
+  const leftTotal = boxes * den - eaten;
+  const leftW = Math.floor(leftTotal / den);
+  const leftR = leftTotal % den;
+  const ansStr = leftR === 0 ? `${leftW}` : leftW === 0 ? `${leftR}/${den}` : `${leftW}又${leftR}/${den}`;
+  const aliases = [`${leftTotal}/${den}`];
+  if (leftW > 0 && leftR > 0) aliases.push(`${leftW} ${leftR}/${den}`);
   return {
     nodeId: 'M4A_U6',
     unitTitle: '單元 6｜分數',
-    prereqIds: ['G3_FRAC_UNIT', 'G3_DIV_REM'],
+    difficulty: '難',
+    qType: '素養應用題',
+    prereqIds: ['G3_FRAC_UNIT', 'G3_DIV_REM', 'G2_BORROW_SUB'],
     type: 'input',
-    prompt: `在分數數線上，每 1 個單位平分成 ${den} 等分。從 0 往右數第 ${totalTicks} 格的位置，用「帶分數」怎麼表示？`,
-    exprHtml: `0 ── (每大格分 ${den} 小格) ──▶ 第 ${totalTicks} 小格 ＝ ？`,
-    plainQuestion: `數線每1單位分${den}等分，第${totalTicks}格用帶分數表示`,
-    placeholder: '例：2又1/4',
-    answer: `${whole}又${rem}/${den}`,
-    aliases: [`${whole} ${rem}/${den}`],
-    hint: `每 ${den} 小格就是 1，想想看 ${totalTicks} 裡面有幾個 ${den}、剩下幾小格？`,
-    solution: `${totalTicks} ÷ ${den} ＝ ${whole} … ${rem}，所以是 ${whole}又${rem}/${den}。`,
-    errorTip: '數線每一大格代表 1，要先算經過了幾個完整的 1！',
+    prompt: `同樂會買了 ${boxes} 盒大披薩，每盒平分成 ${den} 片。大家一共吃掉了 ${eaten} 片，請問還剩下「幾盒」披薩？（請用帶分數或假分數回答）`,
+    exprHtml: `${boxes} 盒（每盒 ${den} 片）－ 吃掉 ${eaten} 片 ＝ 剩幾盒？`,
+    plainQuestion: `${boxes}盒披薩每盒${den}片，吃掉${eaten}片，剩幾盒？`,
+    placeholder: '例：2又3/8 或 19/8',
+    answer: ansStr,
+    aliases,
+    hint: `先算出原本總共有 ${boxes} × ${den} ＝ ${boxes * den} 片，減掉吃掉的 ${eaten} 片，再除以每盒 ${den} 片！`,
+    solution: `共 ${boxes * den} 片，剩 ${boxes * den} － ${eaten} ＝ ${leftTotal} 片 ＝ ${leftTotal}/${den} 盒 ＝ ${ansStr} 盒。`,
+    errorTip: '兩步驟分數應用題：先統一換成「片數」相減，最後再換回「幾盒」！',
   };
 }
 
-function genU7Pattern() {
-  const variant = pick(['arithmetic', 'cycle', 'parity']);
+function genU7Pattern(difficulty = 'ALL') {
+  const variant = pickByDiff(difficulty, {
+    '易': ['arithmetic', 'parity'],
+    '中': ['cycle', 'increasingDiff'],
+    '難': ['matchstickSquares', 'cycleCountSpecific'],
+  });
 
   if (variant === 'arithmetic') {
     const start = randInt(4, 25);
@@ -270,6 +372,8 @@ function genU7Pattern() {
     return {
       nodeId: 'M4A_U7',
       unitTitle: '單元 7｜數量關係',
+      difficulty: '易',
+      qType: '數列規律',
       prereqIds: ['G1_ADD_SUB', 'G2_BORROW_SUB'],
       type: 'input',
       prompt: '觀察數列的規律，算出下一個數字是多少？',
@@ -284,59 +388,137 @@ function genU7Pattern() {
     };
   }
 
+  if (variant === 'parity') {
+    const aType = pick(['奇數', '偶數']);
+    const bType = pick(['奇數', '偶數']);
+    const op = pick(['＋', '×']);
+    const ans = op === '＋' ? (aType === bType ? '偶數' : '奇數') : (aType === '奇數' && bType === '奇數' ? '奇數' : '偶數');
+    const exA = aType === '奇數' ? 3 : 4;
+    const exB = bType === '奇數' ? 5 : 2;
+    return {
+      nodeId: 'M4A_U7',
+      unitTitle: '單元 7｜數量關係',
+      difficulty: '易',
+      qType: '奇偶規律',
+      prereqIds: ['G1_ADD_SUB', 'G2_MUL_TABLE'],
+      type: 'choice',
+      prompt: `想一想奇偶數的規律：一個「${aType}」${op === '＋' ? '加上' : '乘以'}一個「${bType}」，結果一定是奇數還是偶數？`,
+      exprHtml: `${aType} ${op} ${bType} ＝ ？`,
+      plainQuestion: `${aType} ${op} ${bType} 是奇數還是偶數？`,
+      choices: ['奇數', '偶數'],
+      answer: ans,
+      hint: `忘了規則沒關係！在計算紙上隨便代兩個小數字試試看，例如 ${exA} ${op} ${exB}！`,
+      solution: `用例子檢查：${exA} ${op} ${exB} ＝ ${op === '＋' ? exA + exB : exA * exB}，是${ans}，所以結果一定是「${ans}」。`,
+      errorTip: '遇到奇偶數題目，代 2（偶數）或 3（奇數）試算超準的！',
+    };
+  }
+
   if (variant === 'cycle') {
     const items = ['藍雲', '粉花', '黃星', '綠葉'];
     const period = pick([3, 4]);
     const pat = items.slice(0, period);
-    const pos = randInt(14, 38);
+    // 刻意常出整除陷阱 (pos % period === 0)
+    const pos = Math.random() > 0.5 ? period * randInt(6, 11) : randInt(19, 45);
     const rem = pos % period;
     const ans = pat[rem === 0 ? period - 1 : rem - 1];
     return {
       nodeId: 'M4A_U7',
       unitTitle: '單元 7｜數量關係',
+      difficulty: '中',
+      qType: '週期餘數',
       prereqIds: ['G3_DIV_REM', 'G2_MUL_TABLE'],
       type: 'choice',
-      prompt: `雲朵學園掛彩旗，依照「${pat.join('、')}、${pat.join('、')}…」的順序重複排列，請問第 ${pos} 面是什麼圖案？`,
+      prompt: `校慶走廊掛彩旗，依照「${pat.join('、')}、${pat.join('、')}…」的順序重複排列，請問第 ${pos} 面是什麼圖案？`,
       exprHtml: `${pat.join(' → ')} （每 ${period} 個一循環）`,
       plainQuestion: `按 ${pat.join('、')} 重複排列，第 ${pos} 個是什麼？`,
       choices: pat,
       answer: ans,
-      hint: `每 ${period} 個為一組，用 ${pos} ÷ ${period} 看餘數！記得：如果餘數是 0（整除），就是每組的「最後一個」喔！`,
+      hint: `每 ${period} 個為一組，用 ${pos} ÷ ${period} 看餘數！陷阱提醒：如果餘數是 0（整除），就是每組的「最後一個」喔！`,
       solution: `${pos} ÷ ${period} ＝ ${Math.floor(pos / period)} … ${rem}，對應第 ${rem === 0 ? period : rem} 個圖案「${ans}」。`,
       errorTip: '週期規律要用到「有餘數的除法」，餘數 0 代表剛好排到每組最後一個！',
     };
   }
 
-  // parity
-  const aType = pick(['奇數', '偶數']);
-  const bType = pick(['奇數', '偶數']);
-  const op = pick(['＋', '×']);
-  let ans = '偶數';
-  if (op === '＋') {
-    ans = aType === bType ? '偶數' : '奇數';
-  } else {
-    ans = aType === '奇數' && bType === '奇數' ? '奇數' : '偶數';
+  if (variant === 'increasingDiff') {
+    const start = randInt(2, 8);
+    const seq = [start];
+    for (let d = 2; d <= 5; d++) seq.push(seq[seq.length - 1] + d);
+    const ans = seq[seq.length - 1] + 6;
+    return {
+      nodeId: 'M4A_U7',
+      unitTitle: '單元 7｜數量關係',
+      difficulty: '中',
+      qType: '進階數列',
+      prereqIds: ['G1_ADD_SUB'],
+      type: 'input',
+      prompt: '這組數列每次增加的數字「都不一樣」，請找出隱藏的規律並算出下一個數：',
+      exprHtml: `${seq.join(' , ')} , （ ？）`,
+      plainQuestion: `進階數列規律：${seq.join(', ')}, ?`,
+      placeholder: '輸入數字',
+      answer: String(ans),
+      numericAnswer: ans,
+      hint: '把相鄰兩數的差寫出來看看：+2、+3、+4、+5，下一個應該加多少呢？',
+      solution: `每次增加量依序為 +2, +3, +4, +5，接下來要 +6，所以 ${seq[4]} ＋ 6 ＝ ${ans}。`,
+      errorTip: '數列差值不是固定時，把差值寫成第二排就能看出規律！',
+    };
   }
-  const exA = aType === '奇數' ? 3 : 4;
-  const exB = bType === '奇數' ? 5 : 2;
+
+  if (variant === 'matchstickSquares') {
+    const n = randInt(6, 12);
+    const sticks = 1 + 3 * n;
+    return {
+      nodeId: 'M4A_U7',
+      unitTitle: '單元 7｜數量關係',
+      difficulty: '難',
+      qType: '圖形規律應用',
+      prereqIds: ['G2_MUL_TABLE', 'G1_ADD_SUB'],
+      type: 'input',
+      prompt: `用棉花棒排相連的正方形：排 1 個正方形要 4 根，排 2 個要 7 根，排 3 個要 10 根。照這樣規律排 ${n} 個相連的正方形，一共需要幾根棉花棒？`,
+      exprHtml: `1個→4根，2個→7根，3個→10根 … ${n}個→（ ？）根`,
+      plainQuestion: `排相連正方形：1個4根、2個7根、3個10根，排${n}個要幾根？`,
+      placeholder: '輸入根數',
+      answer: String(sticks),
+      numericAnswer: sticks,
+      hint: `每多排 1 個正方形只會多用 3 根（因為共用 1 條邊）！可以想成「第 1 根起點 ＋ ${n} × 3」或「4 ＋ (${n}－1) × 3」。`,
+      solution: `每增加 1 個多 3 根：4 ＋ (${n} － 1) × 3 ＝ 4 ＋ ${(n - 1) * 3} ＝ ${sticks}（根）。`,
+      errorTip: '圖形規律題一定要觀察「每多一個圖形，增加幾根」，不要直接乘以 4！',
+    };
+  }
+
+  // cycleCountSpecific (難)：問 1~N 裡面某種顏色共有幾個
+  const period = 4;
+  const groups = randInt(5, 9);
+  const extra = randInt(1, 3);
+  const total = groups * period + extra;
+  const targetIdx = randInt(1, 3); // 1=紅, 2=黃, 3=藍
+  const colors = ['紅珠', '黃珠', '藍珠', '白珠'];
+  const targetColor = colors[targetIdx - 1];
+  const ans = groups + (extra >= targetIdx ? 1 : 0);
   return {
     nodeId: 'M4A_U7',
     unitTitle: '單元 7｜數量關係',
-    prereqIds: ['G1_ADD_SUB', 'G2_MUL_TABLE'],
-    type: 'choice',
-    prompt: `想一想奇偶數的規律：一個「${aType}」${op === '＋' ? '加上' : '乘以'}一個「${bType}」，結果一定是奇數還是偶數？`,
-    exprHtml: `${aType} ${op} ${bType} ＝ ？`,
-    plainQuestion: `${aType} ${op} ${bType} 是奇數還是偶數？`,
-    choices: ['奇數', '偶數'],
-    answer: ans,
-    hint: `忘了規則沒關係！在計算紙上隨便代兩個小數字試試看，例如 ${exA} ${op} ${exB}！`,
-    solution: `用例子檢查：${exA} ${op} ${exB} ＝ ${op === '＋' ? exA + exB : exA * exB}，是${ans}，所以結果一定是「${ans}」。`,
-    errorTip: '遇到奇偶數題目，代 2（偶數）或 3（奇數）試算超準的！',
+    difficulty: '難',
+    qType: '週期計數題',
+    prereqIds: ['G3_DIV_REM', 'G1_ADD_SUB'],
+    type: 'input',
+    prompt: `串珠手鍊依照「紅珠、黃珠、藍珠、白珠」的順序重複串，一共串了 ${total} 顆珠子。請問這條手鍊上總共有幾顆「${targetColor}」？`,
+    exprHtml: `每 4 顆一組，共 ${total} 顆 → 「${targetColor}」有幾顆？`,
+    plainQuestion: `紅黃藍白重複串共${total}顆，有幾顆${targetColor}？`,
+    placeholder: '輸入顆數',
+    answer: String(ans),
+    numericAnswer: ans,
+    hint: `先用 ${total} ÷ 4 ＝ ${groups} 組…餘 ${extra} 顆。每組有 1 顆${targetColor}，再看看剩下的 ${extra} 顆（依序是 ${colors.slice(0, extra).join('、')}）裡有沒有${targetColor}！`,
+    solution: `${total} ÷ 4 ＝ ${groups} … ${extra}，餘下的 ${extra} 顆是「${colors.slice(0, extra).join('、')}」，${extra >= targetIdx ? '包含' : '不包含'}${targetColor}，所以共有 ${ans} 顆。`,
+    errorTip: '記得檢查「餘數」那幾顆裡有沒有包含題目問的顏色喔！',
   };
 }
 
-function genU8FourOps() {
-  const variant = pick(['parens', 'mulFirst', 'divFirst', 'wordProblem']);
+function genU8FourOps(difficulty = 'ALL') {
+  const variant = pickByDiff(difficulty, {
+    '易': ['parens', 'mulFirst'],
+    '中': ['divFirst', 'wordProblem'],
+    '難': ['equivConcept', 'twoItemWordProblem'],
+  });
 
   if (variant === 'parens') {
     const a = randInt(120, 320);
@@ -346,6 +528,8 @@ function genU8FourOps() {
     return {
       nodeId: 'M4A_U8',
       unitTitle: '單元 8｜整數四則',
+      difficulty: '易',
+      qType: '括號優先',
       prereqIds: ['G2_BORROW_SUB', 'G1_ADD_SUB'],
       type: 'input',
       prompt: '請在計算紙寫出脫式（併式）計算過程，再填入最後答案：',
@@ -371,6 +555,8 @@ function genU8FourOps() {
     return {
       nodeId: 'M4A_U8',
       unitTitle: '單元 8｜整數四則',
+      difficulty: '易',
+      qType: '先乘後加減',
       prereqIds: ['G3_MUL_2D', 'G2_BORROW_SUB'],
       type: 'input',
       prompt: '記得「先乘除、後加減」的規則！請在計算紙算完再填答：',
@@ -387,62 +573,132 @@ function genU8FourOps() {
 
   if (variant === 'divFirst') {
     const divisor = randInt(3, 9);
-    const quot = randInt(4, 15);
+    const quot = randInt(6, 18);
     const dividend = divisor * quot;
-    const a = randInt(30, 120);
-    const ans = a + quot;
+    const a = randInt(50, 160);
+    const isMinus = Math.random() > 0.5;
+    const ans = isMinus ? a - quot : a + quot;
     return {
       nodeId: 'M4A_U8',
       unitTitle: '單元 8｜整數四則',
-      prereqIds: ['G2_MUL_TABLE', 'G1_ADD_SUB'],
+      difficulty: '中',
+      qType: '先除後加減',
+      prereqIds: ['G2_MUL_TABLE', 'G2_BORROW_SUB'],
       type: 'input',
-      prompt: '請按照正確運算順序計算：',
-      exprHtml: `${a} ＋ ${dividend} ÷ ${divisor} ＝ ？`,
-      plainQuestion: `計算 ${a} + ${dividend} ÷ ${divisor}`,
+      prompt: '請按照正確運算順序計算（可在右邊計算紙列脫式）：',
+      exprHtml: `${a} ${isMinus ? '－' : '＋'} ${dividend} ÷ ${divisor} ＝ ？`,
+      plainQuestion: `計算 ${a} ${isMinus ? '-' : '+'} ${dividend} ÷ ${divisor}`,
       placeholder: '輸入答案',
       answer: String(ans),
       numericAnswer: ans,
-      hint: `先算後面的除法 ${dividend} ÷ ${divisor}，再跟 ${a} 相加！`,
-      solution: `先算 ${dividend} ÷ ${divisor} ＝ ${quot}，再算 ${a} ＋ ${quot} ＝ ${ans}。`,
+      hint: `先算後面的除法 ${dividend} ÷ ${divisor}，再和 ${a} 做${isMinus ? '減法' : '加法'}！`,
+      solution: `先算 ${dividend} ÷ ${divisor} ＝ ${quot}，再算 ${a} ${isMinus ? '－' : '＋'} ${quot} ＝ ${ans}。`,
       errorTip: '遇到加減和乘除在一起，乘除永遠優先喔！',
     };
   }
 
-  // wordProblem
-  const price = randInt(18, 45);
-  const qty = randInt(3, 7);
-  const paid = Math.ceil((price * qty + 35) / 100) * 100;
-  const change = paid - price * qty;
+  if (variant === 'wordProblem') {
+    const price = randInt(18, 48);
+    const qty = randInt(3, 8);
+    const paid = Math.ceil((price * qty + 45) / 100) * 100;
+    const change = paid - price * qty;
+    return {
+      nodeId: 'M4A_U8',
+      unitTitle: '單元 8｜整數四則',
+      difficulty: '中',
+      qType: '併式應用題',
+      prereqIds: ['G3_MUL_2D', 'G2_BORROW_SUB'],
+      type: 'input',
+      prompt: `小雲朵到文具店買了 ${qty} 本筆記本，每本 ${price} 元，拿 ${paid} 元付錢，請問要找回多少元？（不提示算式，試著自己列出一個併式！）`,
+      exprHtml: `買 ${qty} 本 × ${price} 元，付 ${paid} 元 → 找回 ？ 元`,
+      plainQuestion: `買${qty}本每本${price}元，付${paid}元找回幾元？`,
+      placeholder: '輸入金額（數字）',
+      answer: String(change),
+      numericAnswer: change,
+      hint: `先算 ${qty} 本共花 ${price} × ${qty} 元，再用 ${paid} 元減掉花掉的錢！`,
+      solution: `${paid} － ${price} × ${qty} ＝ ${paid} － ${price * qty} ＝ ${change}（元）。`,
+      errorTip: '這題考驗兩步驟併式與連續退位減法！',
+    };
+  }
+
+  if (variant === 'equivConcept') {
+    const a = randInt(200, 500);
+    const b = randInt(40, 95);
+    const c = randInt(20, 65);
+    const correctExpr = `${a} － ${b} － ${c}`;
+    const choices = [
+      correctExpr,
+      `${a} － ${b} ＋ ${c}`,
+      `${a} ＋ ${b} － ${c}`,
+      `(${a} － ${b}) ＋ ${c}`,
+    ];
+    return {
+      nodeId: 'M4A_U8',
+      unitTitle: '單元 8｜整數四則',
+      difficulty: '難',
+      qType: '括號陷阱題',
+      prereqIds: ['G2_BORROW_SUB'],
+      type: 'choice',
+      prompt: `段考高頻陷阱題！下面哪一個算式的答案和「${a} － (${b} ＋ ${c})」完全一樣？`,
+      exprHtml: `${a} － (${b} ＋ ${c}) ＝ ？`,
+      plainQuestion: `哪一個算式與 ${a} - (${b} + ${c}) 相等？`,
+      choices,
+      answer: correctExpr,
+      hint: `想成帶 ${a} 元去買 ${b} 元的筆和 ${c} 元的尺：把兩樣加起來一起減，跟先減 ${b} 再減 ${c} 是一樣的喔！`,
+      solution: `連減兩數等於減掉兩數之和：${a} － (${b} ＋ ${c}) ＝ ${a} － ${b} － ${c} ＝ ${a - b - c}。`,
+      errorTip: '去括號時如果前面是減號，括號裡面的加號要變減號！',
+    };
+  }
+
+  // twoItemWordProblem (難)：多步驟素養應用題（買禮盒＋平分）
+  const perBox = randInt(6, 9);
+  const boxes = randInt(4, 6);
+  const extra = randInt(2, 5);
+  const people = pick([2, 3, 4]);
+  // 保證可整除
+  const rawTotal = perBox * boxes + extra;
+  const remainder = rawTotal % people;
+  const fixedExtra = extra + (remainder === 0 ? 0 : people - remainder);
+  const totalCookies = perBox * boxes + fixedExtra;
+  const eachGets = totalCookies / people;
   return {
     nodeId: 'M4A_U8',
     unitTitle: '單元 8｜整數四則',
-    prereqIds: ['G3_MUL_2D', 'G2_BORROW_SUB'],
+    difficulty: '難',
+    qType: '多步驟素養題',
+    prereqIds: ['G2_MUL_TABLE', 'G3_DIV_REM'],
     type: 'input',
-    prompt: `小雲朵到文具店買了 ${qty} 本雲朵筆記本，每本 ${price} 元，拿一張 ${paid} 元鈔票付錢，請問要找回多少元？（試著在計算紙列成一個併式！）`,
-    exprHtml: `併式提示：${paid} － ${price} × ${qty} ＝ ？元`,
-    plainQuestion: `買${qty}本每本${price}元，付${paid}元找回幾元？`,
-    placeholder: '輸入金額（數字）',
-    answer: String(change),
-    numericAnswer: change,
-    hint: `先算 ${qty} 本筆記本共花 ${price} × ${qty} 元，再用 ${paid} 元減掉花掉的錢！`,
-    solution: `${paid} － ${price} × ${qty} ＝ ${paid} － ${price * qty} ＝ ${change}（元）。`,
-    errorTip: '這題考驗兩步驟併式與連續退位減法！',
+    prompt: `餅乾店每盒餅乾有 ${perBox} 片。媽媽買了 ${boxes} 盒，老闆又多送了 ${fixedExtra} 片。回家後平分給 ${people} 位小朋友，每人可以分到幾片餅乾？`,
+    exprHtml: `(${perBox} × ${boxes} ＋ ${fixedExtra}) ÷ ${people} ＝ ？片`,
+    plainQuestion: `每盒${perBox}片買${boxes}盒再送${fixedExtra}片，平分給${people}人每人幾片？`,
+    placeholder: '輸入片數',
+    answer: String(eachGets),
+    numericAnswer: eachGets,
+    hint: `這題需要先算出總片數（${perBox} × ${boxes} ＋ ${fixedExtra}），記得加括號再除以 ${people} 人！`,
+    solution: `總片數：${perBox} × ${boxes} ＋ ${fixedExtra} ＝ ${totalCookies} 片；${totalCookies} ÷ ${people} ＝ ${eachGets} 片。`,
+    errorTip: '要先加總再平分時，併式一定要加上括號喔！',
   };
 }
 
-function genU9Decimal() {
-  const variant = pick(['add', 'sub', 'compare', 'placeValue']);
+function genU9Decimal(difficulty = 'ALL') {
+  const variant = pickByDiff(difficulty, {
+    '易': ['add', 'compare'],
+    '中': ['sub', 'placeValue'],
+    '難': ['reversePlaceTrap', 'digitSlotCompare', 'overlapWordProblem'],
+  });
 
   if (variant === 'add') {
     const aInt = randInt(125, 895);
     const bInt = randInt(108, 685);
     const a = (aInt / 100).toFixed(2);
     const b = (bInt / 100).toFixed(2);
-    const sum = ((aInt + bInt) / 100).toFixed(2).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m));
     const exactNum = (aInt + bInt) / 100;
+    const sum = exactNum.toFixed(2).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m));
     return {
       nodeId: 'M4A_U9',
       unitTitle: '單元 9｜小數',
+      difficulty: '易',
+      qType: '小數加法',
       prereqIds: ['G3_DEC_1D', 'G1_ADD_SUB'],
       type: 'input',
       prompt: '請在右邊計算紙列直式計算（記得小數點要對齊！）：',
@@ -458,35 +714,6 @@ function genU9Decimal() {
     };
   }
 
-  if (variant === 'sub') {
-    const bInt = randInt(125, 580);
-    const diffInt = randInt(105, 490);
-    const aInt = bInt + diffInt;
-    // 有時出整數或一位小數減二位小數，考補 0 觀念！
-    const aStr = Math.random() > 0.65 ? (Math.ceil(aInt / 10) / 10).toFixed(1) : (aInt / 100).toFixed(2);
-    const realA = Math.round(Number(aStr) * 100);
-    const realDiff = realA - bInt;
-    const bStr = (bInt / 100).toFixed(2);
-    const ansNum = realDiff / 100;
-    const ansStr = ansNum.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
-    return {
-      nodeId: 'M4A_U9',
-      unitTitle: '單元 9｜小數',
-      prereqIds: ['G3_DEC_1D', 'G2_BORROW_SUB'],
-      type: 'input',
-      prompt: '請在計算紙列直式相減（如果位數不夠，可以在小數末尾補 0 喔！）：',
-      exprHtml: `${aStr} － ${bStr} ＝ ？`,
-      plainQuestion: `計算二位小數減法 ${aStr} - ${bStr}`,
-      placeholder: '例：2.35',
-      answer: ansStr,
-      aliases: [ansNum.toFixed(2)],
-      numericAnswer: ansNum,
-      hint: `把 ${aStr} 寫成 ${(realA / 100).toFixed(2)} 對齊小數點，從百分位開始減，不夠減就跟前一位借 1！`,
-      solution: `${(realA / 100).toFixed(2)} － ${bStr} ＝ ${ansNum.toFixed(2)}。`,
-      errorTip: '小數減法容易忘記在末尾補 0 或退位借 1 喔！',
-    };
-  }
-
   if (variant === 'compare') {
     const base = randInt(2, 9);
     const c1 = Number(`${base}.${randInt(1, 8)}`);
@@ -495,9 +722,11 @@ function genU9Decimal() {
     return {
       nodeId: 'M4A_U9',
       unitTitle: '單元 9｜小數',
+      difficulty: '易',
+      qType: '比大小',
       prereqIds: ['G3_DEC_1D'],
       type: 'choice',
-      prompt: '比一比這兩個小數的大小，圈圈裡應該填入什麼符號？（小心不要只看數字多寡喔！）',
+      prompt: '比一比這兩個小數的大小，圈圈裡應該填入什麼符號？（小心不要只看數字長短喔！）',
       exprHtml: `${c1} ○ ${c2}`,
       plainQuestion: `比較 ${c1} 和 ${c2} 的大小`,
       choices: ['>', '<', '='],
@@ -508,31 +737,149 @@ function genU9Decimal() {
     };
   }
 
-  // placeValue
-  const ones = randInt(1, 7);
-  const tenths = randInt(0, 9);
-  const hundredths = randInt(1, 9);
-  const total001 = ones * 100 + tenths * 10 + hundredths;
-  const valStr = `${ones}.${tenths}${hundredths}`;
+  if (variant === 'sub') {
+    const bInt = randInt(125, 580);
+    const diffInt = randInt(105, 490);
+    const aInt = bInt + diffInt;
+    // 刻意常出「整數或一位小數減二位小數」考末尾補 0 退位！
+    const mode = pick(['int', 'oneDec', 'twoDec']);
+    let aStr;
+    if (mode === 'int') {
+      aStr = String(Math.ceil(aInt / 100));
+    } else if (mode === 'oneDec') {
+      aStr = (Math.ceil(aInt / 10) / 10).toFixed(1);
+    } else {
+      aStr = (aInt / 100).toFixed(2);
+    }
+    const realA = Math.round(Number(aStr) * 100);
+    const realDiff = realA - bInt;
+    const bStr = (bInt / 100).toFixed(2);
+    const ansNum = realDiff / 100;
+    const ansStr = ansNum.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+    return {
+      nodeId: 'M4A_U9',
+      unitTitle: '單元 9｜小數',
+      difficulty: '中',
+      qType: '補零減法',
+      prereqIds: ['G3_DEC_1D', 'G2_BORROW_SUB'],
+      type: 'input',
+      prompt: '段考必考補零減法！請在計算紙列直式相減（位數不夠記得在末尾補 0）：',
+      exprHtml: `${aStr} － ${bStr} ＝ ？`,
+      plainQuestion: `計算二位小數減法 ${aStr} - ${bStr}`,
+      placeholder: '例：2.35',
+      answer: ansStr,
+      aliases: [ansNum.toFixed(2)],
+      numericAnswer: ansNum,
+      hint: `把 ${aStr} 寫成 ${(realA / 100).toFixed(2)} 對齊小數點，從百分位開始減，不夠減就跟前一位借 1！`,
+      solution: `${(realA / 100).toFixed(2)} － ${bStr} ＝ ${ansNum.toFixed(2)}。`,
+      errorTip: '整數或一位小數減二位小數，最常忘記補 0 與連續退位！',
+    };
+  }
+
+  if (variant === 'placeValue') {
+    const ones = randInt(1, 7);
+    const tenths = randInt(0, 9);
+    const hundredths = randInt(1, 9);
+    const total001 = ones * 100 + tenths * 10 + hundredths;
+    const valStr = `${ones}.${tenths}${hundredths}`;
+    return {
+      nodeId: 'M4A_U9',
+      unitTitle: '單元 9｜小數',
+      difficulty: '中',
+      qType: '位值換算',
+      prereqIds: ['G3_DEC_1D'],
+      type: 'input',
+      prompt: `${total001} 個 0.01 合起來是多少？（請用小數表示）`,
+      exprHtml: `${total001} 個 0.01 ＝ ？`,
+      plainQuestion: `${total001} 個 0.01 是多少？`,
+      placeholder: '例：3.45',
+      answer: valStr,
+      numericAnswer: Number(valStr),
+      hint: '100 個 0.01 是 1，10 個 0.01 是 0.1！',
+      solution: `${total001} 個 0.01 ＝ ${ones} 個 1、${tenths} 個 0.1 和 ${hundredths} 個 0.01，合起來是 ${valStr}。`,
+      errorTip: '記得 100 個 0.01 才會進位變成 1 喔！',
+    };
+  }
+
+  if (variant === 'reversePlaceTrap') {
+    const ones = randInt(2, 8);
+    const tenths = randInt(1, 9);
+    const ans = ones * 100 + tenths * 10;
+    return {
+      nodeId: 'M4A_U9',
+      unitTitle: '單元 9｜小數',
+      difficulty: '難',
+      qType: '反向位值陷阱',
+      prereqIds: ['G3_DEC_1D'],
+      type: 'input',
+      prompt: `陷阱題！請問「${ones}.${tenths}」等於「幾個 0.01」合起來？`,
+      exprHtml: `${ones}.${tenths} ＝ （ ？）個 0.01`,
+      plainQuestion: `${ones}.${tenths} 等於幾個 0.01？`,
+      placeholder: '輸入整數',
+      answer: String(ans),
+      numericAnswer: ans,
+      hint: `先把 ${ones}.${tenths} 寫成二位小數「${ones}.${tenths}0」，看清楚百分位補 0 後一共有幾個 0.01！`,
+      solution: `${ones}.${tenths} ＝ ${ones}.${tenths}0 ＝ ${ans} 個 0.01（小心不要答成 ${ones * 10 + tenths}，那是 0.1 的個數喔！）。`,
+      errorTip: '問「幾個 0.01」時，要先把一位小數補 0 變成二位小數再讀！',
+    };
+  }
+
+  if (variant === 'digitSlotCompare') {
+    const ones = randInt(3, 8);
+    const d = randInt(2, 7);
+    const minDigit = d + 1; // 因為 4.□3 > 4.d8 → 百分位 3 < 8，所以十分位 □ 必須嚴格大於 d，最小是 d+1！
+    return {
+      nodeId: 'M4A_U9',
+      unitTitle: '單元 9｜小數',
+      difficulty: '難',
+      qType: '推理空格題',
+      prereqIds: ['G3_DEC_1D'],
+      type: 'input',
+      prompt: `推理挑戰！如果「${ones}.□3 ＞ ${ones}.${d}8」，請問 □ 裡「最小」可以填入哪一個 0～9 的數字？`,
+      exprHtml: `${ones}.□3 ＞ ${ones}.${d}8，□ 最小 ＝ ？`,
+      plainQuestion: `${ones}.□3 > ${ones}.${d}8，□最小填幾？`,
+      placeholder: '輸入一位數字',
+      answer: String(minDigit),
+      numericAnswer: minDigit,
+      hint: `先試試看如果 □ 填 ${d}：${ones}.${d}3 和 ${ones}.${d}8 誰大？因為 3 ＜ 8，填 ${d} 會太小喔！`,
+      solution: `若填 ${d}，${ones}.${d}3 ＜ ${ones}.${d}8 不合；因此 □ 必須比 ${d} 大，最小可以填 ${minDigit}（${ones}.${minDigit}3 ＞ ${ones}.${d}8）。`,
+      errorTip: '小數比大小填空格時，一定要把「剛好相等的那個數字」代入檢驗百分位！',
+    };
+  }
+
+  // overlapWordProblem (難)：重疊黏貼長度應用題
+  const lenA = randInt(235, 420); // cm -> m (2.35 ~ 4.20)
+  const lenB = randInt(185, 360);
+  const overlap = randInt(25, 68);
+  const totalInt = lenA + lenB - overlap;
+  const totalNum = totalInt / 100;
+  const totalStr = totalNum.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
   return {
     nodeId: 'M4A_U9',
     unitTitle: '單元 9｜小數',
-    prereqIds: ['G3_DEC_1D'],
+    difficulty: '難',
+    qType: '多步驟素養題',
+    prereqIds: ['G3_DEC_1D', 'G2_BORROW_SUB'],
     type: 'input',
-    prompt: `${total001} 個 0.01 合起來是多少？（請用小數表示）`,
-    exprHtml: `${total001} 個 0.01 ＝ ？`,
-    plainQuestion: `${total001} 個 0.01 是多少？`,
-    placeholder: '例：3.45',
-    answer: valStr,
-    numericAnswer: Number(valStr),
-    hint: '100 個 0.01 是 1，10 個 0.01 是 0.1！',
-    solution: `${total001} 個 0.01 ＝ ${ones} 個 1、${tenths} 個 0.1 和 ${hundredths} 個 0.01，合起來是 ${valStr}。`,
-    errorTip: '記得 100 個 0.01 才會進位變成 1 喔！',
+    prompt: `美勞課把兩條彩帶黏接在一起：藍色彩帶長 ${(lenA / 100).toFixed(2)} 公尺，粉色彩帶長 ${(lenB / 100).toFixed(2)} 公尺，中間重疊黏貼的部分長 ${(overlap / 100).toFixed(2)} 公尺。黏好後整條彩帶長幾公尺？`,
+    exprHtml: `${(lenA / 100).toFixed(2)} ＋ ${(lenB / 100).toFixed(2)} － 重疊 ${(overlap / 100).toFixed(2)} ＝ ？公尺`,
+    plainQuestion: `彩帶${(lenA / 100).toFixed(2)}m與${(lenB / 100).toFixed(2)}m黏接重疊${(overlap / 100).toFixed(2)}m，總長幾公尺？`,
+    placeholder: '例：4.85',
+    answer: totalStr,
+    aliases: [totalNum.toFixed(2)],
+    numericAnswer: totalNum,
+    hint: `重疊的部分被重複算了一次，所以要「兩條長度相加，再減掉重疊的 ${(overlap / 100).toFixed(2)} 公尺」！`,
+    solution: `${(lenA / 100).toFixed(2)} ＋ ${(lenB / 100).toFixed(2)} ＝ ${((lenA + lenB) / 100).toFixed(2)}；再減重疊 ${(overlap / 100).toFixed(2)} ＝ ${totalNum.toFixed(2)} 公尺。`,
+    errorTip: '黏接重疊問題口訣：「兩段相加，減掉重疊」！',
   };
 }
 
-function genU10Length() {
-  const variant = pick(['kmToM', 'mToKm', 'wordAddSub', 'kmToCm']);
+function genU10Length(difficulty = 'ALL') {
+  const variant = pickByDiff(difficulty, {
+    '易': ['kmToM', 'mToKm'],
+    '中': ['zeroTrapCompare', 'wordAddSub', 'kmToCm'],
+    '難': ['trackLapsWord', 'roundTripRemain'],
+  });
 
   if (variant === 'kmToM') {
     const km = randInt(2, 9);
@@ -541,6 +888,8 @@ function genU10Length() {
     return {
       nodeId: 'M4A_U10',
       unitTitle: '單元 10｜長度',
+      difficulty: '易',
+      qType: '單位換算',
       prereqIds: ['G2_CM_M', 'G1_ADD_SUB'],
       type: 'input',
       prompt: '請做長度單位換算（提醒：1 公里 ＝ 1000 公尺，中間缺位要補 0 喔！）：',
@@ -562,6 +911,8 @@ function genU10Length() {
     return {
       nodeId: 'M4A_U10',
       unitTitle: '單元 10｜長度',
+      difficulty: '易',
+      qType: '單位換算',
       prereqIds: ['G2_CM_M'],
       type: 'input',
       prompt: '把公尺換成「幾公里幾公尺」：',
@@ -576,12 +927,38 @@ function genU10Length() {
     };
   }
 
+  if (variant === 'zeroTrapCompare') {
+    const km = randInt(2, 8);
+    const smallM = randInt(2, 9);
+    const leftM = km * 1000 + smallM;
+    const rightM = pick([km * 1000 + smallM * 10, km * 1000 + smallM * 100, leftM]);
+    const ans = leftM > rightM ? '>' : leftM < rightM ? '<' : '=';
+    return {
+      nodeId: 'M4A_U10',
+      unitTitle: '單元 10｜長度',
+      difficulty: '中',
+      qType: '比大小陷阱',
+      prereqIds: ['G2_CM_M'],
+      type: 'choice',
+      prompt: '南一段考經典零位陷阱！請比較兩邊長度並填入 ＞、＜ 或 ＝：',
+      exprHtml: `${km} 公里 ${smallM} 公尺 ○ ${rightM} 公尺`,
+      plainQuestion: `比較 ${km}公里${smallM}公尺 與 ${rightM}公尺 的大小`,
+      choices: ['>', '<', '='],
+      answer: ans,
+      hint: `先把左邊換成公尺：${km} 公里 ${smallM} 公尺 ＝ ${leftM} 公尺（千位和個位中間有兩個 0！）。`,
+      solution: `${km} 公里 ${smallM} 公尺 ＝ ${leftM} 公尺，與 ${rightM} 公尺比較得「${ans}」。`,
+      errorTip: '像 4公里3公尺 ＝ 4003 公尺，千萬不要看成 4030 或 4300！',
+    };
+  }
+
   if (variant === 'kmToCm') {
     const km = randInt(1, 5);
     const cm = km * 100000;
     return {
       nodeId: 'M4A_U10',
       unitTitle: '單元 10｜長度',
+      difficulty: '中',
+      qType: '跨單位換算',
       prereqIds: ['G2_CM_M'],
       type: 'choice',
       prompt: `已知 1 公里 ＝ 1000 公尺，1 公尺 ＝ 100 公分。請問 ${km} 公里等於幾公分？`,
@@ -600,28 +977,88 @@ function genU10Length() {
     };
   }
 
-  // wordAddSub
-  const km1 = randInt(3, 6);
-  const m1 = randInt(120, 450);
-  const km2 = randInt(1, 2);
-  const m2 = randInt(550, 880);
-  const diffTotal = (km1 * 1000 + m1) - (km2 * 1000 + m2);
-  const ansKm = Math.floor(diffTotal / 1000);
-  const ansM = diffTotal % 1000;
+  if (variant === 'wordAddSub') {
+    const km1 = randInt(3, 6);
+    const m1 = randInt(120, 450);
+    const km2 = randInt(1, 2);
+    const m2 = randInt(550, 880);
+    const diffTotal = (km1 * 1000 + m1) - (km2 * 1000 + m2);
+    const ansKm = Math.floor(diffTotal / 1000);
+    const ansM = diffTotal % 1000;
+    return {
+      nodeId: 'M4A_U10',
+      unitTitle: '單元 10｜長度',
+      difficulty: '中',
+      qType: '借位減法應用',
+      prereqIds: ['G2_BORROW_SUB', 'G2_CM_M'],
+      type: 'input',
+      prompt: `碧潭河濱步道全長 ${km1} 公里 ${m1} 公尺，小雲朵已經騎腳踏車走了 ${km2} 公里 ${m2} 公尺，請問還剩下多遠？`,
+      exprHtml: `${km1}公里${m1}公尺 － ${km2}公里${m2}公尺 ＝ ？`,
+      plainQuestion: `${km1}公里${m1}公尺 減 ${km2}公里${m2}公尺`,
+      placeholder: '例：1公里500公尺 或 1500公尺',
+      answer: `${ansKm}公里${ansM}公尺`,
+      aliases: [`${diffTotal}`, `${diffTotal}公尺`, `${ansKm} 公里 ${ansM} 公尺`],
+      hint: `${m1} 公尺不夠減 ${m2} 公尺時，可以跟公里借 1 公里變成 1000 公尺，合起來變 ${1000 + m1} 公尺再減！`,
+      solution: `借 1 公里成 1000 公尺：${km1 - 1}公里${1000 + m1}公尺 － ${km2}公里${m2}公尺 ＝ ${ansKm}公里${ansM}公尺（${diffTotal}公尺）。`,
+      errorTip: '公尺不夠減時要向公里借 1 公里（＝1000 公尺）喔！',
+    };
+  }
+
+  if (variant === 'trackLapsWord') {
+    const lapM = pick([200, 250, 400]);
+    const laps = randInt(6, 12);
+    const totalM = lapM * laps;
+    const km = Math.floor(totalM / 1000);
+    const remM = totalM % 1000;
+    const ans = remM === 0 ? `${km}公里` : `${km}公里${remM}公尺`;
+    const aliases = [String(totalM), `${totalM}公尺`, `${km} 公里 ${remM} 公尺`];
+    if (remM === 0) aliases.push(`${km}公里0公尺`, `${km}`);
+    return {
+      nodeId: 'M4A_U10',
+      unitTitle: '單元 10｜長度',
+      difficulty: '難',
+      qType: '長度乘法應用',
+      prereqIds: ['G3_MUL_2D', 'G2_CM_M'],
+      type: 'input',
+      prompt: `北新國小操場跑道一圈長 ${lapM} 公尺，小雲朵連續跑了 ${laps} 圈，請問一共跑了「幾公里幾公尺」？`,
+      exprHtml: `${lapM} 公尺 × ${laps} 圈 ＝ ？公里？公尺`,
+      plainQuestion: `操場一圈${lapM}公尺，跑${laps}圈是幾公里幾公尺？`,
+      placeholder: '例：2公里400公尺',
+      answer: ans,
+      aliases,
+      hint: `先算出總共跑了 ${lapM} × ${laps} ＝ ${totalM} 公尺，再把每 1000 公尺換成 1 公里！`,
+      solution: `${lapM} × ${laps} ＝ ${totalM} 公尺 ＝ ${ans}。`,
+      errorTip: '算完總公尺數後，記得依題目要求換算成「幾公里幾公尺」喔！',
+    };
+  }
+
+  // roundTripRemain (難)：來回兩趟＋與目標比較
+  const oneWayKm = randInt(1, 2);
+  const oneWayM = randInt(350, 750);
+  const oneWayTotal = oneWayKm * 1000 + oneWayM;
+  const roundTotal = oneWayTotal * 2;
+  const targetKm = Math.ceil(roundTotal / 1000) + 1;
+  const diffM = targetKm * 1000 - roundTotal;
+  const ansKm = Math.floor(diffM / 1000);
+  const ansM = diffM % 1000;
+  const ans = ansKm > 0 ? `${ansKm}公里${ansM}公尺` : `${ansM}公尺`;
   return {
     nodeId: 'M4A_U10',
     unitTitle: '單元 10｜長度',
+    difficulty: '難',
+    qType: '來回多步驟素養題',
     prereqIds: ['G2_BORROW_SUB', 'G2_CM_M'],
     type: 'input',
-    prompt: `碧潭河濱步道全長 ${km1} 公里 ${m1} 公尺，小雲朵已經騎腳踏車走了 ${km2} 公里 ${m2} 公尺，請問還剩下多遠？（用「幾公里幾公尺」或全部換成公尺填答都可以！）`,
-    exprHtml: `${km1}公里${m1}公尺 － ${km2}公里${m2}公尺 ＝ ？`,
-    plainQuestion: `${km1}公里${m1}公尺 減 ${km2}公里${m2}公尺`,
-    placeholder: '例：1公里500公尺 或 1500公尺',
-    answer: `${ansKm}公里${ansM}公尺`,
-    aliases: [`${diffTotal}`, `${diffTotal}公尺`, `${ansKm} 公里 ${ansM} 公尺`],
-    hint: `${m1} 公尺不夠減 ${m2} 公尺時，可以跟公里借 1 公里變成 1000 公尺，合起來變 ${1000 + m1} 公尺再減！`,
-    solution: `借 1 公里成 1000 公尺：${km1 - 1}公里${1000 + m1}公尺 － ${km2}公里${m2}公尺 ＝ ${ansKm}公里${ansM}公尺（${diffTotal}公尺）。`,
-    errorTip: '公尺不夠減時要向公里借 1 公里（＝1000 公尺）喔！',
+    prompt: `小雲朵從家裡走到圖書館的距離是 ${oneWayKm} 公里 ${oneWayM} 公尺。今天她從家裡走到圖書館，再原路走回家（來回一趟），距離她「健走 ${targetKm} 公里」的目標還差多少公尺？`,
+    exprHtml: `單趟 ${oneWayKm}公里${oneWayM}公尺（來回 × 2），離 ${targetKm} 公里還差 ？ 公尺`,
+    plainQuestion: `單趟${oneWayKm}公里${oneWayM}公尺來回一趟，離${targetKm}公里還差幾公尺？`,
+    placeholder: '輸入公尺數（如 1200）',
+    answer: String(diffM),
+    aliases: [`${diffM}公尺`, ans],
+    numericAnswer: diffM,
+    hint: `「來回」代表走了 2 趟！先算 ${oneWayTotal} × 2 ＝ ${roundTotal} 公尺，再用 ${targetKm * 1000} 公尺去減！`,
+    solution: `來回共 ${oneWayTotal} × 2 ＝ ${roundTotal} 公尺；目標 ${targetKm * 1000} － ${roundTotal} ＝ ${diffM} 公尺（${ans}）。`,
+    errorTip: '看到題目出現「來回」兩個字，一定要記得乘以 2！',
   };
 }
 
@@ -636,7 +1073,7 @@ export function generateRemediationQuestion(nodeId) {
         const a = randInt(6, 9);
         const b = randInt(5, 9);
         return {
-          nodeId, unitTitle: '🫧 一年級充電｜20以內進位加法', prereqIds: [],
+          nodeId, unitTitle: '🫧 一年級充電｜20以內進位加法', difficulty: '易', prereqIds: [],
           type: 'input', prompt: '快算熱身！試著用「湊十法」秒殺這題：',
           exprHtml: `${a} ＋ ${b} ＝ ？`, plainQuestion: `${a} + ${b}`,
           placeholder: '輸入數字', answer: String(a + b), numericAnswer: a + b,
@@ -647,7 +1084,7 @@ export function generateRemediationQuestion(nodeId) {
       const a = randInt(11, 18);
       const b = randInt(a - 9, 9);
       return {
-        nodeId, unitTitle: '🫧 一年級充電｜20以內退位減法', prereqIds: [],
+        nodeId, unitTitle: '🫧 一年級充電｜20以內退位減法', difficulty: '易', prereqIds: [],
         type: 'input', prompt: '快算熱身！用破十法算出答案：',
         exprHtml: `${a} － ${b} ＝ ？`, plainQuestion: `${a} - ${b}`,
         placeholder: '輸入數字', answer: String(a - b), numericAnswer: a - b,
@@ -659,7 +1096,7 @@ export function generateRemediationQuestion(nodeId) {
       const a = randInt(202, 605);
       const b = randInt(68, 189);
       return {
-        nodeId, unitTitle: '☁️ 二年級充電｜三位數退位減法', prereqIds: [],
+        nodeId, unitTitle: '☁️ 二年級充電｜三位數退位減法', difficulty: '易', prereqIds: [],
         type: 'input', prompt: '在計算紙寫出直式，小心借位再填答案：',
         exprHtml: `${a} － ${b} ＝ ？`, plainQuestion: `${a} - ${b}`,
         placeholder: '輸入數字', answer: String(a - b), numericAnswer: a - b,
@@ -671,7 +1108,7 @@ export function generateRemediationQuestion(nodeId) {
       const a = randInt(4, 9);
       const b = randInt(4, 9);
       return {
-        nodeId, unitTitle: '⭐ 二年級充電｜九九乘法閃電站', prereqIds: [],
+        nodeId, unitTitle: '⭐ 二年級充電｜九九乘法閃電站', difficulty: '易', prereqIds: [],
         type: 'input', prompt: '九九乘法閃電挑戰！',
         exprHtml: `${a} × ${b} ＝ ？`, plainQuestion: `${a} × ${b}`,
         placeholder: '輸入數字', answer: String(a * b), numericAnswer: a * b,
@@ -684,7 +1121,7 @@ export function generateRemediationQuestion(nodeId) {
       const cm = pick([5, 18, 40, 75]);
       const ans = m * 100 + cm;
       return {
-        nodeId, unitTitle: '📏 二年級充電｜公尺與公分換算', prereqIds: [],
+        nodeId, unitTitle: '📏 二年級充電｜公尺與公分換算', difficulty: '易', prereqIds: [],
         type: 'input', prompt: '1 公尺 ＝ 100 公分，算算看下面等於幾公分：',
         exprHtml: `${m} 公尺 ${cm} 公分 ＝（ ？）公分`, plainQuestion: `${m}公尺${cm}公分等於幾公分`,
         placeholder: '輸入公分數', answer: String(ans), numericAnswer: ans,
@@ -698,7 +1135,7 @@ export function generateRemediationQuestion(nodeId) {
       const r = randInt(1, d - 1);
       const n = d * q + r;
       return {
-        nodeId, unitTitle: '🎀 三年級充電｜有餘數的除法', prereqIds: [],
+        nodeId, unitTitle: '🎀 三年級充電｜有餘數的除法', difficulty: '中', prereqIds: [],
         type: 'input', prompt: '這是假分數換帶分數的超重要基本功！請算出「商」和「餘數」：',
         exprHtml: `${n} ÷ ${d} ＝（ ？…？ ）`, plainQuestion: `${n} ÷ ${d} 的商和餘數`,
         placeholder: '例：4...2（或 4餘2）',
@@ -712,7 +1149,7 @@ export function generateRemediationQuestion(nodeId) {
       const a = randInt(14, 48);
       const b = randInt(3, 8);
       return {
-        nodeId, unitTitle: '🧁 三年級充電｜二位數 × 一位數', prereqIds: [],
+        nodeId, unitTitle: '🧁 三年級充電｜二位數 × 一位數', difficulty: '中', prereqIds: [],
         type: 'input', prompt: '請在計算紙寫出直式乘法，注意進位喔：',
         exprHtml: `${a} × ${b} ＝ ？`, plainQuestion: `${a} × ${b}`,
         placeholder: '輸入數字', answer: String(a * b), numericAnswer: a * b,
@@ -725,7 +1162,7 @@ export function generateRemediationQuestion(nodeId) {
       const whole = randInt(2, 4);
       const ans = den * whole;
       return {
-        nodeId, unitTitle: '🍰 三年級充電｜分數與整數 1 的關係', prereqIds: [],
+        nodeId, unitTitle: '🍰 三年級充電｜分數與整數 1 的關係', difficulty: '易', prereqIds: [],
         type: 'input', prompt: `1 個披薩平分成 ${den} 片，1 片是 1/${den} 個披薩。請問 ${whole} 個完整的披薩，一共有幾片（也就是幾個 1/${den}）？`,
         exprHtml: `${whole} ＝ （ ？） / ${den}`, plainQuestion: `${whole} 等於多少個 1/${den}？`,
         placeholder: '輸入分子數字', answer: String(ans), numericAnswer: ans,
@@ -739,7 +1176,7 @@ export function generateRemediationQuestion(nodeId) {
       const b = randInt(6, 35);
       const ans = ((a + b) / 10).toFixed(1).replace(/\.0$/, '');
       return {
-        nodeId: 'G3_DEC_1D', unitTitle: '💧 三年級充電｜一位小數加減', prereqIds: [],
+        nodeId: 'G3_DEC_1D', unitTitle: '💧 三年級充電｜一位小數加減', difficulty: '易', prereqIds: [],
         type: 'input', prompt: '練習把小數點對齊，算算看這題一位小數加法：',
         exprHtml: `${(a / 10).toFixed(1)} ＋ ${(b / 10).toFixed(1)} ＝ ？`,
         plainQuestion: `${(a / 10).toFixed(1)} + ${(b / 10).toFixed(1)}`,
@@ -752,16 +1189,16 @@ export function generateRemediationQuestion(nodeId) {
   }
 }
 
-export function generateMathQuestion(unitId) {
+export function generateMathQuestion(unitId, difficulty = 'ALL') {
   if (unitId === 'MIXED') {
     unitId = pick(MATH_UNITS_4A).id;
   }
   switch (unitId) {
-    case 'M4A_U6': return genU6Fraction();
-    case 'M4A_U7': return genU7Pattern();
-    case 'M4A_U8': return genU8FourOps();
-    case 'M4A_U9': return genU9Decimal();
-    case 'M4A_U10': return genU10Length();
+    case 'M4A_U6': return genU6Fraction(difficulty);
+    case 'M4A_U7': return genU7Pattern(difficulty);
+    case 'M4A_U8': return genU8FourOps(difficulty);
+    case 'M4A_U9': return genU9Decimal(difficulty);
+    case 'M4A_U10': return genU10Length(difficulty);
     default: return generateRemediationQuestion(unitId);
   }
 }

@@ -1545,3 +1545,94 @@ button, input, select, textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Difficulty Badges (易 / 中 / 難) & Difficulty Filter Bar
+   ========================================================================== */
+.diff-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.diff-filter-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--cocoa-soft);
+  margin-right: 2px;
+}
+
+.diff-pill {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-sky);
+  background: var(--cream);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--cocoa-soft);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.diff-pill:hover {
+  background: var(--sky-50);
+  color: var(--cocoa);
+}
+.diff-pill.active {
+  background: var(--sky-500);
+  border-color: var(--sky-600);
+  color: #FFFFFF;
+}
+.diff-pill.diff-easy.active {
+  background: #16A34A;
+  border-color: #15803D;
+}
+.diff-pill.diff-med.active {
+  background: #D97706;
+  border-color: #B45309;
+}
+.diff-pill.diff-hard.active {
+  background: #DC2626;
+  border-color: #B91C1C;
+}
+
+.q-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.diff-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 900;
+  border: 1.5px solid transparent;
+}
+.diff-badge.diff-easy {
+  background: #DCFCE7;
+  color: #166534;
+  border-color: #86EFAC;
+}
+.diff-badge.diff-med {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #FCD34D;
+}
+.diff-badge.diff-hard {
+  background: #FEE2E2;
+  color: #991B1B;
+  border-color: #FCA5A5;
+}
+
+.wardrobe-tag.expr {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #FCD34D;
+}

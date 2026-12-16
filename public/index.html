@@ -24,7 +24,7 @@
 
       <div class="hud-pills">
         <div class="hud-pill coins" title="答題與練字可賺星星幣換新衣服！">
-          ⭐ <span id="hud-coins">60</span> 星星幣
+          ⭐ <span id="hud-coins">30</span> 星星幣
         </div>
         <div class="hud-pill streak" title="連續學習天數">
           🎀 連續 <span id="hud-streak">1</span> 天
@@ -63,7 +63,7 @@
             <div class="hero-mascot-stage" id="home-avatar-stage" title="點我去更衣室幫小夥伴換裝！"></div>
             <div class="hero-copy">
               <h2 id="home-greeting">嗨～小雲朵，今天一起輕鬆拿高分吧！</h2>
-              <p>拿出你的 <strong>S-Pen</strong> 或 <strong>繪王繪圖筆</strong>，算數學、練國字與語詞、複習自然和社會，賺星星幣幫寫真小貓小狗換聖誕新裝喔！</p>
+              <p>拿出你的 <strong>S-Pen</strong> 或 <strong>繪王繪圖筆</strong>，挑戰「易／中／難」段考題型，賺星星幣幫寫真小貓、小狗、小兔子換聖誕新裝與可愛表情包！</p>
               <div class="hero-actions">
                 <button class="btn btn-sky" id="quick-go-math" type="button">📐 數學</button>
                 <button class="btn btn-blush" id="quick-go-chinese" type="button">🖌️ 國語</button>
@@ -179,6 +179,13 @@
       <section class="view-panel" id="view-math">
         <div class="cloud-card" style="margin-bottom: 14px; padding: 14px 18px;">
           <div class="unit-selector-bar" id="math-unit-bar"></div>
+          <div class="diff-filter-bar" id="math-diff-bar">
+            <span class="diff-filter-label">難度篩選：</span>
+            <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
+            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
+            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
+            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+          </div>
         </div>
 
         <div class="workspace-split">
@@ -190,7 +197,11 @@
             </div>
 
             <div class="question-box">
-              <div class="tag-chip" id="math-prereq-chip">四上期末考重點</div>
+              <div class="q-meta-tags">
+                <span class="diff-badge diff-easy" id="math-diff-chip">🟢 易</span>
+                <span class="tag-chip" id="math-qtype-chip">基礎計算</span>
+                <span class="tag-chip" id="math-prereq-chip">四上期末考重點</span>
+              </div>
               <div class="question-prompt" id="math-prompt">載入題目中…</div>
               <div class="math-expr-display" id="math-expr"></div>
             </div>
@@ -391,10 +402,21 @@
 
           <div class="cloud-card soft-sky">
             <div class="section-heading">
-              <h2>🎯 語義理解與語境填空挑戰</h2>
+              <h2>🎯 語義理解與語詞互換挑戰</h2>
               <button class="btn btn-soft btn-sm" id="ch-vocab-quiz-next-btn" type="button">➡️ 下一題</button>
             </div>
+            <div class="diff-filter-bar" id="ch-vocab-diff-bar" style="margin-bottom:10px;">
+              <span class="diff-filter-label">難度：</span>
+              <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
+              <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
+              <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
+              <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+            </div>
             <div class="question-box">
+              <div class="q-meta-tags">
+                <span class="diff-badge diff-easy" id="ch-vocab-diff-chip">🟢 易</span>
+                <span class="tag-chip" id="ch-vocab-qtype-chip">語境填空</span>
+              </div>
               <div class="question-prompt" id="ch-vocab-quiz-prompt"></div>
             </div>
             <div class="choice-grid" id="ch-vocab-quiz-choices"></div>
@@ -411,10 +433,21 @@
         <!-- Sub-mode B: Chinese Quiz -->
         <div id="ch-panel-quiz" class="cloud-card" style="display:none;">
           <div class="section-heading">
-            <h2 id="ch-quiz-title">第七課｜字音字形與語詞小測驗</h2>
+            <h2 id="ch-quiz-title">第七課｜段考綜合題型（改錯・形近・標點・閱讀）</h2>
             <button class="btn btn-soft btn-sm" id="ch-quiz-next-btn" type="button">➡️ 下一題</button>
           </div>
+          <div class="diff-filter-bar" id="ch-quiz-diff-bar" style="margin-bottom:10px;">
+            <span class="diff-filter-label">難度篩選：</span>
+            <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
+            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
+            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
+            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+          </div>
           <div class="question-box">
+            <div class="q-meta-tags">
+              <span class="diff-badge diff-easy" id="ch-quiz-diff-chip">🟢 易</span>
+              <span class="tag-chip" id="ch-quiz-qtype-chip">形近字</span>
+            </div>
             <div class="question-prompt" id="ch-quiz-prompt"></div>
           </div>
           <div class="choice-grid" id="ch-quiz-choices"></div>
@@ -455,6 +488,13 @@
       <section class="view-panel" id="view-science">
         <div class="cloud-card" style="margin-bottom: 14px; padding: 14px 18px;">
           <div class="unit-selector-bar" id="science-unit-bar"></div>
+          <div class="diff-filter-bar" id="sci-diff-bar">
+            <span class="diff-filter-label">難度篩選：</span>
+            <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
+            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
+            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
+            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+          </div>
         </div>
         <div class="subject-workspace">
           <div class="cloud-card">
@@ -470,6 +510,10 @@
               <button class="btn btn-soft btn-sm" id="sci-next-btn" type="button">➡️ 下一題</button>
             </div>
             <div class="question-box">
+              <div class="q-meta-tags">
+                <span class="diff-badge diff-easy" id="sci-diff-chip">🟢 易</span>
+                <span class="tag-chip" id="sci-qtype-chip">觀念選擇</span>
+              </div>
               <div class="question-prompt" id="sci-quiz-prompt"></div>
             </div>
             <div class="choice-grid" id="sci-quiz-choices"></div>
@@ -496,11 +540,18 @@
       <section class="view-panel" id="view-social">
         <div class="cloud-card" style="margin-bottom: 14px; padding: 14px 18px;">
           <div class="unit-selector-bar" id="social-unit-bar"></div>
+          <div class="diff-filter-bar" id="soc-diff-bar">
+            <span class="diff-filter-label">難度篩選：</span>
+            <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
+            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
+            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
+            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+          </div>
         </div>
         <div class="subject-workspace">
           <div class="cloud-card">
             <div class="section-heading">
-              <h2 id="soc-unit-title">單元 1｜家鄉的開發與地名故事</h2>
+              <h2 id="soc-unit-title">單元 1｜家鄉的地圖、地形與氣候</h2>
               <span class="tag-chip" id="soc-unit-topics">重點整理</span>
             </div>
             <div class="concept-list" id="soc-concepts-list"></div>
@@ -511,6 +562,10 @@
               <button class="btn btn-soft btn-sm" id="soc-next-btn" type="button">➡️ 下一題</button>
             </div>
             <div class="question-box">
+              <div class="q-meta-tags">
+                <span class="diff-badge diff-easy" id="soc-diff-chip">🟢 易</span>
+                <span class="tag-chip" id="soc-qtype-chip">情境選擇</span>
+              </div>
               <div class="question-prompt" id="soc-quiz-prompt"></div>
             </div>
             <div class="choice-grid" id="soc-quiz-choices"></div>
@@ -538,7 +593,7 @@
         <div class="cloud-card soft-sky" style="margin-bottom: 16px;">
           <div class="section-heading">
             <h2>⚡ 基本功充電站（1～3 年級核心技能）</h2>
-            <span class="tag-chip warn">連續答對 3 題＝充電完成＋賺 15 星星幣！</span>
+            <span class="tag-chip warn">連續答對 3 題＝充電完成＋賺 8 星星幣！</span>
           </div>
           <p style="margin:0; color:var(--cocoa-soft); font-size:0.93rem; line-height:1.55;">
             當你在四年級題目遇到小卡關時，系統會悄悄幫你找到對應的基本功技能卡！花 2 分鐘把技能充滿電，回到四年級馬上變超輕鬆，還能解鎖<strong>「⚡ 基礎修復師」</strong>壓克力徽章喔！
@@ -576,7 +631,7 @@
       </section>
 
       <!-- ================================================================
-           TAB 5: 🎄 寫真萌寵更衣室（聖誕限定！）＆ 壓克力徽章牆
+           TAB 5: 🎄 寫真萌寵更衣室（兔子新登場＋表情包＋聖誕限定！）
            ================================================================ -->
       <section class="view-panel" id="view-studio">
         <div class="studio-layout" style="margin-bottom: 18px;">
@@ -588,14 +643,14 @@
               <button class="btn btn-sky btn-sm" id="studio-save-name-btn" type="button">儲存名字</button>
             </div>
             <div style="font-size:0.86rem; color:var(--cocoa-soft);">
-              🎄 聖誕限定上線！挑一隻寫真小貓小狗，真的把聖誕帽、鹿角、紅綠圍巾與眼鏡套上去吧！
+              🐰 全新雪球小白兔＆奶油垂耳兔登場！還可以到「😊 表情包」幫任何一隻萌寵換上可愛表情喔！
             </div>
           </div>
 
           <div class="cloud-card">
             <div class="section-heading">
               <h2>🛍️ 萌寵夢幻小舖與聖誕更衣室</h2>
-              <span class="hud-pill coins">⭐ <span id="studio-coins">60</span> 星星幣</span>
+              <span class="hud-pill coins">⭐ <span id="studio-coins">30</span> 星星幣</span>
             </div>
             <div class="wardrobe-tabs" id="wardrobe-cat-tabs"></div>
             <div class="wardrobe-grid" id="wardrobe-items-grid"></div>

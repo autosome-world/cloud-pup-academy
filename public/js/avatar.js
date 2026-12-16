@@ -1,13 +1,15 @@
 // ============================================================================
-// 雲朵小狗學園 — 寫真萌寵 ＋ 軟萌插畫「真實套用配件換裝系統」（含聖誕主題限定）
-// 支援：
-// 1. 5 隻寫真級可愛小狗／小貓照片（精準頭／眼／頸座標對齊，配件真實套上！）
-// 2. 4 隻原創三麗鷗風插畫小夥伴（完整相容既有紀錄）
-// 3. 聖誕主題與日常全系列配件（頭飾、圍巾服裝、臉部裝飾、身旁小物、相框特效）
+// 雲朵小狗學園 — 寫真萌寵（貓／狗／兔）＋ 聖誕配件 ＋ 全萌寵通用表情包換裝系統
+// 1. 7 隻寫真萌寵（含雪球小白兔、奶油垂耳兔、比熊、布偶貓、柯基、橘貓、黃金獵犬）
+// 2. 4 隻原創插畫角色（完整相容既有 iPad 紀錄）
+// 3. 表情包系統（moodpack）：12 種可愛表情貼紙與特效（正向為主＋2 個逗趣負向），
+//    可套用在所有萌寵身上！
+// 4. 商店售價已再次調整為 2 倍，讓收集更有長期成就感。
 // ============================================================================
 
 export const WARDROBE_CATEGORIES = [
   { id: 'base', label: '🐾 萌寵夥伴' },
+  { id: 'moodpack', label: '😊 表情包' },
   { id: 'headwear', label: '🎅 頭飾帽子' },
   { id: 'outfit', label: '🧣 圍巾服裝' },
   { id: 'face', label: '👓 臉部配件' },
@@ -15,7 +17,7 @@ export const WARDROBE_CATEGORIES = [
   { id: 'frame', label: '✨ 相框特效' },
 ];
 
-// 寫真萌寵的頭頂／眼睛／脖子精準錨點（以 viewBox 220x220 為基準）
+// 寫真萌寵的頭頂／眼睛／鼻子／脖子精準錨點（以 viewBox 220x220 為基準）
 export const REAL_PET_PROFILES = {
   real_bichon: {
     src: '/assets/pets/bichon.jpg',
@@ -24,6 +26,22 @@ export const REAL_PET_PROFILES = {
     noseY: 121,
     neckY: 158,
     headScale: 1.0,
+  },
+  real_white_bunny: {
+    src: '/assets/pets/white-bunny.jpg',
+    headY: 88,
+    eyeY: 127,
+    noseY: 150,
+    neckY: 176,
+    headScale: 0.84,
+  },
+  real_lop_bunny: {
+    src: '/assets/pets/lop-bunny.jpg',
+    headY: 64,
+    eyeY: 102,
+    noseY: 130,
+    neckY: 164,
+    headScale: 0.96,
   },
   real_ragdoll: {
     src: '/assets/pets/ragdoll.jpg',
@@ -60,83 +78,100 @@ export const REAL_PET_PROFILES = {
 };
 
 export const WARDROBE_ITEMS = [
-  // ── 萌寵夥伴（寫真照片優先，保留既有插畫角色相容）──
+  // ── 萌寵夥伴（新增兩隻寫真兔子，售價全數 2×）──
   { id: 'real_bichon', cat: 'base', name: '雲朵比熊犬', icon: '🐶', price: 0, tag: '寫真' },
-  { id: 'real_ragdoll', cat: 'base', name: '棉花糖布偶貓', icon: '🐱', price: 180, tag: '寫真' },
-  { id: 'real_corgi', cat: 'base', name: '焦糖小柯基', icon: '🐕', price: 220, tag: '寫真' },
-  { id: 'real_orange_cat', cat: 'base', name: '橘子小奶貓', icon: '🐈', price: 240, tag: '寫真' },
-  { id: 'real_golden', cat: 'base', name: '奶油黃金獵犬', icon: '🦮', price: 260, tag: '寫真' },
+  { id: 'real_white_bunny', cat: 'base', name: '雪球小白兔', icon: '🐰', price: 320, tag: '寫真' },
+  { id: 'real_lop_bunny', cat: 'base', name: '奶油垂耳兔', icon: '🐇', price: 380, tag: '寫真' },
+  { id: 'real_ragdoll', cat: 'base', name: '棉花糖布偶貓', icon: '🐱', price: 360, tag: '寫真' },
+  { id: 'real_corgi', cat: 'base', name: '焦糖小柯基', icon: '🐕', price: 440, tag: '寫真' },
+  { id: 'real_orange_cat', cat: 'base', name: '橘子小奶貓', icon: '🐈', price: 480, tag: '寫真' },
+  { id: 'real_golden', cat: 'base', name: '奶油黃金獵犬', icon: '🦮', price: 520, tag: '寫真' },
   { id: 'cloud_pup', cat: 'base', name: '雲寶大耳狗（插畫）', icon: '☁️', price: 0 },
-  { id: 'berry_bunny', cat: 'base', name: '莓果垂耳兔（插畫）', icon: '🐰', price: 0 },
-  { id: 'milk_kitty', cat: 'base', name: '奶昔小甜貓（插畫）', icon: '🐾', price: 180 },
-  { id: 'pudding_bear', cat: 'base', name: '布丁雲小熊（插畫）', icon: '🐻', price: 220 },
+  { id: 'berry_bunny', cat: 'base', name: '莓果垂耳兔（插畫）', icon: '🩷', price: 0 },
+  { id: 'milk_kitty', cat: 'base', name: '奶昔小甜貓（插畫）', icon: '🐾', price: 360 },
+  { id: 'pudding_bear', cat: 'base', name: '布丁雲小熊（插畫）', icon: '🐻', price: 440 },
 
-  // ── 頭飾帽子（含聖誕限定）──
+  // ── 表情包（可套用在所有萌寵：10 種正向／自然 ＋ 2 種逗趣負向）──
+  { id: 'expr_none', cat: 'moodpack', name: '自然原味表情', icon: '🙂', price: 0 },
+  { id: 'expr_happy_laugh', cat: 'moodpack', name: '開心大笑哈哈', icon: '😆', price: 0, tag: '表情' },
+  { id: 'expr_cheer_go', cat: 'moodpack', name: '元氣滿滿加油', icon: '💪', price: 220, tag: '表情' },
+  { id: 'expr_shy_blush', cat: 'moodpack', name: '害羞甜甜笑', icon: '🥰', price: 220, tag: '表情' },
+  { id: 'expr_heart_eyes', cat: 'moodpack', name: '眼冒愛心喜歡', icon: '😍', price: 240, tag: '表情' },
+  { id: 'expr_starry_wow', cat: 'moodpack', name: '閃亮星星驚喜', icon: '🤩', price: 260, tag: '表情' },
+  { id: 'expr_genius', cat: 'moodpack', name: '靈機一動懂了', icon: '💡', price: 260, tag: '表情' },
+  { id: 'expr_cool_star', cat: 'moodpack', name: '超酷閃亮得意', icon: '😎', price: 280, tag: '表情' },
+  { id: 'expr_angel_kiss', cat: 'moodpack', name: '愛心飛吻送你', icon: '😘', price: 300, tag: '表情' },
+  { id: 'expr_celebrate', cat: 'moodpack', name: '滿分慶祝撒花', icon: '🥳', price: 340, tag: '表情' },
+  { id: 'expr_grumpy', cat: 'moodpack', name: '小氣噗噗哼哼', icon: '😤', price: 240, tag: '表情' },
+  { id: 'expr_teary', cat: 'moodpack', name: '委屈巴巴淚眼', icon: '🥺', price: 240, tag: '表情' },
+
+  // ── 頭飾帽子（2× 售價，含聖誕限定）──
   { id: 'none_head', cat: 'headwear', name: '不戴頭飾', icon: '🫧', price: 0 },
-  { id: 'xmas_santa_hat', cat: 'headwear', name: '聖誕老公公帽', icon: '🎅', price: 160, tag: '聖誕' },
-  { id: 'xmas_antlers', cat: 'headwear', name: '麋鹿鹿角髮箍', icon: '🦌', price: 180, tag: '聖誕' },
-  { id: 'xmas_bell_bow', cat: 'headwear', name: '聖誕金鈴蝴蝶結', icon: '🔔', price: 140, tag: '聖誕' },
-  { id: 'xmas_tree_hat', cat: 'headwear', name: '迷你聖誕樹帽', icon: '🎄', price: 220, tag: '聖誕' },
   { id: 'sky_bow', cat: 'headwear', name: '天藍大蝴蝶結', icon: '🎀', price: 0 },
-  { id: 'pink_bow', cat: 'headwear', name: '櫻花粉蝴蝶結', icon: '🌸', price: 90 },
-  { id: 'beret_sky', cat: 'headwear', name: '畫家貝雷帽', icon: '🎨', price: 140 },
-  { id: 'cloud_crown', cat: 'headwear', name: '小星星皇冠', icon: '👑', price: 160 },
-  { id: 'angel_halo', cat: 'headwear', name: '軟雲天使環', icon: '😇', price: 200 },
-  { id: 'wizard_hat', cat: 'headwear', name: '星空魔法帽', icon: '🧙', price: 240 },
+  { id: 'pink_bow', cat: 'headwear', name: '櫻花粉蝴蝶結', icon: '🌸', price: 180 },
+  { id: 'xmas_bell_bow', cat: 'headwear', name: '聖誕金鈴蝴蝶結', icon: '🔔', price: 280, tag: '聖誕' },
+  { id: 'beret_sky', cat: 'headwear', name: '畫家貝雷帽', icon: '🎨', price: 280 },
+  { id: 'xmas_santa_hat', cat: 'headwear', name: '聖誕老公公帽', icon: '🎅', price: 320, tag: '聖誕' },
+  { id: 'cloud_crown', cat: 'headwear', name: '小星星皇冠', icon: '👑', price: 320 },
+  { id: 'xmas_antlers', cat: 'headwear', name: '麋鹿鹿角髮箍', icon: '🦌', price: 360, tag: '聖誕' },
+  { id: 'angel_halo', cat: 'headwear', name: '軟雲天使環', icon: '😇', price: 400 },
+  { id: 'xmas_tree_hat', cat: 'headwear', name: '迷你聖誕樹帽', icon: '🎄', price: 440, tag: '聖誕' },
+  { id: 'wizard_hat', cat: 'headwear', name: '星空魔法帽', icon: '🧙', price: 480 },
 
-  // ── 圍巾服裝（含聖誕限定，寫真萌寵真實圍上脖子）──
+  // ── 圍巾服裝（2× 售價，含聖誕限定）──
   { id: 'none_outfit', cat: 'outfit', name: '自然毛毛原貌', icon: '☁️', price: 0 },
-  { id: 'xmas_scarf', cat: 'outfit', name: '聖誕紅綠毛線圍巾', icon: '🧣', price: 150, tag: '聖誕' },
-  { id: 'xmas_bowtie', cat: 'outfit', name: '聖誕格紋金鈴領結', icon: '🎀', price: 120, tag: '聖誕' },
-  { id: 'xmas_sweater', cat: 'outfit', name: '北歐雪花針織領', icon: '❄️', price: 200, tag: '聖誕' },
-  { id: 'xmas_cape', cat: 'outfit', name: '聖誕毛領紅披風', icon: '🎅', price: 240, tag: '聖誕' },
   { id: 'sailor_sky', cat: 'outfit', name: '晴空水手領', icon: '⚓', price: 0 },
-  { id: 'cloud_dress', cat: 'outfit', name: '蕾絲雲洋裝', icon: '👗', price: 130 },
-  { id: 'star_sweater', cat: 'outfit', name: '奶油星毛衣', icon: '🧶', price: 150 },
-  { id: 'berry_apron', cat: 'outfit', name: '草莓甜點圍裙', icon: '🍓', price: 170 },
-  { id: 'magic_cape', cat: 'outfit', name: '星夜魔法披風', icon: '✨', price: 220 },
+  { id: 'xmas_bowtie', cat: 'outfit', name: '聖誕格紋金鈴領結', icon: '🎀', price: 240, tag: '聖誕' },
+  { id: 'cloud_dress', cat: 'outfit', name: '蕾絲雲洋裝', icon: '👗', price: 260 },
+  { id: 'xmas_scarf', cat: 'outfit', name: '聖誕紅綠毛線圍巾', icon: '🧣', price: 300, tag: '聖誕' },
+  { id: 'star_sweater', cat: 'outfit', name: '奶油星毛衣', icon: '🧶', price: 300 },
+  { id: 'berry_apron', cat: 'outfit', name: '草莓甜點圍裙', icon: '🍓', price: 340 },
+  { id: 'xmas_sweater', cat: 'outfit', name: '北歐雪花針織領', icon: '❄️', price: 400, tag: '聖誕' },
+  { id: 'magic_cape', cat: 'outfit', name: '星夜魔法披風', icon: '✨', price: 440 },
+  { id: 'xmas_cape', cat: 'outfit', name: '聖誕毛領紅披風', icon: '🎅', price: 480, tag: '聖誕' },
 
-  // ── 臉部配件（含聖誕限定）──
+  // ── 臉部配件（2× 售價，含聖誕限定）──
   { id: 'none_face', cat: 'face', name: '自然原貌', icon: '🤍', price: 0 },
-  { id: 'xmas_rudolph', cat: 'face', name: '魯道夫亮紅鼻', icon: '🔴', price: 110, tag: '聖誕' },
-  { id: 'xmas_glasses', cat: 'face', name: '雪花聖誕金眼鏡', icon: '👓', price: 150, tag: '聖誕' },
-  { id: 'xmas_snow_cheeks', cat: 'face', name: '冬日雪花腮紅', icon: '❄️', price: 130, tag: '聖誕' },
   { id: 'rosy_blush', cat: 'face', name: '蜜桃粉腮紅', icon: '🍑', price: 0 },
-  { id: 'heart_cheek', cat: 'face', name: '雙愛心貼紙', icon: '💗', price: 100 },
-  { id: 'round_glasses', cat: 'face', name: '學霸圓框眼鏡', icon: '🤓', price: 110 },
-  { id: 'star_glasses', cat: 'face', name: '星星透明眼鏡', icon: '🌟', price: 120 },
+  { id: 'heart_cheek', cat: 'face', name: '雙愛心貼紙', icon: '💗', price: 200 },
+  { id: 'xmas_rudolph', cat: 'face', name: '魯道夫亮紅鼻', icon: '🔴', price: 220, tag: '聖誕' },
+  { id: 'round_glasses', cat: 'face', name: '學霸圓框眼鏡', icon: '🤓', price: 220 },
+  { id: 'star_glasses', cat: 'face', name: '星星透明眼鏡', icon: '🌟', price: 240 },
+  { id: 'xmas_snow_cheeks', cat: 'face', name: '冬日雪花腮紅', icon: '❄️', price: 260, tag: '聖誕' },
+  { id: 'xmas_glasses', cat: 'face', name: '雪花聖誕金眼鏡', icon: '👓', price: 300, tag: '聖誕' },
 
-  // ── 聖誕與身旁小物 ──
+  // ── 聖誕與身旁小物（2× 售價）──
   { id: 'none_prop', cat: 'prop', name: '不拿小物', icon: '👋', price: 0 },
-  { id: 'xmas_candy_cane', cat: 'prop', name: '聖誕拐杖糖', icon: '🍬', price: 120, tag: '聖誕' },
-  { id: 'xmas_gift', cat: 'prop', name: '聖誕驚喜禮盒', icon: '🎁', price: 140, tag: '聖誕' },
-  { id: 'xmas_gingerbread', cat: 'prop', name: '薑餅人好朋友', icon: '🍪', price: 180, tag: '聖誕' },
-  { id: 'xmas_snowglobe', cat: 'prop', name: '飄雪水晶球', icon: '🔮', price: 240, tag: '聖誕' },
   { id: 'pencil_wand', cat: 'prop', name: '雲朵魔法筆', icon: '✏️', price: 0 },
-  { id: 'boba_tea', cat: 'prop', name: '黑糖珍珠奶茶', icon: '🧋', price: 120 },
-  { id: 'cloud_balloon', cat: 'prop', name: '天空氣球', icon: '🎈', price: 140 },
-  { id: 'shortcake', cat: 'prop', name: '草莓小蛋糕', icon: '🍰', price: 160 },
-  { id: 'star_wand', cat: 'prop', name: '藍星許願棒', icon: '🪄', price: 180 },
+  { id: 'xmas_candy_cane', cat: 'prop', name: '聖誕拐杖糖', icon: '🍬', price: 240, tag: '聖誕' },
+  { id: 'boba_tea', cat: 'prop', name: '黑糖珍珠奶茶', icon: '🧋', price: 240 },
+  { id: 'xmas_gift', cat: 'prop', name: '聖誕驚喜禮盒', icon: '🎁', price: 280, tag: '聖誕' },
+  { id: 'cloud_balloon', cat: 'prop', name: '天空氣球', icon: '🎈', price: 280 },
+  { id: 'shortcake', cat: 'prop', name: '草莓小蛋糕', icon: '🍰', price: 320 },
+  { id: 'xmas_gingerbread', cat: 'prop', name: '薑餅人好朋友', icon: '🍪', price: 360, tag: '聖誕' },
+  { id: 'star_wand', cat: 'prop', name: '藍星許願棒', icon: '🪄', price: 360 },
+  { id: 'xmas_snowglobe', cat: 'prop', name: '飄雪水晶球', icon: '🔮', price: 480, tag: '聖誕' },
 
-  // ── 相框與背景特效（含聖誕相框）──
+  // ── 相框與背景特效（2× 售價，含聖誕相框）──
   { id: 'sky_clouds', cat: 'frame', name: '晴空軟雲', icon: '🌤️', price: 0 },
-  { id: 'xmas_snow_lights', cat: 'frame', name: '聖誕彩燈飄雪', icon: '🎄', price: 160, tag: '聖誕' },
-  { id: 'xmas_wreath', cat: 'frame', name: '聖誕松枝花環', icon: '🌿', price: 220, tag: '聖誕' },
-  { id: 'xmas_gold_sparkle', cat: 'frame', name: '星願金色聖誕框', icon: '✨', price: 260, tag: '聖誕' },
   { id: 'bubble_pink', cat: 'frame', name: '草莓泡泡', icon: '🫧', price: 0 },
-  { id: 'mint_picnic', cat: 'frame', name: '薄荷野餐格', icon: '🍀', price: 130 },
-  { id: 'starry_dream', cat: 'frame', name: '星光夢境', icon: '🌌', price: 150 },
-  { id: 'rainbow_arch', cat: 'frame', name: '糖果彩虹', icon: '🌈', price: 190 },
+  { id: 'mint_picnic', cat: 'frame', name: '薄荷野餐格', icon: '🍀', price: 260 },
+  { id: 'starry_dream', cat: 'frame', name: '星光夢境', icon: '🌌', price: 300 },
+  { id: 'xmas_snow_lights', cat: 'frame', name: '聖誕彩燈飄雪', icon: '🎄', price: 320, tag: '聖誕' },
+  { id: 'rainbow_arch', cat: 'frame', name: '糖果彩虹', icon: '🌈', price: 380 },
+  { id: 'xmas_wreath', cat: 'frame', name: '聖誕松枝花環', icon: '🌿', price: 440, tag: '聖誕' },
+  { id: 'xmas_gold_sparkle', cat: 'frame', name: '星願金色聖誕框', icon: '✨', price: 520, tag: '聖誕' },
 ];
 
 export function getItemById(id) {
   return WARDROBE_ITEMS.find((x) => x.id === id);
 }
 
-// 繪製寫真萌寵（套用真實對齊配件）或插畫角色 SVG
+// 繪製寫真萌寵（套用真實對齊配件＋通用表情包）或插畫角色 SVG
 export function renderAvatarSVG(avatarCfg, mood = 'happy') {
   const cfg = {
     base: 'real_bichon',
+    moodpack: 'expr_none',
     headwear: 'sky_bow',
     outfit: 'sailor_sky',
     face: 'rosy_blush',
@@ -158,6 +193,7 @@ export function renderAvatarSVG(avatarCfg, mood = 'happy') {
   const headwearLayer = renderHeadwear(cfg.headwear);
   const propLayer = renderProp(cfg.prop);
   const fgFrameLayer = renderPhotoOverlayFrame(cfg.frame, true);
+  const moodpackLayer = renderMoodPackOverlay(cfg.moodpack, 104);
 
   return `<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="雲朵小夥伴頭像">
     ${bgLayer}
@@ -168,6 +204,7 @@ export function renderAvatarSVG(avatarCfg, mood = 'happy') {
     ${headwearLayer}
     ${propLayer}
     ${fgFrameLayer}
+    ${moodpackLayer}
   </svg>`;
 }
 
@@ -175,16 +212,10 @@ function renderRealPetAvatarSVG(pet, cfg, mood) {
   const clipId = `petClip_${cfg.base}_${Math.random().toString(36).slice(2, 6)}`;
   const shadowId = `accShadow_${Math.random().toString(36).slice(2, 6)}`;
 
-  // 頭飾套用偏移：預設頭飾基準在 y=62，依各寵物頭頂高度平移與微調比例
-  const headDy = pet.headY - 60;
   const headScale = pet.headScale || 1;
   const headTransform = `translate(110, ${pet.headY}) scale(${headScale}) translate(-110, ${-60})`;
-
-  // 臉部配件偏移：預設眼鏡基準在 y=104，依各寵物眼睛高度平移
   const eyeDy = pet.eyeY - 104;
   const noseDy = pet.noseY - 122;
-
-  // 頸飾／服裝偏移：預設基準在 y=156
   const neckDy = pet.neckY - 156;
 
   const outfitLayer = renderOutfit(cfg.outfit, true);
@@ -192,7 +223,8 @@ function renderRealPetAvatarSVG(pet, cfg, mood) {
   const headwearLayer = renderHeadwear(cfg.headwear);
   const propLayer = renderProp(cfg.prop);
   const frameOverlay = renderPhotoOverlayFrame(cfg.frame, false);
-  const moodOverlay = renderRealMoodAccent(mood);
+  const moodpackLayer = renderMoodPackOverlay(cfg.moodpack, pet.eyeY);
+  const moodOverlay = cfg.moodpack && cfg.moodpack !== 'expr_none' ? '' : renderRealMoodAccent(mood);
 
   return `<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="寫真萌寵頭像">
     <defs>
@@ -211,8 +243,118 @@ function renderRealPetAvatarSVG(pet, cfg, mood) {
       <g filter="url(#${shadowId})">${propLayer}</g>
       ${frameOverlay}
       ${moodOverlay}
+      ${moodpackLayer}
     </g>
   </svg>`;
+}
+
+// 通用表情包特效層（適用於所有寫真貓／狗／兔與插畫小夥伴！）
+function renderMoodPackOverlay(moodpack, eyeY = 104) {
+  const pill = (text, bg, border, fg) => `
+    <g>
+      <rect x="12" y="12" width="${Math.max(58, text.length * 14 + 22)}" height="28" rx="14" fill="${bg}" stroke="${border}" stroke-width="2.4"/>
+      <text x="${12 + Math.max(58, text.length * 14 + 22) / 2}" y="31" text-anchor="middle" font-size="13.5" font-weight="900" fill="${fg}">${text}</text>
+    </g>
+  `;
+
+  switch (moodpack) {
+    case 'expr_happy_laugh':
+      return `
+        ${pill('😆 哈哈!', '#FFF7D6', '#F59E0B', '#92400E')}
+        <g stroke="#F59E0B" stroke-width="3" stroke-linecap="round">
+          <line x1="176" y1="30" x2="188" y2="20"/>
+          <line x1="184" y1="42" x2="198" y2="38"/>
+          <line x1="178" y1="54" x2="192" y2="58"/>
+        </g>
+        <text x="26" y="198" font-size="22">✨</text>
+      `;
+    case 'expr_heart_eyes':
+      return `
+        ${pill('😍 喜歡!', '#FFEAF2', '#FB7185', '#BE123C')}
+        <text x="172" y="42" font-size="22">💖</text>
+        <text x="184" y="76" font-size="15">💗</text>
+        <text x="16" y="72" font-size="16">💕</text>
+        <text x="20" y="198" font-size="18">♥</text>
+      `;
+    case 'expr_cheer_go':
+      return `
+        ${pill('💪 加油!', '#E5FAF0', '#10B981', '#065F46')}
+        <text x="174" y="44" font-size="22">⭐</text>
+        <path d="M18 176 Q34 162 50 176" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round"/>
+        <text x="20" y="198" font-size="20">🌟</text>
+      `;
+    case 'expr_shy_blush':
+      return `
+        ${pill('🥰 嘿嘿♡', '#FFEAF2', '#F472B6', '#9D174D')}
+        <ellipse cx="64" cy="${eyeY + 14}" rx="15" ry="7.5" fill="#FF7EA5" opacity="0.52"/>
+        <ellipse cx="156" cy="${eyeY + 14}" rx="15" ry="7.5" fill="#FF7EA5" opacity="0.52"/>
+        <text x="174" y="44" font-size="19">🌸</text>
+        <text x="18" y="198" font-size="18">💕</text>
+      `;
+    case 'expr_starry_wow':
+      return `
+        ${pill('🤩 哇塞!', '#EEF6FF', '#3B82F6', '#1D4ED8')}
+        <path d="M186 24 L190 34 L200 38 L190 42 L186 52 L182 42 L172 38 L182 34 Z" fill="#FDE047" stroke="#D97706" stroke-width="1.4"/>
+        <path d="M26 172 L29 179 L36 182 L29 185 L26 192 L23 185 L16 182 L23 179 Z" fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.2"/>
+        <text x="174" y="84" font-size="16">✨</text>
+      `;
+    case 'expr_genius':
+      return `
+        ${pill('💡 懂了!', '#FEF9C3', '#EAB308', '#854D0E')}
+        <g transform="translate(174,18)">
+          <circle cx="14" cy="14" r="12" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.2"/>
+          <text x="14" y="19" text-anchor="middle" font-size="15">💡</text>
+        </g>
+        <text x="20" y="198" font-size="18">✨</text>
+      `;
+    case 'expr_cool_star':
+      return `
+        ${pill('😎 超棒!', '#E0F2FE', '#0284C7', '#075985')}
+        <g transform="translate(0, ${eyeY - 104})">
+          <rect x="70" y="92" width="34" height="20" rx="7" fill="rgba(25,35,55,0.84)" stroke="#FACC15" stroke-width="2.4"/>
+          <rect x="116" y="92" width="34" height="20" rx="7" fill="rgba(25,35,55,0.84)" stroke="#FACC15" stroke-width="2.4"/>
+          <line x1="104" y1="100" x2="116" y2="100" stroke="#FACC15" stroke-width="3"/>
+          <line x1="76" y1="97" x2="86" y2="107" stroke="rgba(255,255,255,0.65)" stroke-width="2.2"/>
+          <line x1="122" y1="97" x2="132" y2="107" stroke="rgba(255,255,255,0.65)" stroke-width="2.2"/>
+        </g>
+        <text x="176" y="46" font-size="20">⚡</text>
+      `;
+    case 'expr_angel_kiss':
+      return `
+        ${pill('😘 啾咪!', '#FCE7F3', '#EC4899', '#9D174D')}
+        <text x="164" y="138" font-size="20">💋</text>
+        <text x="182" y="114" font-size="16">💖</text>
+        <text x="174" y="42" font-size="18">✨</text>
+      `;
+    case 'expr_celebrate':
+      return `
+        ${pill('🥳 滿分!', '#FEF3C7', '#F59E0B', '#B45309')}
+        <text x="174" y="42" font-size="22">🎉</text>
+        <text x="18" y="198" font-size="22">🎊</text>
+        <circle cx="192" cy="72" r="4" fill="#F472B6"/>
+        <circle cx="24" cy="72" r="4" fill="#38BDF8"/>
+        <circle cx="182" cy="112" r="3.5" fill="#FACC15"/>
+        <circle cx="34" cy="116" r="3.5" fill="#34D399"/>
+      `;
+    case 'expr_grumpy':
+      return `
+        ${pill('😤 哼哼!', '#FEE2E2', '#EF4444', '#991B1B')}
+        <!-- 漫畫氣噗噗符號與蒸氣 -->
+        <text x="170" y="46" font-size="26">💢</text>
+        <text x="20" y="198" font-size="20">💨</text>
+      `;
+    case 'expr_teary':
+      return `
+        ${pill('🥺 嗚嗚…', '#DBEAFE', '#60A5FA', '#1E40AF')}
+        <!-- 眼角大淚滴與小雨雲 -->
+        <text x="172" y="46" font-size="24">🌧️</text>
+        <ellipse cx="78" cy="${eyeY + 14}" rx="4.2" ry="6.5" fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.3"/>
+        <ellipse cx="142" cy="${eyeY + 14}" rx="4.2" ry="6.5" fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.3"/>
+      `;
+    case 'expr_none':
+    default:
+      return '';
+  }
 }
 
 function renderRealMoodAccent(mood) {
@@ -255,7 +397,6 @@ function renderRealFaceAcc(faceAcc, eyeDy, noseDy) {
           <path d="M106 103 Q110 99 114 103" fill="none" stroke="#D9A02E" stroke-width="3.2"/>
           <line x1="65" y1="100" x2="74" y2="102" stroke="#D9A02E" stroke-width="2.6"/>
           <line x1="146" y1="102" x2="155" y2="100" stroke="#D9A02E" stroke-width="2.6"/>
-          <!-- 小冬青裝飾 -->
           <ellipse cx="144" cy="91" rx="6" ry="3" transform="rotate(-25 144 91)" fill="#2F9E5B" stroke="#1B5E35" stroke-width="1"/>
           <ellipse cx="149" cy="96" rx="6" ry="3" transform="rotate(20 149 96)" fill="#2F9E5B" stroke="#1B5E35" stroke-width="1"/>
           <circle cx="143" cy="95" r="2.8" fill="#E62E3D"/>
@@ -313,14 +454,12 @@ function renderPhotoOverlayFrame(frame, onlyChristmas = false) {
   if (frame === 'xmas_snow_lights') {
     return `
       <g>
-        <!-- 聖誕彩燈串 -->
         <path d="M-4 14 Q55 34 110 16 Q165 34 224 14" fill="none" stroke="#2D5A3D" stroke-width="2.6"/>
         <circle cx="24" cy="21" r="5" fill="#FF4D5E"/>
         <circle cx="62" cy="24" r="5" fill="#FFD447"/>
         <circle cx="110" cy="18" r="5" fill="#4ADE80"/>
         <circle cx="158" cy="24" r="5" fill="#60A5FA"/>
         <circle cx="196" cy="21" r="5" fill="#FF4D5E"/>
-        <!-- 飄落雪花 -->
         <text x="18" y="68" font-size="14" fill="#FFFFFF" opacity="0.92">❄</text>
         <text x="192" y="76" font-size="12" fill="#FFFFFF" opacity="0.88">❄</text>
         <text x="24" y="150" font-size="11" fill="#FFFFFF" opacity="0.85">❄</text>
@@ -337,7 +476,6 @@ function renderPhotoOverlayFrame(frame, onlyChristmas = false) {
       <g>
         <rect x="4" y="4" width="212" height="212" rx="32" fill="none" stroke="#246B3E" stroke-width="8"/>
         <rect x="9" y="9" width="202" height="202" rx="28" fill="none" stroke="#39965A" stroke-width="4" stroke-dasharray="10 6"/>
-        <!-- 四角冬青果與金星 -->
         <circle cx="22" cy="22" r="4.5" fill="#E62E3D"/><circle cx="30" cy="18" r="3.8" fill="#E62E3D"/>
         <circle cx="198" cy="22" r="4.5" fill="#E62E3D"/><circle cx="190" cy="18" r="3.8" fill="#E62E3D"/>
         <circle cx="22" cy="198" r="4.5" fill="#E62E3D"/><circle cx="30" cy="202" r="3.8" fill="#FFD447"/>
@@ -360,7 +498,6 @@ function renderPhotoOverlayFrame(frame, onlyChristmas = false) {
   }
   if (onlyChristmas) return '';
 
-  // 非聖誕相框套在寫真照片上時，提供清爽可愛的邊框裝飾
   switch (frame) {
     case 'bubble_pink':
       return `
@@ -476,11 +613,9 @@ function renderOutfit(outfit, isRealPet) {
     case 'xmas_scarf':
       return `
         <g stroke="#6B1D1D" stroke-width="${strokeW}" stroke-linejoin="round">
-          <!-- 圍巾繞頸主體 -->
           <path d="M62 150 Q110 172 158 150 Q162 166 154 176 Q110 194 66 176 Q58 166 62 150 Z" fill="#D92638"/>
           <path d="M74 158 Q110 176 146 158" fill="none" stroke="#228B4E" stroke-width="6"/>
           <path d="M76 169 Q110 185 144 169" fill="none" stroke="#FFF8DC" stroke-width="3" stroke-dasharray="6 5"/>
-          <!-- 垂下的圍巾尾端 -->
           <path d="M124 168 L146 168 L152 210 L128 210 Z" fill="#D92638"/>
           <line x1="126" y1="186" x2="149" y2="186" stroke="#228B4E" stroke-width="5"/>
           <line x1="127" y1="198" x2="150" y2="198" stroke="#FFD86B" stroke-width="3"/>
@@ -492,14 +627,11 @@ function renderOutfit(outfit, isRealPet) {
     case 'xmas_bowtie':
       return `
         <g stroke="#592218" stroke-width="${strokeW}" stroke-linejoin="round">
-          <!-- 格紋項圈 -->
           <path d="M68 152 Q110 170 152 152 Q153 160 148 164 Q110 180 72 164 Q67 160 68 152 Z" fill="#217A46"/>
-          <!-- 大紅聖誕蝴蝶結 -->
           <path d="M110 166 L80 151 Q74 168 85 182 Z" fill="#DC2626"/>
           <path d="M110 166 L140 151 Q146 168 135 182 Z" fill="#DC2626"/>
           <path d="M88 159 L98 171 M132 159 L122 171" stroke="#228B4E" stroke-width="2.5"/>
           <circle cx="110" cy="166" r="8" fill="#B91C1C"/>
-          <!-- 小金鈴 -->
           <circle cx="110" cy="179" r="7" fill="#FACC15"/>
           <line x1="106" y1="181" x2="114" y2="181" stroke="#854D0E" stroke-width="2"/>
         </g>
@@ -508,9 +640,7 @@ function renderOutfit(outfit, isRealPet) {
       return `
         <g stroke="#592218" stroke-width="${strokeW}" stroke-linejoin="round">
           <path d="M58 156 Q110 176 162 156 L174 220 L46 220 Z" fill="#C81E32"/>
-          <!-- 白色針織滾邊領 -->
           <path d="M62 154 Q110 175 158 154 Q156 166 110 184 Q64 166 62 154 Z" fill="#FFFDF9"/>
-          <!-- 北歐雪花圖樣 -->
           <text x="82" y="198" text-anchor="middle" font-size="14" fill="#FFFDF9" stroke="none">❄</text>
           <text x="110" y="204" text-anchor="middle" font-size="16" fill="#FFE074" stroke="none">★</text>
           <text x="138" y="198" text-anchor="middle" font-size="14" fill="#FFFDF9" stroke="none">❄</text>
@@ -519,11 +649,8 @@ function renderOutfit(outfit, isRealPet) {
     case 'xmas_cape':
       return `
         <g stroke="#6B1D1D" stroke-width="${strokeW}" stroke-linejoin="round">
-          <!-- 聖誕紅絨披風 -->
           <path d="M58 152 Q110 172 162 152 L182 220 L38 220 Z" fill="#D92638"/>
-          <!-- 蓬鬆白毛領 -->
           <path d="M56 150 Q70 142 82 154 Q96 146 110 160 Q124 146 138 154 Q150 142 164 150 Q162 168 144 170 Q128 178 110 174 Q92 178 76 170 Q58 168 56 150 Z" fill="#FFFDF9"/>
-          <!-- 金繩與毛球 -->
           <circle cx="101" cy="176" r="5" fill="#FDE047"/>
           <circle cx="119" cy="176" r="5" fill="#FDE047"/>
           <path d="M101 176 Q110 168 119 176" fill="none" stroke="#FACC15" stroke-width="3"/>
@@ -663,26 +790,19 @@ function renderHeadwear(headwear) {
     case 'xmas_santa_hat':
       return `
         <g stroke="#7A1C1C" stroke-width="2.6" stroke-linejoin="round">
-          <!-- 紅色聖誕帽身 -->
           <path d="M68 62 Q82 14 128 18 Q154 22 158 46 Q142 36 132 42 Q144 50 150 62 Z" fill="#DC2626"/>
-          <!-- 蓬鬆白毛帽緣 -->
           <path d="M62 62 Q76 50 92 56 Q110 48 128 56 Q144 50 158 62 Q156 72 138 70 Q110 74 82 70 Q64 72 62 62 Z" fill="#FFFDF9"/>
-          <!-- 圓圓白毛球 -->
           <circle cx="158" cy="48" r="10.5" fill="#FFFDF9"/>
         </g>
       `;
     case 'xmas_antlers':
       return `
         <g stroke="#4E2A16" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-          <!-- 紅色髮箍底座 -->
           <path d="M74 64 Q110 44 146 64" fill="none" stroke="#DC2626" stroke-width="6"/>
-          <!-- 左鹿角 -->
           <path d="M84 52 C74 36 62 32 56 18 M72 34 L82 22 M66 28 L54 30" fill="none" stroke="#8B5A2B" stroke-width="7"/>
           <path d="M84 52 C74 36 62 32 56 18 M72 34 L82 22 M66 28 L54 30" fill="none" stroke="#B67B43" stroke-width="3"/>
-          <!-- 右鹿角 -->
           <path d="M136 52 C146 36 158 32 164 18 M148 34 L138 22 M154 28 L166 30" fill="none" stroke="#8B5A2B" stroke-width="7"/>
           <path d="M136 52 C146 36 158 32 164 18 M148 34 L138 22 M154 28 L166 30" fill="none" stroke="#B67B43" stroke-width="3"/>
-          <!-- 冬青葉與紅果 -->
           <ellipse cx="101" cy="52" rx="9" ry="4.5" transform="rotate(-18 101 52)" fill="#228B4E" stroke="#14532D" stroke-width="1.6"/>
           <ellipse cx="119" cy="52" rx="9" ry="4.5" transform="rotate(18 119 52)" fill="#228B4E" stroke="#14532D" stroke-width="1.6"/>
           <circle cx="110" cy="53" r="4.5" fill="#EF4444" stroke="#991B1B" stroke-width="1.4"/>
@@ -705,9 +825,7 @@ function renderHeadwear(headwear) {
           <polygon points="110,10 86,36 134,36" fill="#228B4E"/>
           <polygon points="110,24 78,52 142,52" fill="#1E7E45"/>
           <polygon points="110,38 70,66 150,66" fill="#166534"/>
-          <!-- 頂部金星 -->
           <path d="M110 3 L113 10 L120 11 L115 15 L116 22 L110 18 L104 22 L105 15 L100 11 L107 10 Z" fill="#FACC15" stroke="#854D0E" stroke-width="1.5"/>
-          <!-- 彩球 -->
           <circle cx="102" cy="42" r="3.5" fill="#EF4444" stroke="none"/>
           <circle cx="120" cy="46" r="3.5" fill="#FDE047" stroke="none"/>
           <circle cx="94" cy="58" r="3.5" fill="#60A5FA" stroke="none"/>
