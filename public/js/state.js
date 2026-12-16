@@ -89,6 +89,39 @@ export function createDefaultState() {
   };
 }
 
+function normalizeMasteryEntry(entry) {
+  const m = entry && typeof entry === 'object' ? entry : {};
+  const attempts = Math.max(0, Number(m.attempts) || 0);
+  const correct = Math.max(0, Number(m.correct) || 0);
+  const streak = Math.max(0, Number(m.streak) || 0);
+  const hasSolvedArr = Array.isArray(m.solvedIds);
+  const solvedIds = hasSolvedArr
+    ? Array.from(new Set(m.solvedIds.filter((id) => typeof id === 'string' && id.length > 0)))
+    : Array.from({ length: Math.min(correct, 12) }, (_, i) => `legacy_${i}`);
+  const rawDiff = m.solvedByDiff && typeof m.solvedByDiff === 'object' ? m.solvedByDiff : {};
+  return {
+    attempts,
+    correct,
+    streak,
+    lastAt: m.lastAt || null,
+    solvedIds,
+    solvedByDiff: {
+      '易': Number(rawDiff['易']) || 0,
+      '中': Number(rawDiff['中']) || 0,
+      '難': Number(rawDiff['難']) || 0,
+    },
+  };
+}
+
+function normalizeMasteryMap(rawMastery) {
+  if (!rawMastery || typeof rawMastery !== 'object') return {};
+  const out = {};
+  for (const [k, v] of Object.entries(rawMastery)) {
+    out[k] = normalizeMasteryEntry(v);
+  }
+  return out;
+}
+
 class AppStore {
   constructor() {
     this.state = this.load();
@@ -122,7 +155,7 @@ class AppStore {
         economy: { ...def.economy, ...(parsed.economy || {}) },
         stats: { ...def.stats, ...(parsed.stats || {}) },
         settings: { ...def.settings, ...(parsed.settings || {}) },
-        mastery: parsed.mastery || {},
+        mastery: normalizeMasteryMap(parsed.mastery || {}),
         remediationQueue: parsed.remediationQueue || def.remediationQueue,
         charProgress: parsed.charProgress || {},
         history: Array.isArray(parsed.history) ? parsed.history.slice(0, 40) : [],
@@ -176,15 +209,32 @@ class AppStore {
     this.save();
   }
 
-  recordAttempt({ nodeId, correct, subject, prereqIds = [], errorReason = '' }) {
+  recordAttempt({ nodeId, correct, subject, prereqIds = [], errorReason = '', questionKey = null, difficulty = '中' }) {
     if (!this.state.mastery[nodeId]) {
-      this.state.mastery[nodeId] = { attempts: 0, correct: 0, streak: 0, lastAt: null };
+      this.state.mastery[nodeId] = {
+        attempts: 0,
+        correct: 0,
+        streak: 0,
+        lastAt: null,
+        solvedIds: [],
+        solvedByDiff: { 易: 0, 中: 0, 難: 0 },
+      };
     }
     const m = this.state.mastery[nodeId];
+    if (!Array.isArray(m.solvedIds)) m.solvedIds = [];
+    if (!m.solvedByDiff || typeof m.solvedByDiff !== 'object') {
+      m.solvedByDiff = { 易: 0, 中: 0, 難: 0 };
+    }
+    const alreadySolved = Boolean(questionKey && m.solvedIds.includes(questionKey));
     m.attempts += 1;
     if (correct) {
       m.correct += 1;
       m.streak += 1;
+      if (questionKey && !alreadySolved) {
+        m.solvedIds.push(questionKey);
+        const d = difficulty === '易' || difficulty === '中' || difficulty === '難' ? difficulty : '中';
+        m.solvedByDiff[d] = (m.solvedByDiff[d] || 0) + 1;
+      }
     } else {
       m.streak = 0;
     }
@@ -234,6 +284,7 @@ class AppStore {
     }
 
     this.save();
+    return { alreadySolved };
   }
 
   flagPrerequisite(prereqId, reason) {
@@ -301,7 +352,12 @@ class AppStore {
       economy: { ...def.economy, ...(newState.economy || {}) },
       stats: { ...def.stats, ...(newState.stats || {}) },
       settings: { ...def.settings, ...(newState.settings || {}) },
+      mastery: normalizeMasteryMap(newState.mastery || {}),
+      remediationQueue: newState.remediationQueue || def.remediationQueue,
+      charProgress: newState.charProgress || {},
+      history: Array.isArray(newState.history) ? newState.history.slice(0, 40) : [],
       tutorChatLog: Array.isArray(newState.tutorChatLog) ? newState.tutorChatLog.slice(0, 30) : [],
+      badges: Array.isArray(newState.badges) ? newState.badges : def.badges,
     };
     this.save();
   }

@@ -65,15 +65,66 @@ let activeWardrobeCat = 'base';
 let activeRemedyNode = null;
 let activeRemedyQ = null;
 let remedyStreak = 0;
+let currentMathSolved = false;
 
-function renderDifficultyBadge(diffElId, qTypeElId, diff = '中', qType = '') {
+function getCoinReward(difficulty = '中', { isMath = false, usedScratchpad = false } = {}) {
+  const d = difficulty === '易' || difficulty === '中' || difficulty === '難' ? difficulty : '中';
+  const base = d === '易' ? 2 : d === '難' ? 7 : 4;
+  const xp = d === '易' ? 8 : d === '難' ? 20 : 12;
+  const scratchBonus = isMath && usedScratchpad ? (d === '難' ? 2 : 1) : 0;
+  return { coins: base + scratchBonus, xp, baseCoins: base, scratchBonus };
+}
+
+function computeUnitProgress(kind, unitObj, s = store.state) {
+  const m = (s.mastery && unitObj && s.mastery[unitObj.id]) || null;
+  const attempts = m?.attempts || 0;
+  const correct = m?.correct || 0;
+  const solvedCount = Array.isArray(m?.solvedIds) ? m.solvedIds.length : 0;
+
+  let target = 12;
+  let done = 0;
+
+  if (kind === 'math') {
+    target = 12;
+    done = Math.min(target, solvedCount);
+  } else if (kind === 'science' || kind === 'social') {
+    target = Math.max(1, (unitObj?.quizzes || []).length);
+    done = Math.min(target, solvedCount);
+  } else if (kind === 'chinese') {
+    const chars = unitObj?.chars || [];
+    const charsDone = chars.filter((c) => (s.charProgress?.[c.char]?.count || 0) > 0).length;
+    const quizTarget = (unitObj?.vocabQuizzes || []).length + (unitObj?.quizzes || []).length;
+    target = Math.max(1, chars.length + quizTarget);
+    done = Math.min(target, charsDone + Math.min(quizTarget, solvedCount));
+  }
+
+  const completionPct = target > 0 ? Math.min(100, Math.round((done / target) * 100)) : 0;
+  const accuracyPct = attempts > 0 ? Math.round((correct / attempts) * 100) : null;
+  const mastered = completionPct >= 75 && (kind === 'chinese' ? accuracyPct === null || accuracyPct >= 80 : accuracyPct !== null && accuracyPct >= 80);
+
+  return {
+    done,
+    target,
+    completionPct,
+    attempts,
+    correct,
+    accuracyPct,
+    mastered,
+  };
+}
+
+function renderDifficultyBadge(diffElId, qTypeElId, diff = '中', qType = '', isMath = false) {
   const dEl = document.getElementById(diffElId);
   if (dEl) {
     const d = diff || '中';
     const cls = d === '易' ? 'diff-easy' : d === '難' ? 'diff-hard' : 'diff-med';
     const icon = d === '易' ? '🟢' : d === '難' ? '🔴' : '🟡';
+    const reward = getCoinReward(d, { isMath });
+    const rewardLabel = isMath
+      ? `+${reward.coins}~${d === '難' ? reward.coins + 2 : reward.coins + 1}⭐`
+      : `+${reward.coins}⭐`;
     dEl.className = `diff-badge ${cls}`;
-    dEl.textContent = `${icon} ${d}`;
+    dEl.textContent = `${icon} ${d}（${rewardLabel}）`;
   }
   const tEl = document.getElementById(qTypeElId);
   if (tEl) {
@@ -229,15 +280,16 @@ function renderHome() {
   // Math units quick list
   const mathList = document.getElementById('home-math-units');
   mathList.innerHTML = MATH_UNITS_4A.map((u) => {
-    const m = s.mastery[u.id];
-    const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+    const p = computeUnitProgress('math', u, s);
+    const chipClass = p.mastered ? 'good' : p.done > 0 || p.attempts > 0 ? 'warn' : '';
+    const chipText = p.done === 0 && p.attempts === 0 ? '開始' : `完成 ${p.completionPct}%`;
     return `
       <div class="unit-mini-item" data-jump-math="${u.id}">
         <div>
           <div class="unit-mini-title">${u.title}</div>
           <div class="unit-mini-sub">${u.topics}</div>
         </div>
-        <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+        <span class="tag-chip ${chipClass}">${chipText}</span>
       </div>
     `;
   }).join('');
@@ -253,14 +305,17 @@ function renderHome() {
   // Chinese lessons quick list
   const chList = document.getElementById('home-chinese-lessons');
   chList.innerHTML = CHINESE_LESSONS_4A.map((l) => {
-    const done = l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length;
+    const p = computeUnitProgress('chinese', l, s);
+    const doneChars = l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length;
+    const chipClass = p.mastered ? 'good' : p.completionPct > 0 ? 'warn' : '';
+    const chipText = p.completionPct > 0 ? `${doneChars}/${l.chars.length}字 · ${p.completionPct}%` : `${doneChars}/${l.chars.length}字`;
     return `
       <div class="unit-mini-item" data-jump-ch="${l.id}">
         <div>
           <div class="unit-mini-title">${l.title}</div>
           <div class="unit-mini-sub">生字：${l.chars.map((c) => c.char).join('、')}</div>
         </div>
-        <span class="tag-chip ${done >= l.chars.length ? 'good' : ''}">${done}/${l.chars.length}字</span>
+        <span class="tag-chip ${chipClass}">${chipText}</span>
       </div>
     `;
   }).join('');
@@ -276,15 +331,16 @@ function renderHome() {
   const sciList = document.getElementById('home-science-units');
   if (sciList) {
     sciList.innerHTML = SCIENCE_UNITS_4A.map((u) => {
-      const m = s.mastery[u.id];
-      const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+      const p = computeUnitProgress('science', u, s);
+      const chipClass = p.mastered ? 'good' : p.done > 0 || p.attempts > 0 ? 'warn' : '';
+      const chipText = p.done === 0 && p.attempts === 0 ? '開始' : `完成 ${p.completionPct}%`;
       return `
         <div class="unit-mini-item" data-jump-sci="${u.id}">
           <div>
             <div class="unit-mini-title">${u.title}</div>
             <div class="unit-mini-sub">${u.topics}</div>
           </div>
-          <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+          <span class="tag-chip ${chipClass}">${chipText}</span>
         </div>
       `;
     }).join('');
@@ -300,15 +356,16 @@ function renderHome() {
   const socList = document.getElementById('home-social-units');
   if (socList) {
     socList.innerHTML = SOCIAL_UNITS_4A.map((u) => {
-      const m = s.mastery[u.id];
-      const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+      const p = computeUnitProgress('social', u, s);
+      const chipClass = p.mastered ? 'good' : p.done > 0 || p.attempts > 0 ? 'warn' : '';
+      const chipText = p.done === 0 && p.attempts === 0 ? '開始' : `完成 ${p.completionPct}%`;
       return `
         <div class="unit-mini-item" data-jump-soc="${u.id}">
           <div>
             <div class="unit-mini-title">${u.title}</div>
             <div class="unit-mini-sub">${u.topics}</div>
           </div>
-          <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+          <span class="tag-chip ${chipClass}">${chipText}</span>
         </div>
       `;
     }).join('');
@@ -356,11 +413,12 @@ function renderMathUnitBar() {
 }
 
 function loadNewMathQuestion() {
+  currentMathSolved = false;
   currentMathQ = generateMathQuestion(activeMathUnit, activeMathDiff);
   document.getElementById('math-unit-label').textContent = currentMathQ.unitTitle;
   document.getElementById('math-prompt').textContent = currentMathQ.prompt;
   document.getElementById('math-expr').innerHTML = currentMathQ.exprHtml;
-  renderDifficultyBadge('math-diff-chip', 'math-qtype-chip', currentMathQ.difficulty || '中', currentMathQ.qType || '段考題型');
+  renderDifficultyBadge('math-diff-chip', 'math-qtype-chip', currentMathQ.difficulty || '中', currentMathQ.qType || '段考題型', true);
 
   const prereqNames = (currentMathQ.prereqIds || [])
     .map((id) => PREREQ_NODES.find((n) => n.id === id)?.title)
@@ -371,6 +429,9 @@ function loadNewMathQuestion() {
   const choicesWrap = document.getElementById('math-choices-wrap');
   const inputWrap = document.getElementById('math-input-wrap');
   const inputEl = document.getElementById('math-answer-input');
+  const submitBtn = document.getElementById('math-submit-btn');
+  if (submitBtn) submitBtn.disabled = false;
+  if (inputEl) inputEl.disabled = false;
 
   if (currentMathQ.type === 'choice') {
     choicesWrap.style.display = 'grid';
@@ -402,6 +463,10 @@ function setMathFeedback(mood, tag, text, boxClass = '') {
 
 function handleMathSubmit(overrideVal = null, clickedBtn = null) {
   if (!currentMathQ) return;
+  if (currentMathSolved) {
+    showToast('✨ 這題已經答對過關囉！點「下一題」挑戰新題目吧！');
+    return;
+  }
   const userAns = overrideVal !== null ? overrideVal : document.getElementById('math-answer-input').value;
   if (!String(userAns).trim()) {
     showToast('✏️ 請先寫上你的答案，或按「請 AI 老師看我的計算紙」喔！');
@@ -411,27 +476,48 @@ function handleMathSubmit(overrideVal = null, clickedBtn = null) {
   const isCorrect = checkMathAnswer(currentMathQ, userAns);
   if (clickedBtn) {
     clickedBtn.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) clickedBtn.disabled = true;
   }
 
-  store.recordAttempt({
+  const diff = currentMathQ.difficulty || '中';
+  const questionKey = `${currentMathQ.nodeId}:${currentMathQ.qType || ''}:${currentMathQ.plainQuestion || currentMathQ.answer}`;
+  const { alreadySolved } = store.recordAttempt({
     nodeId: currentMathQ.nodeId,
     correct: isCorrect,
     subject: 'math',
     prereqIds: currentMathQ.prereqIds || [],
     errorReason: currentMathQ.errorTip || '',
+    questionKey,
+    difficulty: diff,
   });
 
   if (isCorrect) {
-    const usedScratchpad = mathScratchpad?.hasInk();
-    const reward = usedScratchpad ? 5 : 4;
-    store.addCoins(reward, 15);
+    currentMathSolved = true;
+    document.querySelectorAll('#math-choices-wrap .choice-btn').forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.choice === currentMathQ.answer) b.classList.add('correct');
+    });
+    const inputEl = document.getElementById('math-answer-input');
+    const submitBtn = document.getElementById('math-submit-btn');
+    if (inputEl) inputEl.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+
+    const usedScratchpad = Boolean(mathScratchpad?.hasInk());
+    const reward = getCoinReward(diff, { isMath: true, usedScratchpad });
+    const earnedCoins = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+    const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+    store.addCoins(earnedCoins, earnedXp);
     setMathFeedback(
       'cheering',
-      `🎉 答對了 ＋${reward}⭐`,
-      `太棒了！答案就是「${currentMathQ.answer}」！\n${usedScratchpad ? '而且你有乖乖在計算紙上算，特別加碼送你 1 星星幣喔！\n' : ''}解題小整理：${currentMathQ.solution}`,
+      `🎉 答對了 ＋${earnedCoins}⭐${alreadySolved ? '（複習）' : ''}`,
+      `太棒了！【${diff}】題答案就是「${currentMathQ.answer}」！\n${usedScratchpad ? `而且你有乖乖在計算紙上算，特別加碼送你 ${reward.scratchBonus} 星星幣喔！\n` : ''}解題小整理：${currentMathQ.solution}`,
       'success'
     );
-    showToast(`⭐ 太厲害了！獲得 ${reward} 星星幣！`);
+    showToast(
+      alreadySolved
+        ? `⭐ 數學複習答對囉！獲得 ${earnedCoins} 星星幣（複習獎勵）`
+        : `⭐ 太厲害了！答對【${diff}】題獲得 ${earnedCoins} 星星幣！`
+    );
     checkAndCelebrateBadges();
   } else {
     const prereqHint = currentMathQ.prereqIds?.length
@@ -685,11 +771,16 @@ async function handleVocabAIExplain() {
 
 function renderVocabQuiz() {
   const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
-  const quizzes = filterByDifficulty(lesson.vocabQuizzes || [], activeChVocabDiff);
+  const allVocab = lesson.vocabQuizzes || [];
+  const quizzes = filterByDifficulty(allVocab, activeChVocabDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeVocabQuizIndex % quizzes.length];
-  renderDifficultyBadge('ch-vocab-diff-chip', 'ch-vocab-qtype-chip', quiz.difficulty || '中', quiz.qType || '語義填空');
+  const origIdx = allVocab.indexOf(quiz);
+  const questionKey = `${lesson.id}_vocab_${origIdx >= 0 ? origIdx : activeVocabQuizIndex % quizzes.length}`;
+  const diff = quiz.difficulty || '中';
+
+  renderDifficultyBadge('ch-vocab-diff-chip', 'ch-vocab-qtype-chip', diff, quiz.qType || '語義填空');
   document.getElementById('ch-vocab-quiz-prompt').textContent = quiz.q;
   document.getElementById('ch-vocab-quiz-feedback').style.display = 'none';
 
@@ -698,19 +789,36 @@ function renderVocabQuiz() {
     <button class="choice-btn" data-vans="${c}" type="button">${c}</button>
   `).join('');
 
+  let answered = false;
   wrap.querySelectorAll('.choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
       const ok = btn.dataset.vans === quiz.answer;
-      btn.classList.add(ok ? 'correct' : 'wrong');
-      store.recordAttempt({
+      wrap.querySelectorAll('.choice-btn').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.vans === quiz.answer) b.classList.add('correct');
+      });
+      if (!ok) btn.classList.add('wrong');
+
+      const { alreadySolved } = store.recordAttempt({
         nodeId: lesson.id,
         correct: ok,
         subject: 'chinese_quiz',
         errorReason: quiz.explain,
+        questionKey,
+        difficulty: diff,
       });
       if (ok) {
-        store.addCoins(4, 12);
-        showToast('📚 語詞語義答對囉！獲得 4 星星幣！');
+        const reward = getCoinReward(diff);
+        const earned = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+        const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+        store.addCoins(earned, earnedXp);
+        showToast(
+          alreadySolved
+            ? `📚 語詞複習答對囉！獲得 ${earned} 星星幣（複習獎勵）`
+            : `📚 語詞【${diff}】答對囉！獲得 ${earned} 星星幣！`
+        );
         checkAndCelebrateBadges();
       }
       document.getElementById('ch-vocab-quiz-feedback').style.display = 'flex';
@@ -806,12 +914,17 @@ async function handleAICalligraphyGrade() {
 
 function renderChineseQuiz() {
   const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
-  const quizzes = filterByDifficulty(lesson.quizzes || [], activeChQuizDiff);
+  const allQuizzes = lesson.quizzes || [];
+  const quizzes = filterByDifficulty(allQuizzes, activeChQuizDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeQuizIndex % quizzes.length];
+  const origIdx = allQuizzes.indexOf(quiz);
+  const questionKey = `${lesson.id}_quiz_${origIdx >= 0 ? origIdx : activeQuizIndex % quizzes.length}`;
+  const diff = quiz.difficulty || '中';
+
   document.getElementById('ch-quiz-title').textContent = `${lesson.title}｜段考綜合題型`;
-  renderDifficultyBadge('ch-quiz-diff-chip', 'ch-quiz-qtype-chip', quiz.difficulty || '中', quiz.qType || '字音字形');
+  renderDifficultyBadge('ch-quiz-diff-chip', 'ch-quiz-qtype-chip', diff, quiz.qType || '字音字形');
   document.getElementById('ch-quiz-prompt').textContent = quiz.q;
   document.getElementById('ch-quiz-feedback').style.display = 'none';
 
@@ -820,20 +933,37 @@ function renderChineseQuiz() {
     <button class="choice-btn" data-ans="${c}" type="button">${c}</button>
   `).join('');
 
+  let answered = false;
   wrap.querySelectorAll('.choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
       const ok = btn.dataset.ans === quiz.answer;
-      btn.classList.add(ok ? 'correct' : 'wrong');
-      store.recordAttempt({
+      wrap.querySelectorAll('.choice-btn').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.ans === quiz.answer) b.classList.add('correct');
+      });
+      if (!ok) btn.classList.add('wrong');
+
+      const { alreadySolved } = store.recordAttempt({
         nodeId: lesson.id,
         correct: ok,
         subject: 'chinese_quiz',
         prereqIds: !ok && quiz.prereq ? [quiz.prereq] : [],
         errorReason: quiz.explain,
+        questionKey,
+        difficulty: diff,
       });
       if (ok) {
-        store.addCoins(4, 12);
-        showToast('🎉 國語答對囉！獲得 4 星星幣！');
+        const reward = getCoinReward(diff);
+        const earned = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+        const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+        store.addCoins(earned, earnedXp);
+        showToast(
+          alreadySolved
+            ? `🎉 國語複習答對囉！獲得 ${earned} 星星幣（複習獎勵）`
+            : `🎉 國語【${diff}】答對囉！獲得 ${earned} 星星幣！`
+        );
         checkAndCelebrateBadges();
       }
       document.getElementById('ch-quiz-feedback').style.display = 'flex';
@@ -1136,11 +1266,16 @@ function selectScienceUnit(unitId) {
 
 function renderScienceQuiz() {
   const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
-  const quizzes = filterByDifficulty(unit.quizzes || [], activeSciDiff);
+  const allQuizzes = unit.quizzes || [];
+  const quizzes = filterByDifficulty(allQuizzes, activeSciDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeScienceQuizIdx % quizzes.length];
-  renderDifficultyBadge('sci-diff-chip', 'sci-qtype-chip', quiz.difficulty || '中', quiz.qType || '觀念選擇');
+  const origIdx = allQuizzes.indexOf(quiz);
+  const questionKey = `${unit.id}_q_${origIdx >= 0 ? origIdx : activeScienceQuizIdx % quizzes.length}`;
+  const diff = quiz.difficulty || '中';
+
+  renderDifficultyBadge('sci-diff-chip', 'sci-qtype-chip', diff, quiz.qType || '觀念選擇');
   document.getElementById('sci-quiz-prompt').textContent = quiz.q;
   document.getElementById('sci-feedback-box').style.display = 'none';
 
@@ -1149,19 +1284,36 @@ function renderScienceQuiz() {
     <button class="choice-btn" data-sci-ans="${c}" type="button">${c}</button>
   `).join('');
 
+  let answered = false;
   wrap.querySelectorAll('.choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
       const ok = btn.dataset.sciAns === quiz.answer;
-      btn.classList.add(ok ? 'correct' : 'wrong');
-      store.recordAttempt({
+      wrap.querySelectorAll('.choice-btn').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.sciAns === quiz.answer) b.classList.add('correct');
+      });
+      if (!ok) btn.classList.add('wrong');
+
+      const { alreadySolved } = store.recordAttempt({
         nodeId: unit.id,
         correct: ok,
         subject: 'science',
         errorReason: quiz.explain,
+        questionKey,
+        difficulty: diff,
       });
       if (ok) {
-        store.addCoins(4, 12);
-        showToast('🔬 自然答對囉！獲得 4 星星幣！');
+        const reward = getCoinReward(diff);
+        const earned = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+        const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+        store.addCoins(earned, earnedXp);
+        showToast(
+          alreadySolved
+            ? `🔬 自然複習答對囉！獲得 ${earned} 星星幣（複習獎勵）`
+            : `🔬 自然【${diff}】答對囉！獲得 ${earned} 星星幣！`
+        );
         checkAndCelebrateBadges();
       }
       document.getElementById('sci-feedback-box').style.display = 'flex';
@@ -1238,11 +1390,16 @@ function selectSocialUnit(unitId) {
 
 function renderSocialQuiz() {
   const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
-  const quizzes = filterByDifficulty(unit.quizzes || [], activeSocDiff);
+  const allQuizzes = unit.quizzes || [];
+  const quizzes = filterByDifficulty(allQuizzes, activeSocDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeSocialQuizIdx % quizzes.length];
-  renderDifficultyBadge('soc-diff-chip', 'soc-qtype-chip', quiz.difficulty || '中', quiz.qType || '情境選擇');
+  const origIdx = allQuizzes.indexOf(quiz);
+  const questionKey = `${unit.id}_q_${origIdx >= 0 ? origIdx : activeSocialQuizIdx % quizzes.length}`;
+  const diff = quiz.difficulty || '中';
+
+  renderDifficultyBadge('soc-diff-chip', 'soc-qtype-chip', diff, quiz.qType || '情境選擇');
   document.getElementById('soc-quiz-prompt').textContent = quiz.q;
   document.getElementById('soc-feedback-box').style.display = 'none';
 
@@ -1251,19 +1408,36 @@ function renderSocialQuiz() {
     <button class="choice-btn" data-soc-ans="${c}" type="button">${c}</button>
   `).join('');
 
+  let answered = false;
   wrap.querySelectorAll('.choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
       const ok = btn.dataset.socAns === quiz.answer;
-      btn.classList.add(ok ? 'correct' : 'wrong');
-      store.recordAttempt({
+      wrap.querySelectorAll('.choice-btn').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.socAns === quiz.answer) b.classList.add('correct');
+      });
+      if (!ok) btn.classList.add('wrong');
+
+      const { alreadySolved } = store.recordAttempt({
         nodeId: unit.id,
         correct: ok,
         subject: 'social',
         errorReason: quiz.explain,
+        questionKey,
+        difficulty: diff,
       });
       if (ok) {
-        store.addCoins(4, 12);
-        showToast('🗺️ 社會答對囉！獲得 4 星星幣！');
+        const reward = getCoinReward(diff);
+        const earned = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+        const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+        store.addCoins(earned, earnedXp);
+        showToast(
+          alreadySolved
+            ? `🗺️ 社會複習答對囉！獲得 ${earned} 星星幣（複習獎勵）`
+            : `🗺️ 社會【${diff}】答對囉！獲得 ${earned} 星星幣！`
+        );
         checkAndCelebrateBadges();
       }
       document.getElementById('soc-feedback-box').style.display = 'flex';
@@ -1314,39 +1488,51 @@ async function handleSocialAIExplain() {
 function renderStudentProgress() {
   const s = store.state;
 
-  const calcGroup = (ids) => {
+  const summarizeGroup = (kind, units) => {
     let mastered = 0;
+    let totalDone = 0;
+    let totalTarget = 0;
     let totalCorrect = 0;
     let totalAttempts = 0;
-    for (const id of ids) {
-      const m = s.mastery[id];
-      if (m && m.attempts > 0) {
-        totalCorrect += m.correct;
-        totalAttempts += m.attempts;
-        if (m.correct / m.attempts >= 0.8 && m.correct >= 2) mastered += 1;
-      }
+    for (const u of units) {
+      const p = computeUnitProgress(kind, u, s);
+      totalDone += p.done;
+      totalTarget += p.target;
+      totalCorrect += p.correct;
+      totalAttempts += p.attempts;
+      if (p.mastered) mastered += 1;
     }
-    const pct = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
-    return { mastered, total: ids.length, totalCorrect, totalAttempts, pct };
+    const completionPct = totalTarget > 0 ? Math.round((totalDone / totalTarget) * 100) : 0;
+    const accuracyPct = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null;
+    return {
+      mastered,
+      totalUnits: units.length,
+      totalDone,
+      totalTarget,
+      totalCorrect,
+      totalAttempts,
+      completionPct,
+      accuracyPct,
+    };
   };
 
-  const mathG = calcGroup(MATH_UNITS_4A.map((u) => u.id));
-  const sciG = calcGroup(SCIENCE_UNITS_4A.map((u) => u.id));
-  const socG = calcGroup(SOCIAL_UNITS_4A.map((u) => u.id));
+  const mathG = summarizeGroup('math', MATH_UNITS_4A);
+  const chG = summarizeGroup('chinese', CHINESE_LESSONS_4A);
+  const sciG = summarizeGroup('science', SCIENCE_UNITS_4A);
+  const socG = summarizeGroup('social', SOCIAL_UNITS_4A);
   const totalChChars = CHINESE_LESSONS_4A.reduce((acc, l) => acc + l.chars.length, 0);
   const practicedChChars = CHINESE_LESSONS_4A.reduce(
     (acc, l) => acc + l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length,
     0
   );
-  const chPct = totalChChars > 0 ? Math.round((practicedChChars / totalChChars) * 100) : 0;
 
   const totalUnits = MATH_UNITS_4A.length + CHINESE_LESSONS_4A.length + SCIENCE_UNITS_4A.length + SOCIAL_UNITS_4A.length;
   const startedUnits = [
-    ...MATH_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
-    ...CHINESE_LESSONS_4A.map((l) => s.mastery[l.id]?.attempts > 0 || l.chars.some((c) => s.charProgress[c.char]?.count > 0)),
-    ...SCIENCE_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
-    ...SOCIAL_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
-  ].filter(Boolean).length;
+    ...MATH_UNITS_4A.map((u) => computeUnitProgress('math', u, s)),
+    ...CHINESE_LESSONS_4A.map((l) => computeUnitProgress('chinese', l, s)),
+    ...SCIENCE_UNITS_4A.map((u) => computeUnitProgress('science', u, s)),
+    ...SOCIAL_UNITS_4A.map((u) => computeUnitProgress('social', u, s)),
+  ].filter((p) => p.done > 0 || p.attempts > 0).length;
 
   const overallPill = document.getElementById('student-overall-pill');
   if (overallPill) {
@@ -1359,30 +1545,38 @@ function renderStudentProgress() {
       {
         tab: 'math',
         title: '📐 數學',
-        pct: mathG.pct,
-        badge: mathG.totalAttempts > 0 ? `正確率 ${mathG.pct}%` : '還沒開始',
-        meta: `已答對 ${s.stats.mathCorrect} 題｜熟練 ${mathG.mastered}/${mathG.total} 單元`,
+        pct: mathG.completionPct,
+        hasStarted: mathG.totalDone > 0 || mathG.totalAttempts > 0,
+        isGood: mathG.completionPct >= 75 && (mathG.accuracyPct === null || mathG.accuracyPct >= 80),
+        badge: mathG.totalDone > 0 || mathG.totalAttempts > 0 ? `完成 ${mathG.completionPct}%` : '還沒開始',
+        meta: `完成 ${mathG.totalDone}/${mathG.totalTarget} 題${mathG.accuracyPct !== null ? `｜正確率 ${mathG.accuracyPct}%` : ''}｜熟練 ${mathG.mastered}/${mathG.totalUnits} 單元`,
       },
       {
         tab: 'chinese',
         title: '🖌️ 國語',
-        pct: chPct,
-        badge: `生字 ${practicedChChars}/${totalChChars}`,
-        meta: `練寫 ${s.stats.chineseCharsPracticed} 次｜測驗答對 ${s.stats.chineseQuizCorrect} 題`,
+        pct: chG.completionPct,
+        hasStarted: chG.totalDone > 0 || chG.totalAttempts > 0,
+        isGood: chG.completionPct >= 75 && (chG.accuracyPct === null || chG.accuracyPct >= 80),
+        badge: chG.totalDone > 0 || chG.totalAttempts > 0 ? `完成 ${chG.completionPct}%` : '還沒開始',
+        meta: `完成 ${chG.totalDone}/${chG.totalTarget} 項（生字 ${practicedChChars}/${totalChChars}）${chG.accuracyPct !== null ? `｜測驗正確率 ${chG.accuracyPct}%` : ''}`,
       },
       {
         tab: 'science',
         title: '🔬 自然',
-        pct: sciG.pct,
-        badge: sciG.totalAttempts > 0 ? `正確率 ${sciG.pct}%` : '還沒開始',
-        meta: `已答對 ${sciG.totalCorrect} 題｜熟練 ${sciG.mastered}/${sciG.total} 單元`,
+        pct: sciG.completionPct,
+        hasStarted: sciG.totalDone > 0 || sciG.totalAttempts > 0,
+        isGood: sciG.completionPct >= 75 && (sciG.accuracyPct === null || sciG.accuracyPct >= 80),
+        badge: sciG.totalDone > 0 || sciG.totalAttempts > 0 ? `完成 ${sciG.completionPct}%` : '還沒開始',
+        meta: `完成 ${sciG.totalDone}/${sciG.totalTarget} 題${sciG.accuracyPct !== null ? `｜正確率 ${sciG.accuracyPct}%` : ''}｜熟練 ${sciG.mastered}/${sciG.totalUnits} 單元`,
       },
       {
         tab: 'social',
         title: '🗺️ 社會',
-        pct: socG.pct,
-        badge: socG.totalAttempts > 0 ? `正確率 ${socG.pct}%` : '還沒開始',
-        meta: `已答對 ${socG.totalCorrect} 題｜熟練 ${socG.mastered}/${socG.total} 單元`,
+        pct: socG.completionPct,
+        hasStarted: socG.totalDone > 0 || socG.totalAttempts > 0,
+        isGood: socG.completionPct >= 75 && (socG.accuracyPct === null || socG.accuracyPct >= 80),
+        badge: socG.totalDone > 0 || socG.totalAttempts > 0 ? `完成 ${socG.completionPct}%` : '還沒開始',
+        meta: `完成 ${socG.totalDone}/${socG.totalTarget} 題${socG.accuracyPct !== null ? `｜正確率 ${socG.accuracyPct}%` : ''}｜熟練 ${socG.mastered}/${socG.totalUnits} 單元`,
       },
     ];
     cardsEl.innerHTML = cards
@@ -1391,7 +1585,7 @@ function renderStudentProgress() {
       <div class="subject-prog-card" data-prog-tab="${c.tab}">
         <div class="subject-prog-head">
           <span>${c.title}</span>
-          <span class="tag-chip ${c.pct >= 80 ? 'good' : c.pct > 0 ? 'warn' : ''}">${c.badge}</span>
+          <span class="tag-chip ${c.isGood ? 'good' : c.hasStarted ? 'warn' : ''}">${c.badge}</span>
         </div>
         <div class="progress-bar-track">
           <div class="progress-bar-fill mint" style="width:${Math.min(100, c.pct)}%;"></div>
@@ -1409,26 +1603,29 @@ function renderStudentProgress() {
   const mapEl = document.getElementById('student-progress-map');
   if (mapEl) {
     const rows = [
-      ...MATH_UNITS_4A.map((u) => ({ kind: 'math', id: u.id, label: `📐 ${u.title}` })),
+      ...MATH_UNITS_4A.map((u) => ({ kind: 'math', unit: u, id: u.id, label: `📐 ${u.title}` })),
       ...CHINESE_LESSONS_4A.map((l) => ({
         kind: 'chinese',
+        unit: l,
         id: l.id,
         label: `🖌️ ${l.title}`,
-        extra: `已練 ${l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length}/${l.chars.length} 字`,
+        extra: `生字已練 ${l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length}/${l.chars.length} 字`,
       })),
-      ...SCIENCE_UNITS_4A.map((u) => ({ kind: 'science', id: u.id, label: `🔬 ${u.title}` })),
-      ...SOCIAL_UNITS_4A.map((u) => ({ kind: 'social', id: u.id, label: `🗺️ ${u.title}` })),
+      ...SCIENCE_UNITS_4A.map((u) => ({ kind: 'science', unit: u, id: u.id, label: `🔬 ${u.title}` })),
+      ...SOCIAL_UNITS_4A.map((u) => ({ kind: 'social', unit: u, id: u.id, label: `🗺️ ${u.title}` })),
     ];
 
     mapEl.innerHTML = rows
       .map((r) => {
-        const m = s.mastery[r.id];
+        const prog = computeUnitProgress(r.kind, r.unit, s);
         let chipClass = '';
         let status = '還沒挑戰 →';
-        if (m && m.attempts > 0) {
-          const pct = Math.round((m.correct / m.attempts) * 100);
-          chipClass = pct >= 80 ? 'good' : 'warn';
-          status = pct >= 80 ? `⭐⭐⭐ ${pct}% (${m.correct}/${m.attempts})` : `⭐ 加油 ${pct}% (${m.correct}/${m.attempts})`;
+        if (prog.done > 0 || prog.attempts > 0) {
+          chipClass = prog.mastered ? 'good' : 'warn';
+          const accPart = prog.accuracyPct !== null ? `・正確率 ${prog.accuracyPct}%` : '';
+          status = prog.mastered
+            ? `⭐⭐⭐ 完成 ${prog.completionPct}%（${prog.done}/${prog.target}）${accPart}`
+            : `⭐ 完成 ${prog.completionPct}%（${prog.done}/${prog.target}）${accPart}`;
         } else if (r.extra) {
           status = `${r.extra} →`;
         }
@@ -1517,11 +1714,11 @@ function renderParentDashboard() {
 
   // 1. Heatmap
   const allNodes = [
-    ...MATH_UNITS_4A.map((u) => ({ id: u.id, label: `四上數學｜${u.title}` })),
-    ...CHINESE_LESSONS_4A.map((l) => ({ id: l.id, label: `四上國語｜${l.title}` })),
-    ...SCIENCE_UNITS_4A.map((u) => ({ id: u.id, label: `四上自然｜${u.title}` })),
-    ...SOCIAL_UNITS_4A.map((u) => ({ id: u.id, label: `四上社會｜${u.title}` })),
-    ...PREREQ_NODES.map((p) => ({ id: p.id, label: `${p.gradeLabel}｜${p.title}` })),
+    ...MATH_UNITS_4A.map((u) => ({ id: u.id, kind: 'math', unit: u, label: `四上數學｜${u.title}` })),
+    ...CHINESE_LESSONS_4A.map((l) => ({ id: l.id, kind: 'chinese', unit: l, label: `四上國語｜${l.title}` })),
+    ...SCIENCE_UNITS_4A.map((u) => ({ id: u.id, kind: 'science', unit: u, label: `四上自然｜${u.title}` })),
+    ...SOCIAL_UNITS_4A.map((u) => ({ id: u.id, kind: 'social', unit: u, label: `四上社會｜${u.title}` })),
+    ...PREREQ_NODES.map((p) => ({ id: p.id, kind: 'remedy', unit: p, label: `${p.gradeLabel}｜${p.title}` })),
   ];
 
   document.getElementById('parent-heatmap').innerHTML = allNodes.map((n) => {
@@ -1529,13 +1726,30 @@ function renderParentDashboard() {
     const flagged = Boolean(s.remediationQueue[n.id]);
     let dot = 'gray';
     let label = '尚未練習';
-    if (flagged) {
-      dot = 'red';
-      label = '建議充電補強';
-    } else if (m && m.attempts > 0) {
-      const pct = Math.round((m.correct / m.attempts) * 100);
-      dot = pct >= 80 ? 'green' : pct >= 55 ? 'yellow' : 'red';
-      label = `${pct}% (${m.correct}/${m.attempts})`;
+    if (n.kind === 'remedy') {
+      if (flagged) {
+        dot = 'red';
+        label = '建議充電補強';
+      } else if (m && m.attempts > 0) {
+        const acc = Math.round((m.correct / m.attempts) * 100);
+        dot = acc >= 80 ? 'green' : acc >= 55 ? 'yellow' : 'red';
+        label = `正確率 ${acc}% (${m.correct}/${m.attempts})`;
+      }
+    } else {
+      const prog = computeUnitProgress(n.kind, n.unit, s);
+      if (flagged) {
+        dot = 'red';
+        label = prog.done > 0 ? `建議充電｜完成 ${prog.completionPct}%` : '建議充電補強';
+      } else if (prog.done > 0 || prog.attempts > 0) {
+        dot = prog.mastered
+          ? 'green'
+          : prog.completionPct > 0 && (prog.accuracyPct === null || prog.accuracyPct >= 60)
+          ? 'yellow'
+          : 'red';
+        label = prog.accuracyPct !== null
+          ? `完成 ${prog.completionPct}%（${prog.done}/${prog.target}）｜正確率 ${prog.accuracyPct}%`
+          : `完成 ${prog.completionPct}%（${prog.done}/${prog.target}）`;
+      }
     }
     return `
       <div class="heatmap-row">

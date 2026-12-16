@@ -2215,9 +2215,9 @@ button, input, select, textarea {
           <div class="diff-filter-bar" id="math-diff-bar">
             <span class="diff-filter-label">難度篩選：</span>
             <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
-            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
-            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
-            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易 +2~3⭐</button>
+            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中 +4~5⭐</button>
+            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難 +7~9⭐</button>
           </div>
         </div>
 
@@ -2442,9 +2442,9 @@ button, input, select, textarea {
             <div class="diff-filter-bar" id="ch-vocab-diff-bar" style="margin-bottom:10px;">
               <span class="diff-filter-label">難度：</span>
               <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
-              <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
-              <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
-              <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+              <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易 +2⭐</button>
+              <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中 +4⭐</button>
+              <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難 +7⭐</button>
             </div>
             <div class="question-box">
               <div class="q-meta-tags">
@@ -2473,9 +2473,9 @@ button, input, select, textarea {
           <div class="diff-filter-bar" id="ch-quiz-diff-bar" style="margin-bottom:10px;">
             <span class="diff-filter-label">難度篩選：</span>
             <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
-            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
-            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
-            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易 +2⭐</button>
+            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中 +4⭐</button>
+            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難 +7⭐</button>
           </div>
           <div class="question-box">
             <div class="q-meta-tags">
@@ -2525,9 +2525,9 @@ button, input, select, textarea {
           <div class="diff-filter-bar" id="sci-diff-bar">
             <span class="diff-filter-label">難度篩選：</span>
             <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
-            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
-            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
-            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易 +2⭐</button>
+            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中 +4⭐</button>
+            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難 +7⭐</button>
           </div>
         </div>
         <div class="subject-workspace">
@@ -2577,9 +2577,9 @@ button, input, select, textarea {
           <div class="diff-filter-bar" id="soc-diff-bar">
             <span class="diff-filter-label">難度篩選：</span>
             <button class="diff-pill active" data-diff="ALL" type="button">全部</button>
-            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易</button>
-            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中</button>
-            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難</button>
+            <button class="diff-pill diff-easy" data-diff="易" type="button">🟢 易 +2⭐</button>
+            <button class="diff-pill diff-med" data-diff="中" type="button">🟡 中 +4⭐</button>
+            <button class="diff-pill diff-hard" data-diff="難" type="button">🔴 難 +7⭐</button>
           </div>
         </div>
         <div class="subject-workspace">
@@ -2988,6 +2988,39 @@ function createDefaultState() {
   };
 }
 
+function normalizeMasteryEntry(entry) {
+  const m = entry && typeof entry === 'object' ? entry : {};
+  const attempts = Math.max(0, Number(m.attempts) || 0);
+  const correct = Math.max(0, Number(m.correct) || 0);
+  const streak = Math.max(0, Number(m.streak) || 0);
+  const hasSolvedArr = Array.isArray(m.solvedIds);
+  const solvedIds = hasSolvedArr
+    ? Array.from(new Set(m.solvedIds.filter((id) => typeof id === 'string' && id.length > 0)))
+    : Array.from({ length: Math.min(correct, 12) }, (_, i) => `legacy_${i}`);
+  const rawDiff = m.solvedByDiff && typeof m.solvedByDiff === 'object' ? m.solvedByDiff : {};
+  return {
+    attempts,
+    correct,
+    streak,
+    lastAt: m.lastAt || null,
+    solvedIds,
+    solvedByDiff: {
+      '易': Number(rawDiff['易']) || 0,
+      '中': Number(rawDiff['中']) || 0,
+      '難': Number(rawDiff['難']) || 0,
+    },
+  };
+}
+
+function normalizeMasteryMap(rawMastery) {
+  if (!rawMastery || typeof rawMastery !== 'object') return {};
+  const out = {};
+  for (const [k, v] of Object.entries(rawMastery)) {
+    out[k] = normalizeMasteryEntry(v);
+  }
+  return out;
+}
+
 class AppStore {
   constructor() {
     this.state = this.load();
@@ -3021,7 +3054,7 @@ class AppStore {
         economy: { ...def.economy, ...(parsed.economy || {}) },
         stats: { ...def.stats, ...(parsed.stats || {}) },
         settings: { ...def.settings, ...(parsed.settings || {}) },
-        mastery: parsed.mastery || {},
+        mastery: normalizeMasteryMap(parsed.mastery || {}),
         remediationQueue: parsed.remediationQueue || def.remediationQueue,
         charProgress: parsed.charProgress || {},
         history: Array.isArray(parsed.history) ? parsed.history.slice(0, 40) : [],
@@ -3075,15 +3108,32 @@ class AppStore {
     this.save();
   }
 
-  recordAttempt({ nodeId, correct, subject, prereqIds = [], errorReason = '' }) {
+  recordAttempt({ nodeId, correct, subject, prereqIds = [], errorReason = '', questionKey = null, difficulty = '中' }) {
     if (!this.state.mastery[nodeId]) {
-      this.state.mastery[nodeId] = { attempts: 0, correct: 0, streak: 0, lastAt: null };
+      this.state.mastery[nodeId] = {
+        attempts: 0,
+        correct: 0,
+        streak: 0,
+        lastAt: null,
+        solvedIds: [],
+        solvedByDiff: { 易: 0, 中: 0, 難: 0 },
+      };
     }
     const m = this.state.mastery[nodeId];
+    if (!Array.isArray(m.solvedIds)) m.solvedIds = [];
+    if (!m.solvedByDiff || typeof m.solvedByDiff !== 'object') {
+      m.solvedByDiff = { 易: 0, 中: 0, 難: 0 };
+    }
+    const alreadySolved = Boolean(questionKey && m.solvedIds.includes(questionKey));
     m.attempts += 1;
     if (correct) {
       m.correct += 1;
       m.streak += 1;
+      if (questionKey && !alreadySolved) {
+        m.solvedIds.push(questionKey);
+        const d = difficulty === '易' || difficulty === '中' || difficulty === '難' ? difficulty : '中';
+        m.solvedByDiff[d] = (m.solvedByDiff[d] || 0) + 1;
+      }
     } else {
       m.streak = 0;
     }
@@ -3133,6 +3183,7 @@ class AppStore {
     }
 
     this.save();
+    return { alreadySolved };
   }
 
   flagPrerequisite(prereqId, reason) {
@@ -3200,7 +3251,12 @@ class AppStore {
       economy: { ...def.economy, ...(newState.economy || {}) },
       stats: { ...def.stats, ...(newState.stats || {}) },
       settings: { ...def.settings, ...(newState.settings || {}) },
+      mastery: normalizeMasteryMap(newState.mastery || {}),
+      remediationQueue: newState.remediationQueue || def.remediationQueue,
+      charProgress: newState.charProgress || {},
+      history: Array.isArray(newState.history) ? newState.history.slice(0, 40) : [],
       tutorChatLog: Array.isArray(newState.tutorChatLog) ? newState.tutorChatLog.slice(0, 30) : [],
+      badges: Array.isArray(newState.badges) ? newState.badges : def.badges,
     };
     this.save();
   }
@@ -4855,9 +4911,96 @@ function pickByDiff(difficulty, map) {
 function genU6Fraction(difficulty = 'ALL') {
   const variant = pickByDiff(difficulty, {
     '易': ['classify', 'mixedToImproper'],
-    '中': ['improperToMixed', 'compareMixedImproper', 'numberLine'],
-    '難': ['missingNumTrap', 'sharingWordProblem'],
+    '中': ['improperToMixed', 'compareMixedImproper', 'numberLine', 'wholeImproperAndUnitCount'],
+    '難': ['missingNumTrap', 'sharingWordProblem', 'numberLineMove'],
   });
+
+  if (variant === 'wholeImproperAndUnitCount') {
+    if (Math.random() > 0.45) {
+      const whole = randInt(2, 6);
+      const den = pick([5, 6, 7, 8, 9, 10]);
+      const num = randInt(1, den - 1);
+      const ans = whole * den + num;
+      return {
+        nodeId: 'M4A_U6',
+        unitTitle: '單元 6｜分數',
+        difficulty: '中',
+        qType: '單位分數逆向計數',
+        prereqIds: ['G3_FRAC_UNIT', 'G2_MUL_TABLE'],
+        type: 'input',
+        prompt: `「${whole}又${num}/${den}」是由幾個「1/${den}」合起來的？（請輸入整數）`,
+        exprHtml: `${whole}<span class="fraction-inline"><span class="num">${num}</span><span class="den">${den}</span></span> ＝（ ？）個 <span class="fraction-inline"><span class="num">1</span><span class="den">${den}</span></span>`,
+        plainQuestion: `${whole}又${num}/${den} 是幾個 1/${den}？`,
+        placeholder: '輸入幾個',
+        answer: String(ans),
+        aliases: [`${ans}個`],
+        numericAnswer: ans,
+        hint: `每 1 個完整的「1」有 ${den} 個「1/${den}」。先算整數 ${whole} ＝ ${whole} × ${den} ＝ ${whole * den} 個，再加上多出來的 ${num} 個！`,
+        solution: `${whole}又${num}/${den} ＝ ${whole * den + num}/${den}，所以一共是 ${whole} × ${den} ＋ ${num} ＝ ${ans} 個 1/${den}。`,
+        errorTip: '先把帶分數換成假分數，分子就是「幾個單位分數」的答案！',
+      };
+    }
+    const k = randInt(3, 8);
+    const d = pick([4, 5, 6, 7, 8, 9]);
+    const exactNum = k * d;
+    const correctChoice = `${exactNum}/${d}`;
+    const choices = [
+      correctChoice,
+      `${exactNum + 1}/${d}`,
+      `${exactNum - 1}/${d}`,
+      `${d}/${exactNum}`,
+    ].sort(() => Math.random() - 0.5);
+    return {
+      nodeId: 'M4A_U6',
+      unitTitle: '單元 6｜分數',
+      difficulty: '中',
+      qType: '假分數與整數互換',
+      prereqIds: ['G3_FRAC_UNIT', 'G2_MUL_TABLE'],
+      type: 'choice',
+      prompt: `段考高頻題：下面哪一個假分數剛好等於整數「${k}」？`,
+      exprHtml: `？ ＝ 整數 ${k}`,
+      plainQuestion: `下面哪一個假分數等於整數 ${k}？`,
+      choices,
+      answer: correctChoice,
+      hint: `把「分子 ÷ 分母」，看看哪一個算出來商剛好是 ${k} 而且沒有餘數！`,
+      solution: `${exactNum} ÷ ${d} ＝ ${k}，所以 ${correctChoice} ＝ ${k}！（其餘都有餘數或小於 1）。`,
+      errorTip: `假分數能不能變成整數，只要檢查「分子能不能被分母整除」就好，如 45/9 ＝ 5！`,
+    };
+  }
+
+  if (variant === 'numberLineMove') {
+    const den = pick([4, 5, 6, 8, 10]);
+    const startOffset = randInt(0, den - 1);
+    const startTicks = den + startOffset;
+    const startW = Math.floor(startTicks / den);
+    const startR = startTicks % den;
+    const startLabel = startR === 0 ? String(startW) : `${startW}又${startR}/${den}`;
+    const rightSteps = randInt(4, 7);
+    const leftSteps = randInt(1, rightSteps - 1);
+    const endTicks = startTicks + rightSteps - leftSteps;
+    const endW = Math.floor(endTicks / den);
+    const endR = endTicks % den;
+    const ansStr = endR === 0 ? String(endW) : `${endW}又${endR}/${den}`;
+    const aliases = [`${endTicks}/${den}`];
+    if (endR > 0) aliases.push(`${endW} ${endR}/${den}`);
+    return {
+      nodeId: 'M4A_U6',
+      unitTitle: '單元 6｜分數',
+      difficulty: '難',
+      qType: '分數數線移動題',
+      prereqIds: ['G3_FRAC_UNIT', 'G1_ADD_SUB'],
+      type: 'input',
+      prompt: `在一條「把每 1 大格平分成 ${den} 小格」的數線上（1 小格代表 1/${den}），小雲朵先從「${startLabel}」向右走 ${rightSteps} 小格，接著再向左退回 ${leftSteps} 小格。請問最後會停在哪一個分數？（用帶分數或假分數回答）`,
+      exprHtml: `起點 ${startLabel} → 右移 ${rightSteps} 格 → 左退 ${leftSteps} 格 ＝ ？`,
+      plainQuestion: `1小格是1/${den}，從${startLabel}右移${rightSteps}格再左退${leftSteps}格停在哪裡？`,
+      placeholder: endR === 0 ? '輸入數字或分數' : `例：${endW}又${endR}/${den} 或 ${endTicks}/${den}`,
+      answer: ansStr,
+      aliases,
+      hint: `先把起點「${startLabel}」想成在第 ${startTicks} 小格（${startTicks}/${den}），向右加 ${rightSteps} 格、向左減 ${leftSteps} 格！`,
+      solution: `起點是第 ${startTicks} 格，${startTicks} ＋ ${rightSteps} － ${leftSteps} ＝ 第 ${endTicks} 格 ＝ ${endTicks}/${den}${endR === 0 ? ` ＝ ${endW}` : ` ＝ ${ansStr}`}。`,
+      errorTip: '數線往右變大（＋格數）、往左變小（－格數），先通通換算成「幾小格」再移動最不會錯！',
+    };
+  }
 
   if (variant === 'classify') {
     const kind = pick(['真分數', '假分數', '帶分數']);
@@ -5051,9 +5194,104 @@ function genU6Fraction(difficulty = 'ALL') {
 function genU7Pattern(difficulty = 'ALL') {
   const variant = pickByDiff(difficulty, {
     '易': ['arithmetic', 'parity'],
-    '中': ['cycle', 'increasingDiff'],
-    '難': ['matchstickSquares', 'cycleCountSpecific'],
+    '中': ['cycle', 'increasingDiff', 'concreteParityTrap'],
+    '難': ['matchstickSquares', 'cycleCountSpecific', 'tableSeatCalendarPattern'],
   });
+
+  if (variant === 'concreteParityTrap') {
+    const askOdd = Math.random() > 0.5;
+    const odd = (min, max) => randInt(min, max) * 2 + 1;
+    const even = (min, max) => randInt(min, max) * 2;
+    let targetLabel;
+    let correctExpr;
+    let choices;
+    let solutionText;
+    if (askOdd) {
+      targetLabel = '奇數';
+      const o1 = odd(60, 145);
+      const o2 = odd(55, 135);
+      correctExpr = `${o1} × ${o2}`;
+      const d1 = `${odd(210, 460)} － ${odd(60, 180)}`;
+      const d2 = `${even(60, 145)} × ${odd(55, 135)}`;
+      const d3 = `${even(110, 320)} ＋ ${even(110, 320)}`;
+      choices = [correctExpr, d1, d2, d3].sort(() => Math.random() - 0.5);
+      solutionText = `「奇數 × 奇數 ＝ 奇數」！只要看個位數 ${o1 % 10} × ${o2 % 10} 是奇數就知道結果是奇數；其餘「奇－奇＝偶」「偶×奇＝偶」「偶＋偶＝偶」全都是偶數。`;
+    } else {
+      targetLabel = '偶數';
+      const ob = odd(220, 460);
+      const os = odd(60, 175);
+      correctExpr = `${ob} － ${os}`;
+      const d1 = `${odd(60, 145)} × ${odd(55, 135)}`;
+      const d2 = `${even(110, 320)} ＋ ${odd(60, 145)}`;
+      const d3 = `${odd(210, 460)} － ${even(60, 175)}`;
+      choices = [correctExpr, d1, d2, d3].sort(() => Math.random() - 0.5);
+      solutionText = `「奇數 － 奇數 ＝ 偶數」！個位數 ${ob % 10} 與 ${os % 10} 都是奇數，相減一定是偶數；其餘「奇×奇」「偶＋奇」「奇－偶」答案都是奇數。`;
+    }
+    return {
+      nodeId: 'M4A_U7',
+      unitTitle: '單元 7｜數量關係',
+      difficulty: '中',
+      qType: '多位數奇偶推理',
+      prereqIds: ['G1_ADD_SUB', 'G2_MUL_TABLE'],
+      type: 'choice',
+      prompt: `不用實際乘開或減完，觀察算式的奇偶性質：請問下面哪一個算式的答案是「${targetLabel}」？`,
+      exprHtml: `找出答案是「${targetLabel}」的算式`,
+      plainQuestion: `下列哪一個算式的答案是${targetLabel}？`,
+      choices,
+      answer: correctExpr,
+      hint: '記住奇偶口訣：「奇＋奇＝偶、奇－奇＝偶」「奇＋偶＝奇」「偶乘任何整數都是偶、只有奇×奇＝奇」！',
+      solution: solutionText,
+      errorTip: '考卷出現大數字別硬算！直接用「個位數字奇偶規律」就能秒殺！',
+    };
+  }
+
+  if (variant === 'tableSeatCalendarPattern') {
+    if (Math.random() > 0.5) {
+      const fullRows = randInt(5, 14);
+      const rem = pick([1, 2]);
+      const seat = fullRows * 3 + rem;
+      const ansRow = fullRows + 1;
+      return {
+        nodeId: 'M4A_U7',
+        unitTitle: '單元 7｜數量關係',
+        difficulty: '難',
+        qType: '座位排列與餘數陷阱',
+        prereqIds: ['G3_DIV_REM'],
+        type: 'input',
+        prompt: `觀光小巴士的座位「每排有 3 個座位」（1～3 號第 1 排、4～6 號第 2 排、7～9 號第 3 排…依此類推）。請問「${seat} 號」是坐在第幾排？`,
+        exprHtml: `每排 3 號 → 「${seat} 號」＝ 第（ ？）排`,
+        plainQuestion: `每排3個座位，${seat}號坐在第幾排？`,
+        placeholder: '輸入排數（如 9）',
+        answer: String(ansRow),
+        aliases: [`第${ansRow}排`],
+        numericAnswer: ansRow,
+        hint: `先用 ${seat} ÷ 3 ＝ ${fullRows} … 餘 ${rem}。前面已經坐滿了 ${fullRows} 排，多出來的 ${rem} 個位子要排到下一排，也就是第幾排呢？`,
+        solution: `${seat} ÷ 3 ＝ ${fullRows} … ${rem}，坐滿 ${fullRows} 排後還多出 ${rem} 號，所以坐在第 ${fullRows} ＋ 1 ＝ ${ansRow} 排！`,
+        errorTip: `有餘數時別直接寫商 ${fullRows} 排！剩下的號數已經進到第 ${ansRow} 排了！`,
+      };
+    }
+    const topDay = randInt(2, 14);
+    const d2 = topDay + 7;
+    const d3 = topDay + 14;
+    const sum = topDay + d2 + d3;
+    return {
+      nodeId: 'M4A_U7',
+      unitTitle: '單元 7｜數量關係',
+      difficulty: '難',
+      qType: '月曆直行規律',
+      prereqIds: ['G1_ADD_SUB', 'G2_MUL_TABLE'],
+      type: 'input',
+      prompt: `翻開月曆觀察同一個直行的星期六：因為每星期有 7 天，往下每多一排日期就會多 7。這個月前三個星期六當中，第一個星期六是 ${topDay} 號，請問這三個星期六的日期「總和」是多少？`,
+      exprHtml: `${topDay} 號 ＋（第二個星期六）＋（第三個星期六）＝ ？`,
+      plainQuestion: `第一個星期六是${topDay}號，同月連續三個星期六日期總和是多少？`,
+      placeholder: '輸入三個日期的和',
+      answer: String(sum),
+      numericAnswer: sum,
+      hint: `往下排每次加 7！第二個星期六是 ${topDay} ＋ 7 ＝ ${d2} 號，第三個星期六是 ${d2} ＋ 7 ＝ ${d3} 號，全部加起來（也可以想成中間那個 ${d2} × 3）！`,
+      solution: `三個星期六依序是 ${topDay}、${d2}、${d3} 號；總和＝${topDay}＋${d2}＋${d3}＝${sum}。`,
+      errorTip: '月曆正上下格差 7，先寫出三個日期再加總就不容易錯！',
+    };
+  }
 
   if (variant === 'arithmetic') {
     const start = randInt(4, 25);
@@ -5208,9 +5446,146 @@ function genU7Pattern(difficulty = 'ALL') {
 function genU8FourOps(difficulty = 'ALL') {
   const variant = pickByDiff(difficulty, {
     '易': ['parens', 'mulFirst'],
-    '中': ['divFirst', 'wordProblem'],
-    '難': ['equivConcept', 'twoItemWordProblem'],
+    '中': ['divFirst', 'wordProblem', 'leftToRightAndSaveExpr'],
+    '難': ['equivConcept', 'twoItemWordProblem', 'parenDropAndDivEquiv'],
   });
+
+  if (variant === 'leftToRightAndSaveExpr') {
+    if (Math.random() > 0.45) {
+      if (Math.random() > 0.5) {
+        const q = randInt(4, 12);
+        const d = randInt(2, 6);
+        const k = q * d;
+        const m = randInt(2, 5);
+        const ans = q * m;
+        return {
+          nodeId: 'M4A_U8',
+          unitTitle: '單元 8｜整數四則',
+          difficulty: '中',
+          qType: '由左而右規則陷阱',
+          prereqIds: ['G2_MUL_TABLE', 'G3_DIV_REM'],
+          type: 'input',
+          prompt: '當算式只有「乘法和除法」且沒有括號時，記得運算順序要由哪邊開始算？算出答案：',
+          exprHtml: `${k} ÷ ${d} × ${m} ＝ ？`,
+          plainQuestion: `${k} ÷ ${d} × ${m}`,
+          placeholder: '輸入答案',
+          answer: String(ans),
+          numericAnswer: ans,
+          hint: `「乘除同等級，由左而右算」！先算 ${k} ÷ ${d} ＝ ${q}，再乘以 ${m}！（千萬不能先算 ${d} × ${m} 喔！）`,
+          solution: `${k} ÷ ${d} × ${m} ＝ ${q} × ${m} ＝ ${ans}。`,
+          errorTip: '超常跳進去的陷阱！只有乘和除時必須由左而右算，不能隨便先算後面的乘法！',
+        };
+      }
+      const a = randInt(125, 260);
+      const b = randInt(28, 68);
+      const c = randInt(19, 58);
+      const ans = a - b + c;
+      return {
+        nodeId: 'M4A_U8',
+        unitTitle: '單元 8｜整數四則',
+        difficulty: '中',
+        qType: '由左而右加減順序',
+        prereqIds: ['G2_BORROW_SUB', 'G1_ADD_SUB'],
+        type: 'input',
+        prompt: '當算式只有「加法和減法」且沒有括號時，請依正確順序算出答案：',
+        exprHtml: `${a} － ${b} ＋ ${c} ＝ ？`,
+        plainQuestion: `${a} - ${b} + ${c}`,
+        placeholder: '輸入答案',
+        answer: String(ans),
+        numericAnswer: ans,
+        hint: `「加減同等級，由左而右算」！先算 ${a} － ${b} ＝ ${a - b}，再加上 ${c}！`,
+        solution: `${a} － ${b} ＋ ${c} ＝ ${a - b} ＋ ${c} ＝ ${ans}。`,
+        errorTip: '加減同級沒有括號時，不能先算後面的加法喔！',
+      };
+    }
+    const p2 = randInt(18, 36);
+    const saveEach = randInt(4, 12);
+    const p1 = p2 + saveEach;
+    const cnt = randInt(4, 9);
+    const ans = saveEach * cnt;
+    return {
+      nodeId: 'M4A_U8',
+      unitTitle: '單元 8｜整數四則',
+      difficulty: '中',
+      qType: '省錢併式應用題',
+      prereqIds: ['G2_MUL_TABLE', 'G2_BORROW_SUB'],
+      type: 'input',
+      prompt: `筆記本原價每本 ${p1} 元，週年慶特價每本賣 ${p2} 元。小雲朵買了 ${cnt} 本，一共比原價省下多少元？`,
+      exprHtml: `（${p1} － ${p2}）× ${cnt} ＝ ？元`,
+      plainQuestion: `筆記本原價${p1}元特價${p2}元，買${cnt}本共省多少元？`,
+      placeholder: '輸入省下的金額',
+      answer: String(ans),
+      numericAnswer: ans,
+      hint: `方法一（先算一本省多少）：（${p1} － ${p2}）＝ ${saveEach} 元，再乘以 ${cnt} 本！`,
+      solution: `(${p1} － ${p2}) × ${cnt} ＝ ${saveEach} × ${cnt} ＝ ${ans} 元。`,
+      errorTip: '先算差價記得加括號，才會是總共省下的錢！',
+    };
+  }
+
+  if (variant === 'parenDropAndDivEquiv') {
+    if (Math.random() > 0.45) {
+      const a = randInt(15, 42);
+      const c = randInt(2, 6);
+      const q = randInt(3, 9);
+      const b = q * c;
+      const a1 = c * randInt(2, 5);
+      const x = randInt(2, 5) * 6;
+      const y = randInt(60, 95);
+      const u = randInt(12, 24);
+      const v = randInt(8, 19);
+
+      const correctChoice = `${a} ＋ (${b} ÷ ${c})`;
+      const distractors = [
+        `(${a1} ＋ ${b}) ÷ ${c}`,
+        `${x} ÷ (2 × 3)`,
+        `${y} － (${u} ＋ ${v})`,
+      ];
+      const choices = [correctChoice, ...distractors].sort(() => Math.random() - 0.5);
+      return {
+        nodeId: 'M4A_U8',
+        unitTitle: '單元 8｜整數四則',
+        difficulty: '難',
+        qType: '括號省略觀念題',
+        prereqIds: ['G3_DIV_REM', 'G1_ADD_SUB'],
+        type: 'choice',
+        prompt: '下面哪一個算式「把括號拿掉之後」，算出來的答案仍然和原來一模一樣？',
+        exprHtml: '哪一個 ( ) 拿掉答案不變？',
+        plainQuestion: '下列哪一個算式把括號拿掉後答案不變？',
+        choices,
+        answer: correctChoice,
+        hint: '依據「先乘除後加減」，本來就要先算乘或除的地方，把括號拿掉順序還是一樣！',
+        solution: `只有「${correctChoice}」拿掉括號後依先乘除後加減，依然先算 ${b} ÷ ${c} ＝ ${q}，再加 ${a}，答案不變！其他三個拿掉括號後運算順序都會改變。`,
+        errorTip: '括號包住的如果是本來就要優先算的「乘或除」，拿掉括號不影響結果；但連減或除法後括號拿掉就會變錯喔！',
+      };
+    }
+    const p1 = pick([2, 3, 4]);
+    const p2 = pick([3, 5]);
+    const n = randInt(3, 8);
+    const total = n * p1 * p2;
+    const correctChoice = `${total} ÷ (${p1} × ${p2})`;
+    const choices = [
+      correctChoice,
+      `${total} ÷ (${p1} ÷ ${p2})`,
+      `${total} × ${p1} ÷ ${p2}`,
+      `(${total} － ${p1}) ÷ ${p2}`,
+    ].sort(() => Math.random() - 0.5);
+    return {
+      nodeId: 'M4A_U8',
+      unitTitle: '單元 8｜整數四則',
+      difficulty: '難',
+      qType: '連除等價性質',
+      prereqIds: ['G3_DIV_REM', 'G2_MUL_TABLE'],
+      type: 'choice',
+      prompt: `請問「${total} ÷ ${p1} ÷ ${p2}」與下列哪一個算式的結果完全相同？`,
+      exprHtml: `${total} ÷ ${p1} ÷ ${p2} ＝ ？`,
+      plainQuestion: `與 ${total} ÷ ${p1} ÷ ${p2} 答案相同的算式是？`,
+      choices,
+      answer: correctChoice,
+      hint: `先平分成 ${p1} 份，每份再平分成 ${p2} 小份，合起來等於一口氣平分成「${p1} × ${p2}」份喔！`,
+      solution: `連除兩個數等於除以這兩個數的積：${total} ÷ ${p1} ÷ ${p2} ＝ ${total} ÷ (${p1} × ${p2}) ＝ ${n}。`,
+      errorTip: '重要性質：「a ÷ b ÷ c ＝ a ÷ (b × c)」，括號裡是乘號不是除號！',
+    };
+  }
 
   if (variant === 'parens') {
     const a = randInt(120, 320);
@@ -5375,9 +5750,143 @@ function genU8FourOps(difficulty = 'ALL') {
 function genU9Decimal(difficulty = 'ALL') {
   const variant = pickByDiff(difficulty, {
     '易': ['add', 'compare'],
-    '中': ['sub', 'placeValue'],
-    '難': ['reversePlaceTrap', 'digitSlotCompare', 'overlapWordProblem'],
+    '中': ['sub', 'placeValue', 'unevenAddAndMetricWord'],
+    '難': ['reversePlaceTrap', 'digitSlotCompare', 'overlapWordProblem', 'carryAndFracToDec'],
   });
+
+  if (variant === 'unevenAddAndMetricWord') {
+    if (Math.random() > 0.45) {
+      const d1Tail = randInt(1, 9);
+      const aInt = randInt(11, 58) * 10 + d1Tail;
+      const aStr = (aInt / 100).toFixed(2);
+      if (Math.random() > 0.5) {
+        const bInt = randInt(12, 48) * 10 + (10 - d1Tail);
+        const bStr = (bInt / 100).toFixed(2);
+        const sumInt = aInt + bInt;
+        const sumNum = sumInt / 100;
+        const ansStr = sumNum.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+        return {
+          nodeId: 'M4A_U9',
+          unitTitle: '單元 9｜小數',
+          difficulty: '中',
+          qType: '小數消零直式',
+          prereqIds: ['G3_DEC_1D'],
+          type: 'input',
+          prompt: '算算看（如果小數點最後出現 0，記得把末尾的 0 劃掉最漂亮喔）：',
+          exprHtml: `${aStr} ＋ ${bStr} ＝ ？`,
+          plainQuestion: `${aStr} + ${bStr}`,
+          placeholder: '例：6.5 或 9',
+          answer: ansStr,
+          aliases: [sumNum.toFixed(2)],
+          numericAnswer: sumNum,
+          hint: '小數點對齊，從百分位開始加！滿 10 進 1，最後小數部分末尾如果是 0 可以省略不寫。',
+          solution: `${aStr} ＋ ${bStr} ＝ ${sumNum.toFixed(2)} ＝ ${ansStr}。`,
+          errorTip: '小數末尾的 0 要記得劃掉，才會是課本標準答案格式喔！',
+        };
+      }
+      const bInt = randInt(12, 59) * 10;
+      const bStr = (bInt / 100).toFixed(1);
+      const sumInt = aInt + bInt;
+      const sumNum = sumInt / 100;
+      const ansStr = sumNum.toFixed(2).replace(/0$/, '');
+      return {
+        nodeId: 'M4A_U9',
+        unitTitle: '單元 9｜小數',
+        difficulty: '中',
+        qType: '一位與二位小數對齊',
+        prereqIds: ['G3_DEC_1D'],
+        type: 'input',
+        prompt: '小心！「一位小數」和「二位小數」相加時，要把小數點對齊再計算：',
+        exprHtml: `${aStr} ＋ ${bStr} ＝ ？`,
+        plainQuestion: `${aStr} + ${bStr}`,
+        placeholder: '例：6.26',
+        answer: ansStr,
+        aliases: [sumNum.toFixed(2)],
+        numericAnswer: sumNum,
+        hint: `把 ${bStr} 想成 ${bStr}0（百分位補 0 對齊），千萬不要把小數的尾巴直接對齊在一起！`,
+        solution: `${aStr} ＋ ${bStr}0 ＝ ${ansStr}。`,
+        errorTip: '記得「小數點對齊」，不是向右對齊喔！',
+      };
+    }
+    const m1 = randInt(2, 6);
+    const cm1 = randInt(2, 9);
+    const lenB = randInt(13, 39);
+    const lenBStr = (lenB / 10).toFixed(1);
+    const totalInt = m1 * 100 + cm1 + lenB * 10;
+    const totalNum = totalInt / 100;
+    const totalStr = totalNum.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+    const m1DecStr = `${m1}.${String(cm1).padStart(2, '0')}`;
+    return {
+      nodeId: 'M4A_U9',
+      unitTitle: '單元 9｜小數',
+      difficulty: '中',
+      qType: '公分換公尺小數應用',
+      prereqIds: ['G3_DEC_1D', 'G2_CM_M'],
+      type: 'input',
+      prompt: `紅彩帶長 ${m1} 公尺 ${cm1} 公分，藍彩帶長 ${lenBStr} 公尺。把兩條彩帶接在一起（不重疊），一共長幾公尺？（用小數回答）`,
+      exprHtml: `${m1} 公尺 ${cm1} 公分 ＋ ${lenBStr} 公尺 ＝ ？公尺`,
+      plainQuestion: `${m1}公尺${cm1}公分加${lenBStr}公尺等於幾公尺？`,
+      placeholder: '例：5.98',
+      answer: totalStr,
+      aliases: [totalNum.toFixed(2), `${totalStr}公尺`],
+      numericAnswer: totalNum,
+      hint: `先將 ${cm1} 公分換成小數：1 公分 ＝ 0.01 公尺，所以 ${m1} 公尺 ${cm1} 公分 ＝ ${m1DecStr} 公尺（注意十分位是 0，不是 ${m1}.${cm1}！），再和小數點對齊加上 ${lenBStr}。`,
+      solution: `${m1} 公尺 ${cm1} 公分 ＝ ${m1DecStr} 公尺；${m1DecStr} ＋ ${lenBStr} ＝ ${totalStr} 公尺。`,
+      errorTip: '大陷阱！未滿 10 公分換公尺時要補 0 在十分位（例：3 公尺 8 公分＝3.08 公尺）！',
+    };
+  }
+
+  if (variant === 'carryAndFracToDec') {
+    if (Math.random() > 0.45) {
+      const n1 = randInt(12, 26);
+      const n01 = randInt(12, 28);
+      const n001 = pick([2, 4, 5, 7, 9, 13, 16, 18]);
+      const totalInt = n1 * 100 + n01 * 10 + n001;
+      const ansNum = totalInt / 100;
+      const ansStr = ansNum.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+      return {
+        nodeId: 'M4A_U9',
+        unitTitle: '單元 9｜小數',
+        difficulty: '難',
+        qType: '進位位值組合陷阱',
+        prereqIds: ['G3_DEC_1D'],
+        type: 'input',
+        prompt: `想一想進位規則：由 ${n1} 個 1、${n01} 個 0.1 和 ${n001} 個 0.01 合起來的小數是多少？`,
+        exprHtml: `${n1}×1 ＋ ${n01}×0.1 ＋ ${n001}×0.01 ＝ ？`,
+        plainQuestion: `${n1}個1、${n01}個0.1、${n001}個0.01合起來是多少？`,
+        placeholder: '例：22.07',
+        answer: ansStr,
+        aliases: [ansNum.toFixed(2)],
+        numericAnswer: ansNum,
+        hint: `每 10 個 0.01 換成 1 個 0.1；每 10 個 0.1 換成 1！所以 ${n01} 個 0.1 ＝ ${(n01 / 10).toFixed(1)}，${n001} 個 0.01 ＝ ${(n001 / 100).toFixed(2)}，把它們全部加起來！`,
+        solution: `${n1} ＋ ${(n01 / 10).toFixed(1)} ＋ ${(n001 / 100).toFixed(2)} ＝ ${ansStr}。`,
+        errorTip: '不要直接把數字連寫起來！超過 10 個 0.1 或 0.01 要記得往前一位進位！',
+      };
+    }
+    const w = randInt(1, 5);
+    const p = randInt(1, 9);
+    const useImproper = Math.random() > 0.5;
+    const fracLabel = useImproper ? `${w * 100 + p}/100` : `${w}又${p}/100`;
+    const ansNum = (w * 100 + p) / 100;
+    const ansStr = ansNum.toFixed(2);
+    return {
+      nodeId: 'M4A_U9',
+      unitTitle: '單元 9｜小數',
+      difficulty: '難',
+      qType: '百分位分數換小數',
+      prereqIds: ['G3_DEC_1D', 'G3_FRAC_UNIT'],
+      type: 'input',
+      prompt: `段考常見陷阱！請把分數「${fracLabel}」改寫成小數是多少？`,
+      exprHtml: `${fracLabel} ＝（ ？）`,
+      plainQuestion: `${fracLabel} 寫成小數是多少？`,
+      placeholder: '例：1.07',
+      answer: ansStr,
+      numericAnswer: ansNum,
+      hint: `分母是 100 代表百分位：${p}/100 ＝ 0.0${p}（不是 0.${p}！）。再和整數 ${w} 合起來！`,
+      solution: `${fracLabel} ＝ ${w} ＋ 0.0${p} ＝ ${ansStr}。`,
+      errorTip: `記得 ${p}/100 要寫成兩位小數 0.0${p}，千萬不要漏掉十分位的 0！`,
+    };
+  }
 
   if (variant === 'add') {
     const aInt = randInt(125, 895);
@@ -5570,8 +6079,102 @@ function genU10Length(difficulty = 'ALL') {
   const variant = pickByDiff(difficulty, {
     '易': ['kmToM', 'mToKm'],
     '中': ['zeroTrapCompare', 'wordAddSub', 'kmToCm'],
-    '難': ['trackLapsWord', 'roundTripRemain'],
+    '難': ['trackLapsWord', 'roundTripRemain', 'compoundKmMDivAndMul', 'routeNetworkCompare'],
   });
+
+  if (variant === 'compoundKmMDivAndMul') {
+    if (Math.random() > 0.45) {
+      const others = pick([3, 4, 5, 7]);
+      const people = 1 + others;
+      const perM = randInt(320, 680);
+      let totalM = perM * people;
+      if (totalM % 1000 === 0) totalM += people;
+      const actualPerM = Math.round(totalM / people);
+      const exactTotalM = actualPerM * people;
+      const km = Math.floor(exactTotalM / 1000);
+      const m = exactTotalM % 1000;
+      return {
+        nodeId: 'M4A_U10',
+        unitTitle: '單元 10｜長度',
+        difficulty: '難',
+        qType: '複名數除法接力陷阱',
+        prereqIds: ['G3_DIV_REM', 'G2_CM_M'],
+        type: 'input',
+        prompt: `小雲朵「和 ${others} 位好朋友」一起參加校慶大隊接力練習，一共跑了 ${km} 公里 ${m} 公尺。如果大家跑的距離都一樣，請問「平均每人」跑了幾公尺？`,
+        exprHtml: `${km} 公里 ${m} 公尺 ÷（1 ＋ ${others}）人 ＝ ？公尺`,
+        plainQuestion: `小雲朵和${others}位同學共跑${km}公里${m}公尺，平均每人跑幾公尺？`,
+        placeholder: '輸入公尺數（如 450）',
+        answer: String(actualPerM),
+        aliases: [`${actualPerM}公尺`],
+        numericAnswer: actualPerM,
+        hint: `陷阱注意：「小雲朵和 ${others} 位好朋友」一共是 ${people} 個人！先把 ${km} 公里 ${m} 公尺換成 ${exactTotalM} 公尺（記得不足百公尺要補 0），再除以 ${people}！`,
+        solution: `總人數 1 ＋ ${others} ＝ ${people} 人；${km} 公里 ${m} 公尺 ＝ ${exactTotalM} 公尺；${exactTotalM} ÷ ${people} ＝ ${actualPerM} 公尺。`,
+        errorTip: '雙重陷阱：「自己＋同學」才算總人數，且複名數換公尺要注意補 0！',
+      };
+    }
+    const oneKm = randInt(1, 2);
+    const oneM = pick([45, 80, 125, 260, 408]);
+    const days = pick([3, 4, 5, 6]);
+    const oneWayM = oneKm * 1000 + oneM;
+    const totalM = oneWayM * 2 * days;
+    const ansKm = Math.floor(totalM / 1000);
+    const ansM = totalM % 1000;
+    return {
+      nodeId: 'M4A_U10',
+      unitTitle: '單元 10｜長度',
+      difficulty: '難',
+      qType: '多日來回複名數',
+      prereqIds: ['G3_MUL_2D', 'G2_CM_M'],
+      type: 'input',
+      prompt: `小雲朵每天從家裡走到學校的距離是 ${oneKm} 公里 ${oneM} 公尺。連續 ${days} 天她每天都走到學校、放學再原路走回家（每天來回 1 趟），請問這 ${days} 天一共走了幾公尺？`,
+      exprHtml: `${oneKm} 公里 ${oneM} 公尺 × 2 趟 × ${days} 天 ＝ ？公尺`,
+      plainQuestion: `單趟${oneKm}公里${oneM}公尺，每天來回走1趟共走${days}天，總共幾公尺？`,
+      placeholder: '輸入總公尺數',
+      answer: String(totalM),
+      aliases: [`${totalM}公尺`, `${ansKm}公里${ansM}公尺`],
+      numericAnswer: totalM,
+      hint: `先將 ${oneKm} 公里 ${oneM} 公尺換成 ${oneWayM} 公尺；每天來回是 × 2，${days} 天總共乘以 ${2 * days}！`,
+      solution: `單趟 ${oneWayM} 公尺，每天來回 ${oneWayM * 2} 公尺，${days} 天共 ${totalM} 公尺（${ansKm} 公里 ${ansM} 公尺）。`,
+      errorTip: '來回要記得 × 2，再乘上天數喔！',
+    };
+  }
+
+  if (variant === 'routeNetworkCompare') {
+    const segA1 = randInt(1, 2) * 1000 + pick([65, 180, 340, 520]);
+    const segA2 = randInt(1, 2) * 1000 + pick([45, 290, 410, 750]);
+    let segB1 = randInt(1, 2) * 1000 + pick([95, 230, 460, 680]);
+    const segB2 = randInt(1, 2) * 1000 + pick([55, 175, 390, 820]);
+    const routeA = segA1 + segA2;
+    let routeB = segB1 + segB2;
+    if (Math.abs(routeA - routeB) < 120) {
+      segB1 += 350;
+      routeB = segB1 + segB2;
+    }
+    const diff = Math.abs(routeA - routeB);
+    const fmt = (m) => `${Math.floor(m / 1000)} 公里 ${m % 1000} 公尺`;
+    const ansKm = Math.floor(diff / 1000);
+    const ansRem = diff % 1000;
+    const aliases = [`${diff}公尺`];
+    if (ansKm > 0) aliases.push(`${ansKm}公里${ansRem}公尺`);
+    return {
+      nodeId: 'M4A_U10',
+      unitTitle: '單元 10｜長度',
+      difficulty: '難',
+      qType: '多線段路線比較',
+      prereqIds: ['G2_BORROW_SUB', 'G2_CM_M'],
+      type: 'input',
+      prompt: `從家裡到學校有兩條路線：甲路線「家→公園(${fmt(segA1)})→學校(${fmt(segA2)})」；乙路線「家→圖書館(${fmt(segB1)})→學校(${fmt(segB2)})」。請問甲、乙兩條路線單趟「相差」多少公尺？`,
+      exprHtml: `甲路線(${fmt(segA1)} ＋ ${fmt(segA2)}) vs 乙路線(${fmt(segB1)} ＋ ${fmt(segB2)}) 相差 ？ 公尺`,
+      plainQuestion: `甲路線${fmt(segA1)}+${fmt(segA2)}與乙路線${fmt(segB1)}+${fmt(segB2)}相差幾公尺？`,
+      placeholder: '輸入相差公尺數',
+      answer: String(diff),
+      aliases,
+      numericAnswer: diff,
+      hint: `先把每段的公里換成公尺（1 公里 ＝ 1000 公尺），分別算出甲＝${routeA} 公尺、乙＝${routeB} 公尺，再用大的減小的！`,
+      solution: `甲＝${segA1}＋${segA2}＝${routeA} 公尺；乙＝${segB1}＋${segB2}＝${routeB} 公尺；相差 ${diff} 公尺。`,
+      errorTip: '注意公制換算時不滿百公尺（如 65 公尺）要寫成 065，才不會加減算錯位！',
+    };
+  }
 
   if (variant === 'kmToM') {
     const km = randInt(2, 9);
@@ -7427,88 +8030,104 @@ const SOCIAL_UNITS_4A = [
     id: 'SO4A_U3',
     title: '單元 3｜認識家鄉景觀（期末重點）',
     short: '🏞️ 單元3 家鄉景觀(期末)',
-    topics: '五種自然地形定義・地形氣候與農作・傳統三合院與老街・水土保持',
+    topics: '自然與人文景觀・城郭與古蹟建築・糖廠車站機場活化・溼地保育與踏查',
     concepts: [
       {
-        title: '家鄉的五種自然地形（期末考必背定義！）',
-        body: '• 平原：地勢低平開闊（適合耕作與城市發展）。\n• 盆地：四周高、中間低平（如台北盆地、台中盆地）。\n• 台地：頂部平坦、周圍是陡坡（如林口台地、桃園台地）。\n• 丘陵：地勢起伏、坡度較緩，海拔「低於 1000 公尺」。\n• 山地：地勢高聳陡峭，海拔「1000 公尺以上」。',
-        tip: '分辨密技：「頂平邊陡＝台地」；「波浪緩坡低於 1000m＝丘陵」；「高聳陡峭 1000m 以上＝山地」！',
+        title: '家鄉的自然與人文景觀辨析（段考必考！）',
+        body: '• 自然景觀：由大自然地形與地質作用形成，例如「高雄田寮月世界」（雨水與河水侵蝕泥岩地形）、「九份黃金瀑布」（雨水滲入礦區接觸礦物氧化形成，非人工染色）、「花蓮清水斷崖」、「日月潭」、「新北碧潭」、「屏東佳樂水」。\n• 人文景觀：人類活動建造的廟宇、街道與建築，例如「艋舺龍山寺」（即使寺內有種植花木與水池，整體仍是先民建造的人文景觀！）、「臺南大天后宮」（祭祀媽祖，保佑早期漁民與渡海移民平安）。',
+        tip: '大陷阱！「寺廟裡有種花草樹木」還是屬於人文景觀；「黃金瀑布、月世界」看起來特別但都是純天然作用形成的自然景觀喔！',
       },
       {
-        title: '家鄉景觀與產業生活（自然＋人文）',
-        body: '• 地形影響產業：平原種稻、丘陵種茶（文山包種茶）與果樹、沿海養殖魚塭；澎湖風強雨少，適合種耐旱的「花生、地瓜」。\n• 開發與水利：先民修築「瑠公圳」引新店溪水灌溉台北盆地；許多台灣古地名（如艋舺、噶瑪蘭）源自原住民族語音譯。\n• 人文景觀：傳統三合院由「正廳（祭祖神明、待客）」「左右護龍（起居廚房）」「稻埕（前方曬稻穀廣場）」組成；早期先民多在「老街」進行商品買賣與市集交易。',
-        tip: '老街早期主要功能是「商品買賣商業交易」，不是種田或搭捷運的場所喔！',
+        title: '古城郭、書院、洋樓與車站的建築密碼',
+        body: '• 城與郭：「城」是內圍牆（內城）、「郭」是外圍牆（外城），千萬不要背反！屏東「恆春古城門」早期主要功能是防禦外敵與管制進出，不是賞鳥看風景。\n• 古蹟機能配對：臺中「磺溪書院」＝早期地方教育中心（古代學校）；高雄「打狗英國領事館官邸」＝臺灣第一棟洋樓；「國立臺灣博物館」＝臺灣歷史最悠久的博物館；宜蘭「武暖石板橋」＝以石板鋪設、早期利於貨物運輸。\n• 防禦與時代印記：金門「得月樓」命名取自「近水樓臺先得月」，設有多處槍眼與祕密通道抵抗海盜；「舊臺中車站」正面上方鑲有巨型時鐘提醒人民重視時間，柱頭還雕刻了蓮霧、香蕉、鳳梨等在地水果（沒有葡萄！）。',
+        tip: '背誦口訣：「內城外郭」、「恆春防禦」、「磺溪讀書」、「得月樓防海盜」、「舊臺中車站看時鐘、有鳳梨香蕉蓮霧沒葡萄」！',
       },
       {
-        title: '守護家鄉環境與防災永續',
-        body: '• 過度在山坡地開墾種植高冷蔬菜，會破壞水土保持，大雨一來容易引發土石流。\n• 台灣並非「所有」河川湖泊都禁止水上活動，許多合法安全區域（如新店碧潭、日月潭）在安全管理下仍可進行水域遊憩。',
-        tip: '看到「所有／全部」的絕對句型要特別檢查有沒有例外喔！',
+        title: '家鄉景觀的變遷、活化再生與保育調查',
+        body: '• 產業與古蹟活化：臺南「仁德糖廠」轉型為「十鼓文創園區」，成為亞洲第一座鼓樂國際藝術村；新北「舊山佳車站」轉型展現煤礦與鐵道文化；「新北投車站」經拆遷後異地重組修復再現；臺中「霧峰林家」在九二一大地震倒塌後已修復重建。\n• 保留歷史記憶的公園與城門：臺中「水湳機場」遷往清泉崗升格為臺中國際機場，原址改建中央公園時，仍刻意「保留了機槍堡、機場營舍與老樹」，並非全部拆除！臺南「小西門」因原址部分已蓋民宅無法原址搬回，解體重組移至「成功大學」校園內妥善保存。\n• 生態保育與調查方法：臺中「高美溼地」現已嚴格禁止民眾任意踩踏溼地或捕捉招潮蟹，應走木棧道觀賞候鳥與風力發電機。調查家鄉景觀應透過閱讀導覽手冊、訪談在地居民與實地踏查記錄，絕不能為了研究而拆解設施！',
+        tip: '超高頻對照：小西門搬到「成大保存」，仁德糖廠才是「十鼓鼓樂藝術村」；水湳中央公園「有保留」營舍與機槍堡！',
       },
     ],
     quizzes: [
       {
         difficulty: '易',
-        qType: '地形判斷',
-        q: '新店與台北市區位於「四周被山地丘陵環繞、中間地勢較低平」的地形區，請問這是哪一種自然地形？',
-        choices: ['盆地', '台地', '平原', '山地'],
-        answer: '盆地',
-        explain: '四周高、中間低平如同臉盆一般的地形稱為盆地（如台北盆地、台中盆地、埔里盆地）。',
+        qType: '景觀分類',
+        q: '同學們校外教學參觀「艋舺龍山寺」，看到廟宇屋頂雕龍畫棟，中庭還種了不少花草植物。請問龍山寺應該歸類為哪一種家鄉景觀？',
+        choices: ['人文景觀（先民建造的宗教與文化建築）', '自然景觀（只要有種植物的空間都算自然景觀）', '工業礦區景觀', '海蝕地形景觀'],
+        answer: '人文景觀（先民建造的宗教與文化建築）',
+        explain: '南一社會期末真實考點！判斷標準看主體是否為人類建造；龍山寺雖有庭院植栽，整體仍是代表信仰與建築工藝的「人文景觀」。',
       },
       {
         difficulty: '易',
-        qType: '人文景觀',
-        q: '早期先民開墾家鄉時常沿著水路或交通要道形成「老街」（如深坑老街、大溪老街、三峽老街），當時居民在老街最常從事哪一項活動？',
-        choices: ['商品買賣與商店交易', '開闢大片深水漁港養殖鯨魚', '搭設大型高鐵維修工廠', '作為專種水稻的梯田農地'],
-        answer: '商品買賣與商店交易',
-        explain: '傳統老街一樓多為店鋪「亭仔腳」，是早期先民進行貨物買賣、採買民生用品的商業中心！',
+        qType: '信仰與建築',
+        q: '早期漁民與渡海來臺的先民常到「臺南大天后宮」祭拜祈求平安，請問大天后宮主要祭祀哪位神明？早期教育中心則是哪一類建築？',
+        choices: ['祭祀媽祖；古代書院（如臺中磺溪書院）負責地方教育', '祭祀土地公；金門得月樓是古代小學堂', '祭祀關聖帝君；武暖石板橋是地方學校', '祭祀城隍爺；舊臺中車站用來祭拜神明'],
+        answer: '祭祀媽祖；古代書院（如臺中磺溪書院）負責地方教育',
+        explain: '臺南大天后宮主祀天上聖母媽祖，庇佑航海漁民；臺中大肚「磺溪書院」則結合祭祀文昌帝君與講學教育功能。',
+      },
+      {
+        difficulty: '易',
+        qType: '古蹟活化',
+        q: '臺南市「仁德糖廠」停止製糖後沒有被荒廢拆除，而是成功結合藝術轉型成為亞洲第一座鼓樂國際藝術村，請問它現在的名稱是什麼？',
+        choices: ['十鼓文創園區', '國立臺灣博物館', '山佳煤礦鐵道園區', '打狗英國領事館官邸'],
+        answer: '十鼓文創園區',
+        explain: '仁德糖廠百年工業遺址活化為「十鼓文創園區」，保留製糖大煙囪與舊倉庫並融入擊鼓藝術表演，是南一課本重點案例！',
       },
       {
         difficulty: '中',
-        qType: '地形辨析',
-        q: '「頂部地勢平坦、四周邊緣卻是陡峭斜坡，像是平頂的高桌子」，這句話形容的是哪一種地形（例如林口、桃園）？',
-        choices: ['台地', '丘陵', '盆地', '平原'],
-        answer: '台地',
-        explain: '段考超高頻定義題！「頂部平坦、周圍陡坡」就是台地；坡度平緩起伏不到 1000 公尺的是丘陵。',
+        qType: '城郭辨析',
+        q: '中國傳統築城文化常說「築城以衛君，造郭以守民」，請問「城」與「郭」各指什麼？屏東「恆春古城門」早期最主要的功能又是什麼？',
+        choices: ['「城」是內城牆、「郭」是外城牆；恆春古城門主要是軍事防禦與管制進出', '「城」是外城牆、「郭」是內城牆；恆春古城門主要是給遊客賞鳥', '「城」和「郭」都是護城河；恆春古城門是用來曬稻穀', '「城」專指廟宇屋頂、「郭」指農田水圳'],
+        answer: '「城」是內城牆、「郭」是外城牆；恆春古城門主要是軍事防禦與管制進出',
+        explain: '考卷極常將城與郭的位置對調出題！記住「內城外郭」，而恆春建城設有東西南北四座城門是為了地方治安與防禦。',
       },
       {
         difficulty: '中',
-        qType: '地形辨析',
-        q: '比較「丘陵」和「山地」兩種地形，地理上通常用哪一個海拔高度作為區分標準？',
-        choices: ['1000 公尺', '100 公尺', '5000 公尺', '50 公尺'],
-        answer: '1000 公尺',
-        explain: '海拔 1000 公尺以上且地勢高聳陡峭為山地；低於 1000 公尺且起伏平緩多為丘陵。',
+        qType: '建築密碼',
+        q: '下列關於臺灣各地歷史建築特色的敘述，哪一項完全正確？',
+        choices: ['金門「得月樓」名稱取自「近水樓臺先得月」，建物設有槍眼與密道以防禦海盜', '「舊臺中車站」正面的水果雕刻只有蘋果與葡萄，沒有時鐘', '宜蘭「武暖石板橋」是用現代鋼筋水泥鋪設，禁止運輸任何貨物', '高雄「打狗英國領事館官邸」是日治時期興建的木造糖廠'],
+        answer: '金門「得月樓」名稱取自「近水樓臺先得月」，建物設有槍眼與密道以防禦海盜',
+        explain: '得月樓以槍眼、鑄鐵防禦窗對抗海盜；舊臺中車站設有大時鐘提醒準時，雕刻水果為鳳梨、香蕉、蓮霧（沒有葡萄）；武暖石板橋以石板鋪設利於運輸貨物；打狗英國領事館官邸是臺灣第一棟洋樓！',
       },
       {
         difficulty: '中',
-        qType: '傳統建築',
-        q: '傳統三合院建築中，位於正身最中央「正廳」與正前方寬闊空地「稻埕」，兩者各自主要用途是什麼？',
-        choices: ['正廳祭拜神明祖先並待客；稻埕用來曝曬稻穀與聚會活動', '正廳用來停放汽車；稻埕用來養殖海水魚', '正廳只放農具；稻埕用來當神明大殿', '正廳和稻埕都是用來種植高冷蔬菜的溫室'],
-        answer: '正廳祭拜神明祖先並待客；稻埕用來曝曬稻穀與聚會活動',
-        explain: '三合院空間配對必考：「正廳」＝神明祖先與接待貴賓、「護龍」＝臥室與廚房、「稻埕」＝曬穀廣場！',
+        qType: '景觀變遷',
+        q: '原本位於臺中市區的「水湳機場」搬遷至清泉崗並升格為臺中國際機場後，原址改建為大型「臺中中央公園」。請問建設公園時對舊機場設施如何處理？',
+        choices: ['保留了部分機槍堡、舊機場營舍與老樹作為歷史見證，並非全部夷平拆除', '將所有舊建築與老樹百分之百炸毀清除，不留任何痕跡', '把整座機場搬遷到成功的成大校園內', '改建為專供大型貨輪停靠的國際深水港'],
+        answer: '保留了部分機槍堡、舊機場營舍與老樹作為歷史見證，並非全部夷平拆除',
+        explain: '南一期末真實考題重點！空間活化不是全盤抹除，中央公園仍留有過往水湳機場的營舍、機槍堡與珍貴老樹，兼具生態與歷史記憶。',
+      },
+      {
+        difficulty: '中',
+        qType: '生態保育',
+        q: '現在我們前往臺中「高美溼地」認識海岸自然景觀與生態時，下列哪一種參觀做法最符合保育規範？',
+        choices: ['走在規定開放的木棧道上觀察水鳥與風力發電機，不直接踩進泥灘或捕捉招潮蟹', '脫掉鞋子走進泥灘比賽抓最多的招潮蟹帶回家養', '在溼地泥灘上搭建水泥屋作為露營區', '隨意攀爬風力發電機底座拍照'],
+        answer: '走在規定開放的木棧道上觀察水鳥與風力發電機，不直接踩進泥灘或捕捉招潮蟹',
+        explain: '過去曾有踩踏破壞問題，現在高美溼地劃設保護區並設置棲地木棧道，禁止直接踩踏溼地泥灘與捕捉生物！',
       },
       {
         difficulty: '難',
-        qType: '情境選擇',
-        q: '嘉瑄住在風強雨少、土壤較乾旱的澎湖，請問當地先民順應環境特色，最適合種植哪一種耐旱農作物成為名產？',
-        choices: ['花生（落花生）與地瓜', '需要大量積水灌溉的深水蓮藕與水稻', '高海拔溫帶水蜜桃', '高山冷涼區高麗菜'],
-        answer: '花生（落花生）與地瓜',
-        explain: '澎湖冬季東北季風強勁且年雨量少，無法種植需大量淡水的稻米，盛產耐旱耐風的花生與地瓜！',
+        qType: '史實陷阱',
+        q: '【遷移保存辨偽】關於家鄉歷史建築遭受挑戰或變遷後的保存情況，下列哪一項敘述「符合史實」？',
+        choices: ['臺南「小西門」當初因原址部分已被民宅使用，最後解體重組移至成功大學校園內保存', '臺南「小西門」搬進成大校園後，轉型變成了十鼓文創園區', '臺中「霧峰林家」在九二一大地震倒塌後政府決定永遠放棄修復', '「國立臺灣博物館」是去年才剛成立的最新現代美術館'],
+        answer: '臺南「小西門」當初因原址部分已被民宅使用，最後解體重組移至成功大學校園內保存',
+        explain: '別把案例混在一起！小西門因原址蓋民宅沒能原地保留，而是異地重組在「成功大學」光復校區；仁德糖廠才是十鼓；霧峰林家已完成震災修復；國立臺灣博物館是臺灣歷史最悠久的博物館！',
       },
       {
         difficulty: '難',
-        qType: '是非陷阱',
-        q: '【是非判斷】「高冷蔬菜口感清脆很受歡迎，所以大量砍伐並開發陡峭山坡地改種高冷蔬菜，對家鄉只有好處沒有壞處。」這個說法正確嗎？',
-        choices: ['✕ 錯誤（過度開墾山坡地會破壞水土保持，大雨時容易引發土石流）', '○ 正確（蔬菜都是綠色的，能代替大樹抓住岩石）'],
-        answer: '✕ 錯誤（過度開墾山坡地會破壞水土保持，大雨時容易引發土石流）',
-        explain: '蔬菜根系淺無法取代森林深根抓土力，在陡峭山坡濫墾極容易在大雨或颱風時釀成土石流災害。',
+        qType: '成因判讀',
+        q: '比較「高雄田寮月世界」與「新北九份黃金瀑布」兩個著名地景，下列成因與分類說明哪一項正確？',
+        choices: ['兩者都是自然景觀：月世界是雨水與河水侵蝕形成，黃金瀑布則是雨水滲入接觸礦物氧化形成', '黃金瀑布是因為古代工匠把大量黃金顏料倒進溪水中人工染黃的', '月世界是人類開挖出來的巨大地下煤礦坑，屬於人文景觀', '兩者都完全不能進行任何觀光解說，屬於禁止提問的軍事禁區'],
+        answer: '兩者都是自然景觀：月世界是雨水與河水侵蝕形成，黃金瀑布則是雨水滲入接觸礦物氧化形成',
+        explain: '南一單元重點：田寮月世界是惡地泥岩受雨水河水長期侵蝕切割；金瓜石九份黃金瀑布是地下水／雨水滲入礦層與鐵銅硫化礦物自然化學反應呈金黃色，兩者都屬自然景觀。',
       },
       {
         difficulty: '難',
-        qType: '以偏概全',
-        q: '【以偏概全陷阱】「為了保護水資源，台灣『所有』的河川及湖泊都嚴格禁止任何水上遊憩活動。」這個說法正確嗎？',
-        choices: ['✕ 錯誤（部分合法安全開放區域如碧潭、日月潭可在規範下進行划船等活動）', '○ 正確（台灣沒有任何一條河或湖可以划船）'],
-        answer: '✕ 錯誤（部分合法安全開放區域如碧潭、日月潭可在規範下進行划船等活動）',
-        explain: '社會科看到「所有、全部、一律禁止」必須留意例外！水庫集水區與危險急流禁止戲水，但合法風景區仍可安全遊憩。',
+        qType: '踏查方法',
+        q: '四甲小隊要完成一份「家鄉老建築景觀報告」，下列哪一種調查行動與研究態度是正確的？',
+        choices: ['先查閱導覽手冊與地圖資料，再去實地踏查拍照記錄，並禮貌訪談當地居民了解故事', '為了看清楚古老石板橋底下構造，自己拿鐵鎚敲開幾塊石頭帶回家檢驗', '完全不用出門查看，自己在房間隨便編造一段從沒發生過的歷史', '隨意闖入尚未開放且拉起封鎖線的古蹟修復工地'],
+        answer: '先查閱導覽手冊與地圖資料，再去實地踏查拍照記錄，並禮貌訪談當地居民了解故事',
+        explain: '社會科調查研究方法考點：可藉「手冊文獻、訪談耆老居民、實地踏查記錄」了解景觀，但絕對不可為了觀察而破壞或拆解文物設施！',
       },
     ],
   },
@@ -7516,80 +8135,104 @@ const SOCIAL_UNITS_4A = [
     id: 'SO4A_U4',
     title: '單元 4｜家鄉的節慶（期末重點）',
     short: '🏮 單元4 家鄉的節慶(期末)',
-    topics: '傳統農曆節慶・原住民與地方特色祭典・新住民文化與現代國定節日',
+    topics: '傳統農曆春節與習俗・原民四族祭典・地方與新住民文化・現代節日與行事曆',
     concepts: [
       {
-        title: '家鄉的傳統農曆歲時節慶',
-        body: '• 春節（農曆正月初一）：圍爐吃團圓飯、貼春聯、領壓歲錢。\n• 元宵節（正月十五）：賞花燈、提燈籠、猜燈謎、放天燈（平溪）。\n• 清明節：慎終追遠掃墓祭祖、吃潤餅。\n• 端午節（五月初五）：吃粽子、划龍舟、掛艾草菖蒲。\n• 中秋節（八月十五）：賞滿月、吃月餅柚子、家人團圓。\n• 冬至：吃湯圓象徵團圓與添歲。',
-        tip: '注意區分：「提燈籠猜燈謎」是元宵節，不是中秋節或春節喔！',
+        title: '漢人傳統歲時節慶、春節日序與民俗寓意',
+        body: '• 計算曆法：漢人傳統節慶（春節、元宵、端午、中元、中秋）主要依據「農曆」計算。\n• 春節日程：送神與「年前大掃除」在除夕前完成！大年初一走春拜年、初二回娘家、初四迎財神／迎灶神（「初三大掃除」是考卷常見錯誤選項！）。\n• 吉祥食物與習俗：年夜飯吃「長年菜」象徵「長命百歲」（不是招財進寶）、吃「年糕」象徵「步步高升／年年高升」。端午節掛艾草與戴香包驅邪；客家人一樣有掃墓祭祖習俗，只是掃墓日期常在元宵後至清明之間，較不固定。金門中秋節獨有的「博狀元餅」，源自早期將軍為緩解駐守士兵思鄉之情而設計！',
+        tip: '大魔王易錯題：「年前才大掃除，不是初三！」、「長年菜＝長命百歲」、「客家朋友也有掃墓習俗喔」！',
       },
       {
-        title: '原住民族祭典與地方／新住民特色節慶',
-        body: '• 原住民族祭典：阿美族「豐年祭」、蘭嶼達悟族「飛魚季（招魚祭）」、賽夏族「矮靈祭」、布農族「打耳祭」。\n• 地方特色活動：新北市平溪天燈節、宜蘭搶孤、屏東東港迎王、苗栗客家桐花祭。\n• 新住民文化：東南亞泰國／緬甸「潑水節」、伊斯蘭信仰「開齋節」。',
-        tip: '面對不同族群與新住民文化，應抱持「認識、尊重、欣賞、包容」的態度，促進多元文化交流！',
+        title: '原住民族四大代表祭典與地方特色活動',
+        body: '• 阿美族「豐年祭」：每年國曆 7–8 月舉行約 6–8 天，感謝祖靈並慶祝豐收。\n• 布農族「嬰兒祭」：替新生嬰兒掛上祈福項鍊，現今常結合社區與學校傳承族語文化。\n• 蘭嶼雅美（達悟）族「飛魚祭」：每年國曆「2–3 月」就開始招魚祭（不是 5 月才開始！），直到中秋後便停止捕撈，讓海洋魚群生生不息，展現環境資源永續智慧。\n• 鄒族「戰祭（Mayasvi）」：通常在國曆 2 月舉行，祈求天神庇佑部落勇氣與戰力。\n• 地方盛事：臺中「大甲媽祖遶境進香」（農曆三月宗教盛事）、苗栗「三義國際木雕藝術節」（結合當地木雕產業特色）、基隆中元放水燈與頭城／恆春搶孤（替亡魂照明祈福）。',
+        tip: '飛魚祭季節陷阱超高頻：「國曆 2–3 月招魚、中秋後禁捕＝永續利用」！別記成 5 月才開始喔！',
       },
       {
-        title: '發現生活中的現代節日與紀念日',
-        body: '除了傳統農曆節慶，現代生活還有許多結合國定紀念與感恩意義的節日：\n• 認識國家重大歷史發展：如「中華民國開國紀念日（1/1）」、「國慶日（10/10）」、「二二八和平紀念日（2/28）」。\n• 表達感謝與關懷：母親節、父親節、兒童節（4/4）、教師節（9/28）、世界地球日（4/22）。',
-        tip: '段考必考區分：如果想了解「國家設立與重大歷史事件」，看的是開國紀念日／國慶日，不是教師節或警察節！',
+        title: '新住民節慶辨析、異文化類比與現代節日',
+        body: '• 水燈別搞混！東南亞新住民「水燈節」（如泰國）主要為了感謝水神，並「送走壞運、迎接好運」；臺灣「基隆中元放水燈」則是普渡時「替水上亡魂照明祈福」。東南亞「潑水節」則象徵洗淨今年的不順利、為明年帶來好運。\n• 節日跨文化類比：耶誕節與「冬至」同在國曆 12 月，團圓氛圍像春節；萬聖節裝扮嚇走妖魔靈體的由來類似農曆七月「中元節」。\n• 現代生活與國定紀念日：可善用「行事曆」查詢一年中各種重要節日！國曆 1 月 1 日元旦即為「中華民國開國紀念日」（認識國家成立歷史）；「建築師節」肯定特定職業專業貢獻；「世界地球日（4/22）」呼籲環境保護；「國際人權日（12/10）」紀念人生而平等與人權價值。',
+        tip: '分辨關鍵：「新住民水燈節＝送壞運迎好運」vs「基隆放水燈＝替亡魂祈福」！',
       },
     ],
     quizzes: [
       {
         difficulty: '易',
         qType: '傳統節慶',
-        q: '下列哪一組「台灣傳統歲時節日與習俗活動」的配對完全正確？',
-        choices: ['元宵節 — 賞花燈、提燈籠、猜燈謎', '清明節 — 吃湯圓、掛艾草', '端午節 — 貼春聯、領壓歲錢', '中秋節 — 掃墓祭祖、划龍舟'],
-        answer: '元宵節 — 賞花燈、提燈籠、猜燈謎',
-        explain: '農曆正月十五元宵節提燈籠猜燈謎；清明掃墓、端午吃粽划龍舟、中秋賞月、冬至吃湯圓。',
+        q: '漢人傳統的春節、端午節與中秋節主要是依據哪一種曆法訂定？除夕圍爐吃「長年菜」與「年糕」又分別代表什麼吉祥寓意？',
+        choices: ['依據「農曆」；長年菜象徵「長命百歲」、年糕象徵「步步高升」', '依據「國曆」；長年菜象徵「招財進寶」、年糕象徵「金榜題名」', '依據「星座曆」；兩者都只是為了慶祝開學', '依據「農曆」；長年菜和年糕都是中秋節才會吃的供品'],
+        answer: '依據「農曆」；長年菜象徵「長命百歲」、年糕象徵「步步高升」',
+        explain: '南一社會常考陷阱：長年菜是祈求長輩與家人健康長壽（長命百歲），並不是招財進寶喔！',
       },
       {
         difficulty: '易',
-        qType: '原民文化',
-        q: '阿美族人為了感謝祖靈庇佑、慶祝小米與稻作豐收，並維繫部落長幼秩序所舉行的重要傳統祭典稱為什麼？',
-        choices: ['豐年祭', '飛魚季', '開齋節', '潑水節'],
-        answer: '豐年祭',
-        explain: '阿美族「豐年祭」是最具代表性的歲時祭典，包含敬老、祈福與歌舞傳承文化。',
+        qType: '民俗飲食',
+        q: '關於台灣與離島的傳統民俗活動，下列配對哪一項正確？',
+        choices: ['端午節：家家戶戶掛艾草菖蒲、佩掛香包；金門中秋節：舉辦「博狀元餅」緩解早期士兵思鄉之情', '元宵節：家家戶戶都在掃墓吃潤餅，只有端午節才放天燈', '中秋節：大家都在大掃除並發放壓歲錢', '冬至：舉辦搶孤與潑水節慶祝稻米收割'],
+        answer: '端午節：家家戶戶掛艾草菖蒲、佩掛香包；金門中秋節：舉辦「博狀元餅」緩解早期士兵思鄉之情',
+        explain: '金門中秋「博狀元餅」傳說源自鄭成功部將洪旭為排解駐軍士兵在中秋佳節的思鄉愁緒而發明；端午則是掛艾草香包防蚊疫！',
+      },
+      {
+        difficulty: '易',
+        qType: '地方節慶',
+        q: '家鄉節慶常與宗教或在地產業密切結合，下列哪一組配對最能展現臺灣地方特色？',
+        choices: ['農曆三月「大甲媽祖遶境進香」（傳統宗教信仰）與苗栗「三義國際木雕藝術節」（結合在地木雕產業）', '大甲媽祖遶境是在舉辦世界盃足球賽；三義木雕節是在捕撈黑鮪魚', '三義木雕藝術節只在金門離島舉辦，當地以捕魚為主要產業', '臺灣所有縣市都規定只能舉辦春節，禁止舉辦結合產業的藝術節'],
+        answer: '農曆三月「大甲媽祖遶境進香」（傳統宗教信仰）與苗栗「三義國際木雕藝術節」（結合在地木雕產業）',
+        explain: '三義因為樟木與雕刻工藝聞名，結合產業文化發展出「三義國際木雕藝術節」；大甲媽祖遶境則是農曆三月著名的跨縣市宗教盛事！',
       },
       {
         difficulty: '中',
-        qType: '原民文化',
-        q: '四面環海的蘭嶼達悟族人發展出獨特的拼板舟文化，並在每年春夏舉行祈求捕魚平安與漁獲豐收的祭典，稱為什麼？',
-        choices: ['飛魚季（招魚祭）', '矮靈祭', '播種祭', '打耳祭'],
-        answer: '飛魚季（招魚祭）',
-        explain: '蘭嶼達悟族的海洋生活重心就是飛魚季（招魚祭），展現對海洋生態與禁忌的敬畏！',
+        qType: '原民祭典',
+        q: '認識台灣原住民族文化時，下列哪一項關於「阿美族」與「布農族」祭典的描述完全正確？',
+        choices: ['阿美族「豐年祭」在國曆 7–8 月舉行約 6–8 天；布農族「嬰兒祭」為新生兒掛項鍊祈福並結合社區與學校傳承', '阿美族「豐年祭」只在農曆大年初一當天舉辦 1 小時就結束', '布農族「嬰兒祭」禁止任何社區與學校認識或參與文化', '阿美族最著名的祭典是乘坐拼板舟的飛魚祭'],
+        answer: '阿美族「豐年祭」在國曆 7–8 月舉行約 6–8 天；布農族「嬰兒祭」為新生兒掛項鍊祈福並結合社區與學校傳承',
+        explain: '南一第四單元課本明確提到：阿美族豐年祭於夏季 7–8 月舉行 6–8 天；布農族嬰兒祭給孩子戴上項鍊祈求平安長大，並與社區、學校結合進行文化傳承！',
+      },
+      {
+        difficulty: '中',
+        qType: '原民永續',
+        q: '蘭嶼雅美（達悟）族的「飛魚祭」與阿里山鄒族的「戰祭（Mayasvi）」，各自在什麼時候舉行並蘊含什麼意義？',
+        choices: ['飛魚祭在國曆 2–3 月開始、中秋後結束以永續海洋資源；鄒族戰祭約在國曆 2 月舉行以祈求部落戰力與守護', '飛魚祭在國曆 12 月寒冬才開始抓飛魚，整年不停捕撈', '鄒族戰祭主要是慶祝捕獲大型淡水鯨魚', '兩個祭典都已經在現代完全失傳不再舉行'],
+        answer: '飛魚祭在國曆 2–3 月開始、中秋後結束以永續海洋資源；鄒族戰祭約在國曆 2 月舉行以祈求部落戰力與守護',
+        explain: '必背考試重點！雅美族「飛魚祭」於國曆 2–3 月招魚、中秋節過後便不再捕捉飛魚，體現尊重大自然與永續資源利用的智慧！',
+      },
+      {
+        difficulty: '中',
+        qType: '新住民文化',
+        q: '來自東南亞的新住民朋友在臺南或桃園等地歡慶「潑水節」，大家開心地互相潑灑清水。請問潑水節在傳統上代表什麼祝福涵義？',
+        choices: ['洗淨今年所有的不順利與厄運，並為即將到來的新一年祈求平安與好運', '代表大家吵架生氣，互相把對方弄濕以示懲罰', '單純只是夏天太熱時用來替房屋降溫的消防演習', '為了提醒居民這一天不能喝水'],
+        answer: '洗淨今年所有的不順利與厄運，並為即將到來的新一年祈求平安與好運',
+        explain: '泰國、緬甸等地新住民的潑水節代表祝福與潔淨，越多人送上清水祝福越有福氣，也是認識多元文化的寶貴窗口！',
       },
       {
         difficulty: '中',
         qType: '現代節日',
-        q: '從生活中的哪一個國定節日，我們最能夠了解「國家建立與國家歷史發展的重大事件」？',
-        choices: ['開國紀念日（或國慶日）', '教師節', '母親節', '警察節'],
-        answer: '開國紀念日（或國慶日）',
-        explain: '南一社會期末真實考點！開國紀念日（1月1日）與國慶日是記念國家建立與發展的重大歷史節日。',
-      },
-      {
-        difficulty: '中',
-        qType: '地方特色',
-        q: '新北市每年元宵節前後會在哪一個地區舉辦著名的「國際天燈節」，吸引許多國內外遊客來祈福？',
-        choices: ['平溪區（十分／平溪老街）', '離島蘭嶼鄉', '嘉義阿里山森林', '屏東恆春半島'],
-        answer: '平溪區（十分／平溪老街）',
-        explain: '新北市平溪天燈節是台灣極具代表性的地方特色節慶活動，早期原本是用天燈向山區家人報平安！',
+        q: '善用「行事曆」可以認識現代生活中的多元紀念日。若想「了解國家建立歷史」「呼籲保護自然環境」「重視每個人生而平等的尊嚴」與「肯定特定職業付出」，依序對應哪一組節日？',
+        choices: ['中華民國開國紀念日（1/1 元旦）、世界地球日、國際人權日、建築師節', '中秋節、端午節、清明節、除夕夜', '潑水節、水燈節、萬聖節、耶誕節', '豐年祭、戰祭、嬰兒祭、飛魚祭'],
+        answer: '中華民國開國紀念日（1/1 元旦）、世界地球日、國際人權日、建築師節',
+        explain: '南一社會 4上期末卷真實考題！現代生活除了傳統歲時節慶，也包含國家紀念日（1/1開國紀念日）、環境保護（世界地球日）、人權價值（國際人權日）與職業敬意（如建築師節、教師節）。',
       },
       {
         difficulty: '難',
-        qType: '多元文化',
-        q: '新住民朋友在台灣各地舉辦泰國潑水節、印尼與馬來西亞伊斯蘭開齋節或家鄉美食市集，這為我們家鄉帶來什麼樣的正面意義？',
-        choices: ['促進多元文化交流與相互尊重，讓台灣家鄉的文化與飲食景觀更豐富有活力', '會讓台灣原有的傳統節慶在一夜之間全部消失', '只有新住民本人能參加，其他鄰居絕對不能了解', '會導致全國所有傳統農業停產'],
-        answer: '促進多元文化交流與相互尊重，讓台灣家鄉的文化與飲食景觀更豐富有活力',
-        explain: '台灣是多元族群融合的家園，尊重並欣賞新住民與原住民族文化能豐富社會內涵。',
+        qType: '春節與族群陷阱',
+        q: '【是非辨析大考驗】關於過年期間的日程與各族群習俗，下列哪一個說法「完全正確」？',
+        choices: ['春節期間正月初一互道恭喜拜年、初二出嫁女兒回娘家、初四迎財神；大掃除則在除夕前就已完成', '傳統春節規定一定要等到大年初三才能拿起掃把大掃除', '臺灣的客家人完全沒有掃墓祭祖的習俗，只有閩南人才會掃墓', '年夜飯桌上的「長年菜」寓意是要大家多買黃金首飾發大財'],
+        answer: '春節期間正月初一互道恭喜拜年、初二出嫁女兒回娘家、初四迎財神；大掃除則在除夕前就已完成',
+        explain: '一次破除三個常見考卷陷阱：① 大掃除在除夕前完成（非初三）；② 客家人也有掃墓習俗，只是日期常落在元宵後至清明之間較彈性；③ 長年菜象徵長命百歲！',
       },
       {
         difficulty: '難',
-        qType: '是非陷阱',
-        q: '【是非判斷】「因為傳統農曆節慶傳承自祖先，所以學校舉辦的『母親節感恩活動』或『世界地球日減塑行動』並不算生活中的節日，也不需要參與。」這個說法正確嗎？',
-        choices: ['✕ 錯誤（現代社會融合傳統歲時、紀念與關懷主題的節日，都豐富了我們的生活文化）', '○ 正確（只有清明節和端午節才算節日）'],
-        answer: '✕ 錯誤（現代社會融合傳統歲時、紀念與關懷主題的節日，都豐富了我們的生活文化）',
-        explain: '南一第四單元重點：除了傳統農曆節慶，生活中的感恩日（母親節、教師節）、紀念日與環保節日（地球日）同樣蘊含重要的生活價值！',
+        qType: '水燈對比',
+        q: '【易混淆比較】泰國等東南亞新住民歡慶的「水燈節」，與臺灣中元節時的「基隆放水燈（及頭城、恆春搶孤）」，兩者同樣在水邊舉辦卻各有不同意義，請問區別何在？',
+        choices: ['新住民水燈節祈求感謝水神、送走壞運迎接好運；基隆放水燈則是中元普渡替水面亡魂照明引路祈福', '兩者意思完全一模一樣，新住民水燈節也是專門在中元普渡辦給搶孤選手看的', '基隆放水燈主要是為了慶祝建築師節與開國紀念日', '泰國水燈節規定放完水燈後必須立刻去划龍舟比賽'],
+        answer: '新住民水燈節祈求感謝水神、送走壞運迎接好運；基隆放水燈則是中元普渡替水面亡魂照明引路祈福',
+        explain: '超級易混點！新住民的水燈節充滿祈求「送走厄運、迎向新年好運」的浪漫謝神氛圍；而臺灣基隆放水燈與搶孤則源自中元普渡悲天憫人、替孤魂照明與施食祈福的傳統。',
+      },
+      {
+        difficulty: '難',
+        qType: '節慶季節與類比',
+        q: '【綜合判斷】下列關於臺灣現代節日、外來文化與原民節慶的時間與意義類比，哪一項敘述「錯誤」？',
+        choices: ['蘭嶼雅美（達悟）族的「飛魚祭」要到每年國曆 5 月下旬才開始招魚捕撈，而且全年 12 個月都可以無限捕撈', '「冬至」與來自西方的「耶誕節」通常都在國曆 12 月份，且耶誕節與春節同樣重視家人團圓與祝福分享', '西方「萬聖節」起源透過裝扮面具嚇退亡靈，概念上可與農曆七月關懷鬼神的「中元節」互相對照理解', '每年國曆 1 月 1 日是「元旦」，同時也是「中華民國開國紀念日」'],
+        answer: '蘭嶼雅美（達悟）族的「飛魚祭」要到每年國曆 5 月下旬才開始招魚捕撈，而且全年 12 個月都可以無限捕撈',
+        explain: '這正是考卷最常設下的錯誤敘述！雅美族飛魚祭在國曆「2–3 月」就開始，而且「中秋節過後就停止捕撈」，讓飛魚得以休養繁衍，絕非 5 月才開始或全年無休捕撈！',
       },
     ],
   },
@@ -9044,15 +9687,66 @@ let activeWardrobeCat = 'base';
 let activeRemedyNode = null;
 let activeRemedyQ = null;
 let remedyStreak = 0;
+let currentMathSolved = false;
 
-function renderDifficultyBadge(diffElId, qTypeElId, diff = '中', qType = '') {
+function getCoinReward(difficulty = '中', { isMath = false, usedScratchpad = false } = {}) {
+  const d = difficulty === '易' || difficulty === '中' || difficulty === '難' ? difficulty : '中';
+  const base = d === '易' ? 2 : d === '難' ? 7 : 4;
+  const xp = d === '易' ? 8 : d === '難' ? 20 : 12;
+  const scratchBonus = isMath && usedScratchpad ? (d === '難' ? 2 : 1) : 0;
+  return { coins: base + scratchBonus, xp, baseCoins: base, scratchBonus };
+}
+
+function computeUnitProgress(kind, unitObj, s = store.state) {
+  const m = (s.mastery && unitObj && s.mastery[unitObj.id]) || null;
+  const attempts = m?.attempts || 0;
+  const correct = m?.correct || 0;
+  const solvedCount = Array.isArray(m?.solvedIds) ? m.solvedIds.length : 0;
+
+  let target = 12;
+  let done = 0;
+
+  if (kind === 'math') {
+    target = 12;
+    done = Math.min(target, solvedCount);
+  } else if (kind === 'science' || kind === 'social') {
+    target = Math.max(1, (unitObj?.quizzes || []).length);
+    done = Math.min(target, solvedCount);
+  } else if (kind === 'chinese') {
+    const chars = unitObj?.chars || [];
+    const charsDone = chars.filter((c) => (s.charProgress?.[c.char]?.count || 0) > 0).length;
+    const quizTarget = (unitObj?.vocabQuizzes || []).length + (unitObj?.quizzes || []).length;
+    target = Math.max(1, chars.length + quizTarget);
+    done = Math.min(target, charsDone + Math.min(quizTarget, solvedCount));
+  }
+
+  const completionPct = target > 0 ? Math.min(100, Math.round((done / target) * 100)) : 0;
+  const accuracyPct = attempts > 0 ? Math.round((correct / attempts) * 100) : null;
+  const mastered = completionPct >= 75 && (kind === 'chinese' ? accuracyPct === null || accuracyPct >= 80 : accuracyPct !== null && accuracyPct >= 80);
+
+  return {
+    done,
+    target,
+    completionPct,
+    attempts,
+    correct,
+    accuracyPct,
+    mastered,
+  };
+}
+
+function renderDifficultyBadge(diffElId, qTypeElId, diff = '中', qType = '', isMath = false) {
   const dEl = document.getElementById(diffElId);
   if (dEl) {
     const d = diff || '中';
     const cls = d === '易' ? 'diff-easy' : d === '難' ? 'diff-hard' : 'diff-med';
     const icon = d === '易' ? '🟢' : d === '難' ? '🔴' : '🟡';
+    const reward = getCoinReward(d, { isMath });
+    const rewardLabel = isMath
+      ? `+${reward.coins}~${d === '難' ? reward.coins + 2 : reward.coins + 1}⭐`
+      : `+${reward.coins}⭐`;
     dEl.className = `diff-badge ${cls}`;
-    dEl.textContent = `${icon} ${d}`;
+    dEl.textContent = `${icon} ${d}（${rewardLabel}）`;
   }
   const tEl = document.getElementById(qTypeElId);
   if (tEl) {
@@ -9208,15 +9902,16 @@ function renderHome() {
   // Math units quick list
   const mathList = document.getElementById('home-math-units');
   mathList.innerHTML = MATH_UNITS_4A.map((u) => {
-    const m = s.mastery[u.id];
-    const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+    const p = computeUnitProgress('math', u, s);
+    const chipClass = p.mastered ? 'good' : p.done > 0 || p.attempts > 0 ? 'warn' : '';
+    const chipText = p.done === 0 && p.attempts === 0 ? '開始' : `完成 ${p.completionPct}%`;
     return `
       <div class="unit-mini-item" data-jump-math="${u.id}">
         <div>
           <div class="unit-mini-title">${u.title}</div>
           <div class="unit-mini-sub">${u.topics}</div>
         </div>
-        <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+        <span class="tag-chip ${chipClass}">${chipText}</span>
       </div>
     `;
   }).join('');
@@ -9232,14 +9927,17 @@ function renderHome() {
   // Chinese lessons quick list
   const chList = document.getElementById('home-chinese-lessons');
   chList.innerHTML = CHINESE_LESSONS_4A.map((l) => {
-    const done = l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length;
+    const p = computeUnitProgress('chinese', l, s);
+    const doneChars = l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length;
+    const chipClass = p.mastered ? 'good' : p.completionPct > 0 ? 'warn' : '';
+    const chipText = p.completionPct > 0 ? `${doneChars}/${l.chars.length}字 · ${p.completionPct}%` : `${doneChars}/${l.chars.length}字`;
     return `
       <div class="unit-mini-item" data-jump-ch="${l.id}">
         <div>
           <div class="unit-mini-title">${l.title}</div>
           <div class="unit-mini-sub">生字：${l.chars.map((c) => c.char).join('、')}</div>
         </div>
-        <span class="tag-chip ${done >= l.chars.length ? 'good' : ''}">${done}/${l.chars.length}字</span>
+        <span class="tag-chip ${chipClass}">${chipText}</span>
       </div>
     `;
   }).join('');
@@ -9255,15 +9953,16 @@ function renderHome() {
   const sciList = document.getElementById('home-science-units');
   if (sciList) {
     sciList.innerHTML = SCIENCE_UNITS_4A.map((u) => {
-      const m = s.mastery[u.id];
-      const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+      const p = computeUnitProgress('science', u, s);
+      const chipClass = p.mastered ? 'good' : p.done > 0 || p.attempts > 0 ? 'warn' : '';
+      const chipText = p.done === 0 && p.attempts === 0 ? '開始' : `完成 ${p.completionPct}%`;
       return `
         <div class="unit-mini-item" data-jump-sci="${u.id}">
           <div>
             <div class="unit-mini-title">${u.title}</div>
             <div class="unit-mini-sub">${u.topics}</div>
           </div>
-          <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+          <span class="tag-chip ${chipClass}">${chipText}</span>
         </div>
       `;
     }).join('');
@@ -9279,15 +9978,16 @@ function renderHome() {
   const socList = document.getElementById('home-social-units');
   if (socList) {
     socList.innerHTML = SOCIAL_UNITS_4A.map((u) => {
-      const m = s.mastery[u.id];
-      const rate = m && m.attempts > 0 ? Math.round((m.correct / m.attempts) * 100) : null;
+      const p = computeUnitProgress('social', u, s);
+      const chipClass = p.mastered ? 'good' : p.done > 0 || p.attempts > 0 ? 'warn' : '';
+      const chipText = p.done === 0 && p.attempts === 0 ? '開始' : `完成 ${p.completionPct}%`;
       return `
         <div class="unit-mini-item" data-jump-soc="${u.id}">
           <div>
             <div class="unit-mini-title">${u.title}</div>
             <div class="unit-mini-sub">${u.topics}</div>
           </div>
-          <span class="tag-chip ${rate === null ? '' : rate >= 80 ? 'good' : 'warn'}">${rate === null ? '開始' : `${rate}%`}</span>
+          <span class="tag-chip ${chipClass}">${chipText}</span>
         </div>
       `;
     }).join('');
@@ -9335,11 +10035,12 @@ function renderMathUnitBar() {
 }
 
 function loadNewMathQuestion() {
+  currentMathSolved = false;
   currentMathQ = generateMathQuestion(activeMathUnit, activeMathDiff);
   document.getElementById('math-unit-label').textContent = currentMathQ.unitTitle;
   document.getElementById('math-prompt').textContent = currentMathQ.prompt;
   document.getElementById('math-expr').innerHTML = currentMathQ.exprHtml;
-  renderDifficultyBadge('math-diff-chip', 'math-qtype-chip', currentMathQ.difficulty || '中', currentMathQ.qType || '段考題型');
+  renderDifficultyBadge('math-diff-chip', 'math-qtype-chip', currentMathQ.difficulty || '中', currentMathQ.qType || '段考題型', true);
 
   const prereqNames = (currentMathQ.prereqIds || [])
     .map((id) => PREREQ_NODES.find((n) => n.id === id)?.title)
@@ -9350,6 +10051,9 @@ function loadNewMathQuestion() {
   const choicesWrap = document.getElementById('math-choices-wrap');
   const inputWrap = document.getElementById('math-input-wrap');
   const inputEl = document.getElementById('math-answer-input');
+  const submitBtn = document.getElementById('math-submit-btn');
+  if (submitBtn) submitBtn.disabled = false;
+  if (inputEl) inputEl.disabled = false;
 
   if (currentMathQ.type === 'choice') {
     choicesWrap.style.display = 'grid';
@@ -9381,6 +10085,10 @@ function setMathFeedback(mood, tag, text, boxClass = '') {
 
 function handleMathSubmit(overrideVal = null, clickedBtn = null) {
   if (!currentMathQ) return;
+  if (currentMathSolved) {
+    showToast('✨ 這題已經答對過關囉！點「下一題」挑戰新題目吧！');
+    return;
+  }
   const userAns = overrideVal !== null ? overrideVal : document.getElementById('math-answer-input').value;
   if (!String(userAns).trim()) {
     showToast('✏️ 請先寫上你的答案，或按「請 AI 老師看我的計算紙」喔！');
@@ -9390,27 +10098,48 @@ function handleMathSubmit(overrideVal = null, clickedBtn = null) {
   const isCorrect = checkMathAnswer(currentMathQ, userAns);
   if (clickedBtn) {
     clickedBtn.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) clickedBtn.disabled = true;
   }
 
-  store.recordAttempt({
+  const diff = currentMathQ.difficulty || '中';
+  const questionKey = `${currentMathQ.nodeId}:${currentMathQ.qType || ''}:${currentMathQ.plainQuestion || currentMathQ.answer}`;
+  const { alreadySolved } = store.recordAttempt({
     nodeId: currentMathQ.nodeId,
     correct: isCorrect,
     subject: 'math',
     prereqIds: currentMathQ.prereqIds || [],
     errorReason: currentMathQ.errorTip || '',
+    questionKey,
+    difficulty: diff,
   });
 
   if (isCorrect) {
-    const usedScratchpad = mathScratchpad?.hasInk();
-    const reward = usedScratchpad ? 5 : 4;
-    store.addCoins(reward, 15);
+    currentMathSolved = true;
+    document.querySelectorAll('#math-choices-wrap .choice-btn').forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.choice === currentMathQ.answer) b.classList.add('correct');
+    });
+    const inputEl = document.getElementById('math-answer-input');
+    const submitBtn = document.getElementById('math-submit-btn');
+    if (inputEl) inputEl.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+
+    const usedScratchpad = Boolean(mathScratchpad?.hasInk());
+    const reward = getCoinReward(diff, { isMath: true, usedScratchpad });
+    const earnedCoins = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+    const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+    store.addCoins(earnedCoins, earnedXp);
     setMathFeedback(
       'cheering',
-      `🎉 答對了 ＋${reward}⭐`,
-      `太棒了！答案就是「${currentMathQ.answer}」！\n${usedScratchpad ? '而且你有乖乖在計算紙上算，特別加碼送你 1 星星幣喔！\n' : ''}解題小整理：${currentMathQ.solution}`,
+      `🎉 答對了 ＋${earnedCoins}⭐${alreadySolved ? '（複習）' : ''}`,
+      `太棒了！【${diff}】題答案就是「${currentMathQ.answer}」！\n${usedScratchpad ? `而且你有乖乖在計算紙上算，特別加碼送你 ${reward.scratchBonus} 星星幣喔！\n` : ''}解題小整理：${currentMathQ.solution}`,
       'success'
     );
-    showToast(`⭐ 太厲害了！獲得 ${reward} 星星幣！`);
+    showToast(
+      alreadySolved
+        ? `⭐ 數學複習答對囉！獲得 ${earnedCoins} 星星幣（複習獎勵）`
+        : `⭐ 太厲害了！答對【${diff}】題獲得 ${earnedCoins} 星星幣！`
+    );
     checkAndCelebrateBadges();
   } else {
     const prereqHint = currentMathQ.prereqIds?.length
@@ -9664,11 +10393,16 @@ async function handleVocabAIExplain() {
 
 function renderVocabQuiz() {
   const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
-  const quizzes = filterByDifficulty(lesson.vocabQuizzes || [], activeChVocabDiff);
+  const allVocab = lesson.vocabQuizzes || [];
+  const quizzes = filterByDifficulty(allVocab, activeChVocabDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeVocabQuizIndex % quizzes.length];
-  renderDifficultyBadge('ch-vocab-diff-chip', 'ch-vocab-qtype-chip', quiz.difficulty || '中', quiz.qType || '語義填空');
+  const origIdx = allVocab.indexOf(quiz);
+  const questionKey = `${lesson.id}_vocab_${origIdx >= 0 ? origIdx : activeVocabQuizIndex % quizzes.length}`;
+  const diff = quiz.difficulty || '中';
+
+  renderDifficultyBadge('ch-vocab-diff-chip', 'ch-vocab-qtype-chip', diff, quiz.qType || '語義填空');
   document.getElementById('ch-vocab-quiz-prompt').textContent = quiz.q;
   document.getElementById('ch-vocab-quiz-feedback').style.display = 'none';
 
@@ -9677,19 +10411,36 @@ function renderVocabQuiz() {
     <button class="choice-btn" data-vans="${c}" type="button">${c}</button>
   `).join('');
 
+  let answered = false;
   wrap.querySelectorAll('.choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
       const ok = btn.dataset.vans === quiz.answer;
-      btn.classList.add(ok ? 'correct' : 'wrong');
-      store.recordAttempt({
+      wrap.querySelectorAll('.choice-btn').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.vans === quiz.answer) b.classList.add('correct');
+      });
+      if (!ok) btn.classList.add('wrong');
+
+      const { alreadySolved } = store.recordAttempt({
         nodeId: lesson.id,
         correct: ok,
         subject: 'chinese_quiz',
         errorReason: quiz.explain,
+        questionKey,
+        difficulty: diff,
       });
       if (ok) {
-        store.addCoins(4, 12);
-        showToast('📚 語詞語義答對囉！獲得 4 星星幣！');
+        const reward = getCoinReward(diff);
+        const earned = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+        const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+        store.addCoins(earned, earnedXp);
+        showToast(
+          alreadySolved
+            ? `📚 語詞複習答對囉！獲得 ${earned} 星星幣（複習獎勵）`
+            : `📚 語詞【${diff}】答對囉！獲得 ${earned} 星星幣！`
+        );
         checkAndCelebrateBadges();
       }
       document.getElementById('ch-vocab-quiz-feedback').style.display = 'flex';
@@ -9785,12 +10536,17 @@ async function handleAICalligraphyGrade() {
 
 function renderChineseQuiz() {
   const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
-  const quizzes = filterByDifficulty(lesson.quizzes || [], activeChQuizDiff);
+  const allQuizzes = lesson.quizzes || [];
+  const quizzes = filterByDifficulty(allQuizzes, activeChQuizDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeQuizIndex % quizzes.length];
+  const origIdx = allQuizzes.indexOf(quiz);
+  const questionKey = `${lesson.id}_quiz_${origIdx >= 0 ? origIdx : activeQuizIndex % quizzes.length}`;
+  const diff = quiz.difficulty || '中';
+
   document.getElementById('ch-quiz-title').textContent = `${lesson.title}｜段考綜合題型`;
-  renderDifficultyBadge('ch-quiz-diff-chip', 'ch-quiz-qtype-chip', quiz.difficulty || '中', quiz.qType || '字音字形');
+  renderDifficultyBadge('ch-quiz-diff-chip', 'ch-quiz-qtype-chip', diff, quiz.qType || '字音字形');
   document.getElementById('ch-quiz-prompt').textContent = quiz.q;
   document.getElementById('ch-quiz-feedback').style.display = 'none';
 
@@ -9799,20 +10555,37 @@ function renderChineseQuiz() {
     <button class="choice-btn" data-ans="${c}" type="button">${c}</button>
   `).join('');
 
+  let answered = false;
   wrap.querySelectorAll('.choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
       const ok = btn.dataset.ans === quiz.answer;
-      btn.classList.add(ok ? 'correct' : 'wrong');
-      store.recordAttempt({
+      wrap.querySelectorAll('.choice-btn').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.ans === quiz.answer) b.classList.add('correct');
+      });
+      if (!ok) btn.classList.add('wrong');
+
+      const { alreadySolved } = store.recordAttempt({
         nodeId: lesson.id,
         correct: ok,
         subject: 'chinese_quiz',
         prereqIds: !ok && quiz.prereq ? [quiz.prereq] : [],
         errorReason: quiz.explain,
+        questionKey,
+        difficulty: diff,
       });
       if (ok) {
-        store.addCoins(4, 12);
-        showToast('🎉 國語答對囉！獲得 4 星星幣！');
+        const reward = getCoinReward(diff);
+        const earned = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+        const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+        store.addCoins(earned, earnedXp);
+        showToast(
+          alreadySolved
+            ? `🎉 國語複習答對囉！獲得 ${earned} 星星幣（複習獎勵）`
+            : `🎉 國語【${diff}】答對囉！獲得 ${earned} 星星幣！`
+        );
         checkAndCelebrateBadges();
       }
       document.getElementById('ch-quiz-feedback').style.display = 'flex';
@@ -10115,11 +10888,16 @@ function selectScienceUnit(unitId) {
 
 function renderScienceQuiz() {
   const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
-  const quizzes = filterByDifficulty(unit.quizzes || [], activeSciDiff);
+  const allQuizzes = unit.quizzes || [];
+  const quizzes = filterByDifficulty(allQuizzes, activeSciDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeScienceQuizIdx % quizzes.length];
-  renderDifficultyBadge('sci-diff-chip', 'sci-qtype-chip', quiz.difficulty || '中', quiz.qType || '觀念選擇');
+  const origIdx = allQuizzes.indexOf(quiz);
+  const questionKey = `${unit.id}_q_${origIdx >= 0 ? origIdx : activeScienceQuizIdx % quizzes.length}`;
+  const diff = quiz.difficulty || '中';
+
+  renderDifficultyBadge('sci-diff-chip', 'sci-qtype-chip', diff, quiz.qType || '觀念選擇');
   document.getElementById('sci-quiz-prompt').textContent = quiz.q;
   document.getElementById('sci-feedback-box').style.display = 'none';
 
@@ -10128,19 +10906,36 @@ function renderScienceQuiz() {
     <button class="choice-btn" data-sci-ans="${c}" type="button">${c}</button>
   `).join('');
 
+  let answered = false;
   wrap.querySelectorAll('.choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
       const ok = btn.dataset.sciAns === quiz.answer;
-      btn.classList.add(ok ? 'correct' : 'wrong');
-      store.recordAttempt({
+      wrap.querySelectorAll('.choice-btn').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.sciAns === quiz.answer) b.classList.add('correct');
+      });
+      if (!ok) btn.classList.add('wrong');
+
+      const { alreadySolved } = store.recordAttempt({
         nodeId: unit.id,
         correct: ok,
         subject: 'science',
         errorReason: quiz.explain,
+        questionKey,
+        difficulty: diff,
       });
       if (ok) {
-        store.addCoins(4, 12);
-        showToast('🔬 自然答對囉！獲得 4 星星幣！');
+        const reward = getCoinReward(diff);
+        const earned = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+        const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+        store.addCoins(earned, earnedXp);
+        showToast(
+          alreadySolved
+            ? `🔬 自然複習答對囉！獲得 ${earned} 星星幣（複習獎勵）`
+            : `🔬 自然【${diff}】答對囉！獲得 ${earned} 星星幣！`
+        );
         checkAndCelebrateBadges();
       }
       document.getElementById('sci-feedback-box').style.display = 'flex';
@@ -10217,11 +11012,16 @@ function selectSocialUnit(unitId) {
 
 function renderSocialQuiz() {
   const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
-  const quizzes = filterByDifficulty(unit.quizzes || [], activeSocDiff);
+  const allQuizzes = unit.quizzes || [];
+  const quizzes = filterByDifficulty(allQuizzes, activeSocDiff);
   if (quizzes.length === 0) return;
 
   const quiz = quizzes[activeSocialQuizIdx % quizzes.length];
-  renderDifficultyBadge('soc-diff-chip', 'soc-qtype-chip', quiz.difficulty || '中', quiz.qType || '情境選擇');
+  const origIdx = allQuizzes.indexOf(quiz);
+  const questionKey = `${unit.id}_q_${origIdx >= 0 ? origIdx : activeSocialQuizIdx % quizzes.length}`;
+  const diff = quiz.difficulty || '中';
+
+  renderDifficultyBadge('soc-diff-chip', 'soc-qtype-chip', diff, quiz.qType || '情境選擇');
   document.getElementById('soc-quiz-prompt').textContent = quiz.q;
   document.getElementById('soc-feedback-box').style.display = 'none';
 
@@ -10230,19 +11030,36 @@ function renderSocialQuiz() {
     <button class="choice-btn" data-soc-ans="${c}" type="button">${c}</button>
   `).join('');
 
+  let answered = false;
   wrap.querySelectorAll('.choice-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
       const ok = btn.dataset.socAns === quiz.answer;
-      btn.classList.add(ok ? 'correct' : 'wrong');
-      store.recordAttempt({
+      wrap.querySelectorAll('.choice-btn').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.socAns === quiz.answer) b.classList.add('correct');
+      });
+      if (!ok) btn.classList.add('wrong');
+
+      const { alreadySolved } = store.recordAttempt({
         nodeId: unit.id,
         correct: ok,
         subject: 'social',
         errorReason: quiz.explain,
+        questionKey,
+        difficulty: diff,
       });
       if (ok) {
-        store.addCoins(4, 12);
-        showToast('🗺️ 社會答對囉！獲得 4 星星幣！');
+        const reward = getCoinReward(diff);
+        const earned = alreadySolved ? Math.ceil(reward.coins / 2) : reward.coins;
+        const earnedXp = alreadySolved ? Math.ceil(reward.xp / 2) : reward.xp;
+        store.addCoins(earned, earnedXp);
+        showToast(
+          alreadySolved
+            ? `🗺️ 社會複習答對囉！獲得 ${earned} 星星幣（複習獎勵）`
+            : `🗺️ 社會【${diff}】答對囉！獲得 ${earned} 星星幣！`
+        );
         checkAndCelebrateBadges();
       }
       document.getElementById('soc-feedback-box').style.display = 'flex';
@@ -10293,39 +11110,51 @@ async function handleSocialAIExplain() {
 function renderStudentProgress() {
   const s = store.state;
 
-  const calcGroup = (ids) => {
+  const summarizeGroup = (kind, units) => {
     let mastered = 0;
+    let totalDone = 0;
+    let totalTarget = 0;
     let totalCorrect = 0;
     let totalAttempts = 0;
-    for (const id of ids) {
-      const m = s.mastery[id];
-      if (m && m.attempts > 0) {
-        totalCorrect += m.correct;
-        totalAttempts += m.attempts;
-        if (m.correct / m.attempts >= 0.8 && m.correct >= 2) mastered += 1;
-      }
+    for (const u of units) {
+      const p = computeUnitProgress(kind, u, s);
+      totalDone += p.done;
+      totalTarget += p.target;
+      totalCorrect += p.correct;
+      totalAttempts += p.attempts;
+      if (p.mastered) mastered += 1;
     }
-    const pct = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
-    return { mastered, total: ids.length, totalCorrect, totalAttempts, pct };
+    const completionPct = totalTarget > 0 ? Math.round((totalDone / totalTarget) * 100) : 0;
+    const accuracyPct = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null;
+    return {
+      mastered,
+      totalUnits: units.length,
+      totalDone,
+      totalTarget,
+      totalCorrect,
+      totalAttempts,
+      completionPct,
+      accuracyPct,
+    };
   };
 
-  const mathG = calcGroup(MATH_UNITS_4A.map((u) => u.id));
-  const sciG = calcGroup(SCIENCE_UNITS_4A.map((u) => u.id));
-  const socG = calcGroup(SOCIAL_UNITS_4A.map((u) => u.id));
+  const mathG = summarizeGroup('math', MATH_UNITS_4A);
+  const chG = summarizeGroup('chinese', CHINESE_LESSONS_4A);
+  const sciG = summarizeGroup('science', SCIENCE_UNITS_4A);
+  const socG = summarizeGroup('social', SOCIAL_UNITS_4A);
   const totalChChars = CHINESE_LESSONS_4A.reduce((acc, l) => acc + l.chars.length, 0);
   const practicedChChars = CHINESE_LESSONS_4A.reduce(
     (acc, l) => acc + l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length,
     0
   );
-  const chPct = totalChChars > 0 ? Math.round((practicedChChars / totalChChars) * 100) : 0;
 
   const totalUnits = MATH_UNITS_4A.length + CHINESE_LESSONS_4A.length + SCIENCE_UNITS_4A.length + SOCIAL_UNITS_4A.length;
   const startedUnits = [
-    ...MATH_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
-    ...CHINESE_LESSONS_4A.map((l) => s.mastery[l.id]?.attempts > 0 || l.chars.some((c) => s.charProgress[c.char]?.count > 0)),
-    ...SCIENCE_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
-    ...SOCIAL_UNITS_4A.map((u) => s.mastery[u.id]?.attempts > 0),
-  ].filter(Boolean).length;
+    ...MATH_UNITS_4A.map((u) => computeUnitProgress('math', u, s)),
+    ...CHINESE_LESSONS_4A.map((l) => computeUnitProgress('chinese', l, s)),
+    ...SCIENCE_UNITS_4A.map((u) => computeUnitProgress('science', u, s)),
+    ...SOCIAL_UNITS_4A.map((u) => computeUnitProgress('social', u, s)),
+  ].filter((p) => p.done > 0 || p.attempts > 0).length;
 
   const overallPill = document.getElementById('student-overall-pill');
   if (overallPill) {
@@ -10338,30 +11167,38 @@ function renderStudentProgress() {
       {
         tab: 'math',
         title: '📐 數學',
-        pct: mathG.pct,
-        badge: mathG.totalAttempts > 0 ? `正確率 ${mathG.pct}%` : '還沒開始',
-        meta: `已答對 ${s.stats.mathCorrect} 題｜熟練 ${mathG.mastered}/${mathG.total} 單元`,
+        pct: mathG.completionPct,
+        hasStarted: mathG.totalDone > 0 || mathG.totalAttempts > 0,
+        isGood: mathG.completionPct >= 75 && (mathG.accuracyPct === null || mathG.accuracyPct >= 80),
+        badge: mathG.totalDone > 0 || mathG.totalAttempts > 0 ? `完成 ${mathG.completionPct}%` : '還沒開始',
+        meta: `完成 ${mathG.totalDone}/${mathG.totalTarget} 題${mathG.accuracyPct !== null ? `｜正確率 ${mathG.accuracyPct}%` : ''}｜熟練 ${mathG.mastered}/${mathG.totalUnits} 單元`,
       },
       {
         tab: 'chinese',
         title: '🖌️ 國語',
-        pct: chPct,
-        badge: `生字 ${practicedChChars}/${totalChChars}`,
-        meta: `練寫 ${s.stats.chineseCharsPracticed} 次｜測驗答對 ${s.stats.chineseQuizCorrect} 題`,
+        pct: chG.completionPct,
+        hasStarted: chG.totalDone > 0 || chG.totalAttempts > 0,
+        isGood: chG.completionPct >= 75 && (chG.accuracyPct === null || chG.accuracyPct >= 80),
+        badge: chG.totalDone > 0 || chG.totalAttempts > 0 ? `完成 ${chG.completionPct}%` : '還沒開始',
+        meta: `完成 ${chG.totalDone}/${chG.totalTarget} 項（生字 ${practicedChChars}/${totalChChars}）${chG.accuracyPct !== null ? `｜測驗正確率 ${chG.accuracyPct}%` : ''}`,
       },
       {
         tab: 'science',
         title: '🔬 自然',
-        pct: sciG.pct,
-        badge: sciG.totalAttempts > 0 ? `正確率 ${sciG.pct}%` : '還沒開始',
-        meta: `已答對 ${sciG.totalCorrect} 題｜熟練 ${sciG.mastered}/${sciG.total} 單元`,
+        pct: sciG.completionPct,
+        hasStarted: sciG.totalDone > 0 || sciG.totalAttempts > 0,
+        isGood: sciG.completionPct >= 75 && (sciG.accuracyPct === null || sciG.accuracyPct >= 80),
+        badge: sciG.totalDone > 0 || sciG.totalAttempts > 0 ? `完成 ${sciG.completionPct}%` : '還沒開始',
+        meta: `完成 ${sciG.totalDone}/${sciG.totalTarget} 題${sciG.accuracyPct !== null ? `｜正確率 ${sciG.accuracyPct}%` : ''}｜熟練 ${sciG.mastered}/${sciG.totalUnits} 單元`,
       },
       {
         tab: 'social',
         title: '🗺️ 社會',
-        pct: socG.pct,
-        badge: socG.totalAttempts > 0 ? `正確率 ${socG.pct}%` : '還沒開始',
-        meta: `已答對 ${socG.totalCorrect} 題｜熟練 ${socG.mastered}/${socG.total} 單元`,
+        pct: socG.completionPct,
+        hasStarted: socG.totalDone > 0 || socG.totalAttempts > 0,
+        isGood: socG.completionPct >= 75 && (socG.accuracyPct === null || socG.accuracyPct >= 80),
+        badge: socG.totalDone > 0 || socG.totalAttempts > 0 ? `完成 ${socG.completionPct}%` : '還沒開始',
+        meta: `完成 ${socG.totalDone}/${socG.totalTarget} 題${socG.accuracyPct !== null ? `｜正確率 ${socG.accuracyPct}%` : ''}｜熟練 ${socG.mastered}/${socG.totalUnits} 單元`,
       },
     ];
     cardsEl.innerHTML = cards
@@ -10370,7 +11207,7 @@ function renderStudentProgress() {
       <div class="subject-prog-card" data-prog-tab="${c.tab}">
         <div class="subject-prog-head">
           <span>${c.title}</span>
-          <span class="tag-chip ${c.pct >= 80 ? 'good' : c.pct > 0 ? 'warn' : ''}">${c.badge}</span>
+          <span class="tag-chip ${c.isGood ? 'good' : c.hasStarted ? 'warn' : ''}">${c.badge}</span>
         </div>
         <div class="progress-bar-track">
           <div class="progress-bar-fill mint" style="width:${Math.min(100, c.pct)}%;"></div>
@@ -10388,26 +11225,29 @@ function renderStudentProgress() {
   const mapEl = document.getElementById('student-progress-map');
   if (mapEl) {
     const rows = [
-      ...MATH_UNITS_4A.map((u) => ({ kind: 'math', id: u.id, label: `📐 ${u.title}` })),
+      ...MATH_UNITS_4A.map((u) => ({ kind: 'math', unit: u, id: u.id, label: `📐 ${u.title}` })),
       ...CHINESE_LESSONS_4A.map((l) => ({
         kind: 'chinese',
+        unit: l,
         id: l.id,
         label: `🖌️ ${l.title}`,
-        extra: `已練 ${l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length}/${l.chars.length} 字`,
+        extra: `生字已練 ${l.chars.filter((c) => (s.charProgress[c.char]?.count || 0) > 0).length}/${l.chars.length} 字`,
       })),
-      ...SCIENCE_UNITS_4A.map((u) => ({ kind: 'science', id: u.id, label: `🔬 ${u.title}` })),
-      ...SOCIAL_UNITS_4A.map((u) => ({ kind: 'social', id: u.id, label: `🗺️ ${u.title}` })),
+      ...SCIENCE_UNITS_4A.map((u) => ({ kind: 'science', unit: u, id: u.id, label: `🔬 ${u.title}` })),
+      ...SOCIAL_UNITS_4A.map((u) => ({ kind: 'social', unit: u, id: u.id, label: `🗺️ ${u.title}` })),
     ];
 
     mapEl.innerHTML = rows
       .map((r) => {
-        const m = s.mastery[r.id];
+        const prog = computeUnitProgress(r.kind, r.unit, s);
         let chipClass = '';
         let status = '還沒挑戰 →';
-        if (m && m.attempts > 0) {
-          const pct = Math.round((m.correct / m.attempts) * 100);
-          chipClass = pct >= 80 ? 'good' : 'warn';
-          status = pct >= 80 ? `⭐⭐⭐ ${pct}% (${m.correct}/${m.attempts})` : `⭐ 加油 ${pct}% (${m.correct}/${m.attempts})`;
+        if (prog.done > 0 || prog.attempts > 0) {
+          chipClass = prog.mastered ? 'good' : 'warn';
+          const accPart = prog.accuracyPct !== null ? `・正確率 ${prog.accuracyPct}%` : '';
+          status = prog.mastered
+            ? `⭐⭐⭐ 完成 ${prog.completionPct}%（${prog.done}/${prog.target}）${accPart}`
+            : `⭐ 完成 ${prog.completionPct}%（${prog.done}/${prog.target}）${accPart}`;
         } else if (r.extra) {
           status = `${r.extra} →`;
         }
@@ -10496,11 +11336,11 @@ function renderParentDashboard() {
 
   // 1. Heatmap
   const allNodes = [
-    ...MATH_UNITS_4A.map((u) => ({ id: u.id, label: `四上數學｜${u.title}` })),
-    ...CHINESE_LESSONS_4A.map((l) => ({ id: l.id, label: `四上國語｜${l.title}` })),
-    ...SCIENCE_UNITS_4A.map((u) => ({ id: u.id, label: `四上自然｜${u.title}` })),
-    ...SOCIAL_UNITS_4A.map((u) => ({ id: u.id, label: `四上社會｜${u.title}` })),
-    ...PREREQ_NODES.map((p) => ({ id: p.id, label: `${p.gradeLabel}｜${p.title}` })),
+    ...MATH_UNITS_4A.map((u) => ({ id: u.id, kind: 'math', unit: u, label: `四上數學｜${u.title}` })),
+    ...CHINESE_LESSONS_4A.map((l) => ({ id: l.id, kind: 'chinese', unit: l, label: `四上國語｜${l.title}` })),
+    ...SCIENCE_UNITS_4A.map((u) => ({ id: u.id, kind: 'science', unit: u, label: `四上自然｜${u.title}` })),
+    ...SOCIAL_UNITS_4A.map((u) => ({ id: u.id, kind: 'social', unit: u, label: `四上社會｜${u.title}` })),
+    ...PREREQ_NODES.map((p) => ({ id: p.id, kind: 'remedy', unit: p, label: `${p.gradeLabel}｜${p.title}` })),
   ];
 
   document.getElementById('parent-heatmap').innerHTML = allNodes.map((n) => {
@@ -10508,13 +11348,30 @@ function renderParentDashboard() {
     const flagged = Boolean(s.remediationQueue[n.id]);
     let dot = 'gray';
     let label = '尚未練習';
-    if (flagged) {
-      dot = 'red';
-      label = '建議充電補強';
-    } else if (m && m.attempts > 0) {
-      const pct = Math.round((m.correct / m.attempts) * 100);
-      dot = pct >= 80 ? 'green' : pct >= 55 ? 'yellow' : 'red';
-      label = `${pct}% (${m.correct}/${m.attempts})`;
+    if (n.kind === 'remedy') {
+      if (flagged) {
+        dot = 'red';
+        label = '建議充電補強';
+      } else if (m && m.attempts > 0) {
+        const acc = Math.round((m.correct / m.attempts) * 100);
+        dot = acc >= 80 ? 'green' : acc >= 55 ? 'yellow' : 'red';
+        label = `正確率 ${acc}% (${m.correct}/${m.attempts})`;
+      }
+    } else {
+      const prog = computeUnitProgress(n.kind, n.unit, s);
+      if (flagged) {
+        dot = 'red';
+        label = prog.done > 0 ? `建議充電｜完成 ${prog.completionPct}%` : '建議充電補強';
+      } else if (prog.done > 0 || prog.attempts > 0) {
+        dot = prog.mastered
+          ? 'green'
+          : prog.completionPct > 0 && (prog.accuracyPct === null || prog.accuracyPct >= 60)
+          ? 'yellow'
+          : 'red';
+        label = prog.accuracyPct !== null
+          ? `完成 ${prog.completionPct}%（${prog.done}/${prog.target}）｜正確率 ${prog.accuracyPct}%`
+          : `完成 ${prog.completionPct}%（${prog.done}/${prog.target}）`;
+      }
     }
     return `
       <div class="heatmap-row">
