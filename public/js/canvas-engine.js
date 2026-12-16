@@ -35,6 +35,10 @@ export class HandwritingCanvas {
 
     this.resize();
     this.bindEvents();
+    if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
+      this._resizeObserver = new ResizeObserver(() => this.resize());
+      this._resizeObserver.observe(this.canvas.parentElement);
+    }
   }
 
   resize() {
@@ -43,6 +47,20 @@ export class HandwritingCanvas {
     const w = Math.max(Math.round(rect.width), 280);
     const h = Math.max(Math.round(rect.height), 280);
     if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(h * dpr)) {
+      const prevW = this.logicalWidth;
+      const prevH = this.logicalHeight;
+      if (prevW > 0 && prevH > 0 && (prevW !== w || prevH !== h) && this.strokes.length > 0) {
+        const sx = w / prevW;
+        const sy = h / prevH;
+        const sAvg = (sx + sy) / 2;
+        for (const st of this.strokes) {
+          st.baseWidth = Math.max(1.5, st.baseWidth * sAvg);
+          for (const pt of st.points) {
+            pt.x *= sx;
+            pt.y *= sy;
+          }
+        }
+      }
       this.canvas.width = Math.round(w * dpr);
       this.canvas.height = Math.round(h * dpr);
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -132,10 +150,13 @@ export class HandwritingCanvas {
 
       const pt = getPos(e);
       this.lastPressure = pt.p;
+      const penWidth = this.mode === 'calligraphy'
+        ? Math.max(11, Math.round((this.logicalWidth || 340) * 0.032))
+        : this.baseWidth;
       this.activeStroke = {
         tool: strokeTool,
         color: this.color,
-        baseWidth: strokeTool === 'eraser' ? 22 : this.baseWidth,
+        baseWidth: strokeTool === 'eraser' ? Math.max(22, Math.round((this.logicalWidth || 340) * 0.06)) : penWidth,
         points: [pt],
       };
       this.strokes.push(this.activeStroke);

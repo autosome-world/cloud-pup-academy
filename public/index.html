@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="雲朵小狗學園 — 專為台灣國小四年級上學期期末考（南一數學、康軒國語）設計的天藍三麗鷗風 AI 手寫互動學習平台。" />
+  <meta name="description" content="雲朵小狗學園 — 專為台灣國小四年級上學期（康軒國語/自然、南一數學/社會）設計的天藍三麗鷗風 AI 手寫互動學習平台。" />
   <meta name="theme-color" content="#7CC4FA" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -18,7 +18,7 @@
         <div class="profile-avatar-ring" id="hud-avatar"></div>
         <div class="brand-meta">
           <h1>☁️ 雲朵小狗學園 <span class="tag-chip" id="hud-child-name">小雲朵</span></h1>
-          <div class="sub-title" id="hud-school">新店北新國小 四上期末考（數學・國語・自然・社會）</div>
+          <div class="sub-title" id="hud-school">新店北新國小 四上期末考（康軒國自・南一數社）</div>
         </div>
       </div>
 
@@ -120,14 +120,14 @@
 
           <div class="cloud-card">
             <div class="section-heading">
-              <h2>🔬 四上自然（期末重點）</h2>
+              <h2>🔬 康軒四上自然（單元 1～4）</h2>
             </div>
             <div class="unit-mini-list" id="home-science-units"></div>
           </div>
 
           <div class="cloud-card">
             <div class="section-heading">
-              <h2>🗺️ 四上社會（期末重點）</h2>
+              <h2>🗺️ 南一四上社會（單元 1～4）</h2>
             </div>
             <div class="unit-mini-list" id="home-social-units"></div>
           </div>
@@ -295,7 +295,7 @@
 
           <div class="cloud-card soft-sky">
             <div class="calligraphy-stage">
-              <div>
+              <div class="calligraphy-pad-col">
                 <div class="canvas-toolbar" style="margin-bottom:8px;">
                   <div class="tool-group">
                     <button class="tool-btn active" data-guide="0.26" id="ch-guide-trace" type="button">描紅</button>
@@ -303,6 +303,7 @@
                     <button class="tool-btn" data-guide="0" id="ch-guide-blank" type="button">默寫</button>
                   </div>
                   <div class="tool-group">
+                    <button class="tool-btn" id="ch-expand-btn" type="button" title="放大練字框佔滿整排">🔲 放大寫字</button>
                     <button class="tool-btn" id="ch-palm-btn" type="button">🖐️ 觸控+筆</button>
                     <button class="tool-btn" id="ch-anim-btn" type="button">▶️ 筆順示範</button>
                     <button class="tool-btn" id="ch-undo-btn" type="button">↩️</button>
@@ -312,7 +313,7 @@
                 <div class="mizige-wrapper">
                   <canvas id="chinese-canvas" class="mizige-canvas"></canvas>
                 </div>
-                <div class="pen-status-bar" style="max-width:340px;">
+                <div class="pen-status-bar">
                   <span id="ch-stroke-counter">目前筆數：0 畫</span>
                   <span id="ch-device-status">支援 S-Pen / 繪王壓感筆鋒</span>
                 </div>
@@ -499,7 +500,7 @@
         <div class="subject-workspace">
           <div class="cloud-card">
             <div class="section-heading">
-              <h2 id="sci-unit-title">單元 1｜水的移動</h2>
+              <h2 id="sci-unit-title">單元 3｜有趣的聲光現象（期末重點）</h2>
               <span class="tag-chip" id="sci-unit-topics">重點整理</span>
             </div>
             <div class="concept-list" id="sci-concepts-list"></div>
@@ -551,7 +552,7 @@
         <div class="subject-workspace">
           <div class="cloud-card">
             <div class="section-heading">
-              <h2 id="soc-unit-title">單元 1｜家鄉的地圖、地形與氣候</h2>
+              <h2 id="soc-unit-title">單元 3｜認識家鄉景觀（期末重點）</h2>
               <span class="tag-chip" id="soc-unit-topics">重點整理</span>
             </div>
             <div class="concept-list" id="soc-concepts-list"></div>
@@ -688,6 +689,25 @@
               </div>
               <div class="snapshot-gallery" id="parent-snapshots"></div>
             </div>
+
+            <div class="cloud-card">
+              <div class="section-heading">
+                <h2>🛡️ AI 小老師對話紀錄與安全守護</h2>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <span class="tag-chip" id="parent-tutor-log-count">0 筆</span>
+                  <button class="btn btn-soft btn-sm" id="parent-clear-chatlog-btn" type="button">🧹 清除紀錄</button>
+                </div>
+              </div>
+              <div class="safety-policy-banner">
+                <strong>✅ 兒童安全四層防護已啟用：</strong>
+                <ul>
+                  <li><strong>知識探索無上限：</strong>數學、自然（理化生物天文）、國語、歷史地理一路追問到國高中／大學知識都鼓勵解答！</li>
+                  <li><strong>非學習話題溫柔導回：</strong>電玩攻略、八卦或要求直接代寫作業時，會溫柔引導回到課業思考。</li>
+                  <li><strong>七大安全紅線前後端雙層攔截：</strong>色情、暴力、自傷、危險實驗/爆裂物/毒品、個資索取與越獄指令皆強制擋下並留存紅字標記（正常自然健康教育名詞不誤擋）。</li>
+                </ul>
+              </div>
+              <div class="tutor-log-list" id="parent-tutor-logs"></div>
+            </div>
           </div>
 
           <!-- Right column: Display Font Size, OpenRouter Settings, Google Drive 5TB Sync, Custom Vocab -->
@@ -801,7 +821,7 @@
         <div class="ai-chat-header-avatar" id="ai-chat-avatar"></div>
         <div>
           <div class="ai-chat-title">💬 AI 小老師一對一追問</div>
-          <div class="ai-chat-sub">哪裡卡關都可以一直問到懂喔！</div>
+          <div class="ai-chat-sub">專注學科與知識深潛（可問到大學！）・兒童安全守護中 🛡️</div>
         </div>
       </div>
       <div class="ai-chat-header-actions">
@@ -830,6 +850,7 @@
         type="text"
         id="ai-chat-input"
         class="kawaii-input ai-chat-input"
+        maxlength="400"
         placeholder="輸入你想追問的問題，例如：為什麼這裡要減掉重疊的部分？"
         autocomplete="off"
       />

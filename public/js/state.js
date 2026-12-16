@@ -67,6 +67,8 @@ export function createDefaultState() {
     charProgress: {},
     // 近期手寫算式／練字快照與 AI 回饋紀錄（供家長後台檢視與 Google Drive 備份）
     history: [],
+    // AI 小老師對話紀錄與安全攔截紀錄（供家長後台安心檢視）
+    tutorChatLog: [],
     // 已解鎖徽章 IDs
     badges: ['first_step'],
     // 家長與雲端設定
@@ -124,6 +126,7 @@ class AppStore {
         remediationQueue: parsed.remediationQueue || def.remediationQueue,
         charProgress: parsed.charProgress || {},
         history: Array.isArray(parsed.history) ? parsed.history.slice(0, 40) : [],
+        tutorChatLog: Array.isArray(parsed.tutorChatLog) ? parsed.tutorChatLog.slice(0, 30) : [],
         badges: Array.isArray(parsed.badges) ? parsed.badges : def.badges,
       };
     } catch {
@@ -269,6 +272,26 @@ class AppStore {
     this.save();
   }
 
+  addTutorChatLog(entry) {
+    if (!Array.isArray(this.state.tutorChatLog)) {
+      this.state.tutorChatLog = [];
+    }
+    this.state.tutorChatLog.unshift({
+      id: `tc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      ...entry,
+    });
+    if (this.state.tutorChatLog.length > 30) {
+      this.state.tutorChatLog = this.state.tutorChatLog.slice(0, 30);
+    }
+    this.save();
+  }
+
+  clearTutorChatLog() {
+    this.state.tutorChatLog = [];
+    this.save();
+  }
+
   replaceState(newState) {
     const def = createDefaultState();
     this.state = {
@@ -278,6 +301,7 @@ class AppStore {
       economy: { ...def.economy, ...(newState.economy || {}) },
       stats: { ...def.stats, ...(newState.stats || {}) },
       settings: { ...def.settings, ...(newState.settings || {}) },
+      tutorChatLog: Array.isArray(newState.tutorChatLog) ? newState.tutorChatLog.slice(0, 30) : [],
     };
     this.save();
   }

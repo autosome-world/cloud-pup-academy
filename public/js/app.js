@@ -45,9 +45,9 @@ let activeVocabQuizIndex = 0;
 let activeQuizIndex = 0;
 let chineseCanvas = null;
 
-let activeScienceUnitId = 'S4A_U1';
+let activeScienceUnitId = 'S4A_U3';
 let activeScienceQuizIdx = 0;
-let activeSocialUnitId = 'SO4A_U1';
+let activeSocialUnitId = 'SO4A_U3';
 let activeSocialQuizIdx = 0;
 
 let activeMathDiff = 'ALL';
@@ -1188,7 +1188,7 @@ async function handleScienceAIExplain() {
 
   const res = await requestAIFeedback({
     taskType: 'chinese_vocab',
-    promptText: `台灣國小四年級自然科「${unit.title}」題目：${quiz.q}\n標準解析：${quiz.explain}\n請用四年級小朋友聽得懂的比喻和生活中的小實驗例子，溫柔講解背後的科學原理！`,
+    promptText: `台灣康軒版國小四上自然科「${unit.title}」題目：${quiz.q}\n標準解析：${quiz.explain}\n請用四年級小朋友聽得懂的比喻和生活中的小實驗例子，溫柔講解背後的科學原理！`,
     imageDataUrl: null,
     settings: store.state.settings,
     offlineFallback: {
@@ -1290,7 +1290,7 @@ async function handleSocialAIExplain() {
 
   const res = await requestAIFeedback({
     taskType: 'chinese_vocab',
-    promptText: `台灣國小四年級社會科「${unit.title}」題目：${quiz.q}\n標準解析：${quiz.explain}\n請用四年級小朋友聽得懂的方式，結合台灣或新北市新店在地的故事與生活經驗，講解這個社會觀念！`,
+    promptText: `台灣南一版國小四上社會科「${unit.title}」題目：${quiz.q}\n標準解析：${quiz.explain}\n請用四年級小朋友聽得懂的方式，結合台灣或新北市新店在地的故事與生活經驗，講解這個社會觀念！`,
     imageDataUrl: null,
     settings: store.state.settings,
     offlineFallback: {
@@ -1562,6 +1562,37 @@ function renderParentDashboard() {
     `).join('');
   }
 
+  // 2.5 AI Tutor Chat Safety Audit Logs
+  const tutorLogs = Array.isArray(s.tutorChatLog) ? s.tutorChatLog : [];
+  const logCountEl = document.getElementById('parent-tutor-log-count');
+  if (logCountEl) logCountEl.textContent = `${tutorLogs.length} 筆`;
+  const logWrap = document.getElementById('parent-tutor-logs');
+  if (logWrap) {
+    if (tutorLogs.length === 0) {
+      logWrap.innerHTML = `<div style="font-size:0.86rem; color:var(--cocoa-soft);">孩子還沒在「💬 AI 小老師追問對話窗」提問喔！之後的所有提問、追問與安全守護紀錄都會自動保存在這裡。</div>`;
+    } else {
+      logWrap.innerHTML = tutorLogs.slice(0, 15).map((item) => {
+        const dt = item.timestamp ? new Date(item.timestamp) : null;
+        const timeStr = dt && !Number.isNaN(dt.getTime())
+          ? `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`
+          : '';
+        return `
+          <div class="tutor-log-item ${item.blocked ? 'flagged' : ''}">
+            <div class="tutor-log-meta">
+              <span class="tag-chip">${escapeHtml(item.contextLabel || '自由提問')}</span>
+              <span style="display:flex; gap:6px; align-items:center;">
+                ${item.blocked ? '<span class="tag-chip pink">🛡️ 安全紅線已攔截</span>' : ''}
+                <span>${escapeHtml(timeStr)}</span>
+              </span>
+            </div>
+            <div class="tutor-log-q">👦 提問：${escapeHtml(item.userText || '')}</div>
+            <div class="tutor-log-a">🐶 回覆：${escapeHtml(item.assistantReply || '')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
   // 3. Settings inputs
   document.getElementById('parent-api-key').value = s.settings.directApiKey || '';
   document.getElementById('parent-gdrive-client').value = s.settings.googleClientId || '';
@@ -1784,6 +1815,15 @@ function initApp() {
       chineseCanvas.setGuideOpacity(Number(e.currentTarget.dataset.guide));
     });
   });
+  document.getElementById('ch-expand-btn')?.addEventListener('click', (e) => {
+    const stage = document.querySelector('#ch-panel-write .calligraphy-stage');
+    if (!stage) return;
+    const isExpanded = stage.classList.toggle('expanded');
+    e.currentTarget.classList.toggle('active', isExpanded);
+    e.currentTarget.textContent = isExpanded ? '📐 並排顯示' : '🔲 放大寫字';
+    requestAnimationFrame(() => chineseCanvas?.resize());
+    setTimeout(() => chineseCanvas?.resize(), 60);
+  });
   document.getElementById('ch-palm-btn').addEventListener('click', (e) => {
     const next = !chineseCanvas.palmRejection;
     chineseCanvas.setPalmRejection(next);
@@ -1851,6 +1891,13 @@ function initApp() {
   });
 
   // Parent dashboard controls
+  document.getElementById('parent-clear-chatlog-btn')?.addEventListener('click', () => {
+    if (confirm('確定要清除「AI 小老師對話紀錄與安全守護」清單嗎？')) {
+      store.clearTutorChatLog();
+      renderParentDashboard();
+      showToast('🧹 已清除 AI 小老師對話紀錄。');
+    }
+  });
   document.getElementById('parent-refresh-models-btn').addEventListener('click', () => {
     loadOpenRouterModels({ forceRefresh: true });
   });
@@ -2040,8 +2087,8 @@ function initApp() {
   renderMathUnitBar();
   loadNewMathQuestion();
   selectChineseLesson('C4A_L7');
-  selectScienceUnit('S4A_U1');
-  selectSocialUnit('SO4A_U1');
+  selectScienceUnit('S4A_U3');
+  selectSocialUnit('SO4A_U3');
 }
 
 // ============================================================================
@@ -2073,7 +2120,7 @@ function getCurrentStudyContext() {
   if (activeTab === 'chinese') {
     const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
     if (activeChineseMode === 'write' && activeCharObj) {
-      const fb = grabText('ch-write-feedback-text');
+      const fb = grabText('ch-feedback-text');
       return {
         label: `國語練字｜${lesson.title}「${activeCharObj.char}」`,
         detail: [
@@ -2088,7 +2135,7 @@ function getCurrentStudyContext() {
     if (activeChineseMode === 'vocab') {
       const pool = filterByDifficulty(lesson.vocabQuizzes || [], activeChVocabDiff);
       const q = pool[activeVocabQuizIndex % Math.max(1, pool.length)];
-      const fb = grabText('ch-vocab-feedback-text');
+      const fb = grabText('ch-vocab-quiz-feedback-text') || grabText('ch-vocab-ai-text');
       return {
         label: `國語語詞｜${lesson.title}${activeVocabObj ? `「${activeVocabObj.word}」` : ''}`,
         detail: [
@@ -2298,10 +2345,21 @@ async function sendAIChatMessage(text) {
       messages: historyForAPI,
       settings: store.state.settings,
     });
+    const finalReply = res.reply || '抱歉，我剛剛走神了一下，可以再問我一次嗎？';
     aiChatMessages[aiChatMessages.length - 1] = {
       role: 'assistant',
-      content: res.reply || '抱歉，我剛剛走神了一下，可以再問我一次嗎？',
+      content: finalReply,
     };
+    store.addTutorChatLog({
+      contextLabel: aiChatContext.label,
+      userText: clean,
+      assistantReply: finalReply,
+      blocked: Boolean(res.blocked),
+      safetyCategory: res.safetyCategory || null,
+    });
+    if (activeTab === 'parent') {
+      renderParentDashboard();
+    }
   } catch (err) {
     aiChatMessages[aiChatMessages.length - 1] = {
       role: 'assistant',
