@@ -1,15 +1,15 @@
 // ============================================================================
-// 雲朵小狗學園 — 寫真萌寵（貓／狗／兔）＋ 聖誕配件 ＋ 全萌寵通用表情包換裝系統
-// 1. 7 隻寫真萌寵（含雪球小白兔、奶油垂耳兔、比熊、布偶貓、柯基、橘貓、黃金獵犬）
+// 雲朵小狗學園 — 寫真萌寵（貓／狗／兔／倉鼠／小羊）＋ 聖誕配件 ＋ 真實換臉表情包系統
+// 1. 9 隻寫真萌寵（比熊、小白兔、垂耳兔、黃金倉鼠、雲朵小羊、布偶貓、柯基、橘貓、黃金獵犬）
 // 2. 4 隻原創插畫角色（完整相容既有 iPad 紀錄）
-// 3. 表情包系統（moodpack）：12 種可愛表情貼紙與特效（正向為主＋2 個逗趣負向），
-//    可套用在所有萌寵身上！
-// 4. 商店售價已再次調整為 2 倍，讓收集更有長期成就感。
+// 3. 真實換臉表情包（moodpack）：直接改變每隻萌寵臉上的眼睛、眉毛、腮紅與嘴巴表情
+//    （10 款正向／自然 ＋ 2 款逗趣生氣／委屈），非單純貼 Emoji 貼紙！
+// 4. 商店售價已調整為 2× 區間，讓收集更有長期成就感。
 // ============================================================================
 
 export const WARDROBE_CATEGORIES = [
   { id: 'base', label: '🐾 萌寵夥伴' },
-  { id: 'moodpack', label: '😊 表情包' },
+  { id: 'moodpack', label: '😊 換臉表情' },
   { id: 'headwear', label: '🎅 頭飾帽子' },
   { id: 'outfit', label: '🧣 圍巾服裝' },
   { id: 'face', label: '👓 臉部配件' },
@@ -17,31 +17,77 @@ export const WARDROBE_CATEGORIES = [
   { id: 'frame', label: '✨ 相框特效' },
 ];
 
-// 寫真萌寵的頭頂／眼睛／鼻子／脖子精準錨點（以 viewBox 220x220 為基準）
+// 9 隻寫真萌寵的精準五官錨點（以 viewBox 220x220 實測校正，供帽子／眼鏡／圍巾與真實換臉對齊）
 export const REAL_PET_PROFILES = {
   real_bichon: {
     src: '/assets/pets/bichon.jpg',
     headY: 50,
-    eyeY: 101,
-    noseY: 121,
-    neckY: 158,
+    eyeY: 99,
+    noseY: 118,
+    neckY: 160,
     headScale: 1.0,
+    leftEye: [90, 99],
+    rightEye: [130, 99],
+    eyeR: 12,
+    mouth: [110, 134],
+    furEye: '#f3ede6',
+    furMouth: '#ece6df',
   },
   real_white_bunny: {
     src: '/assets/pets/white-bunny.jpg',
     headY: 88,
     eyeY: 127,
-    noseY: 150,
+    noseY: 148,
     neckY: 176,
     headScale: 0.84,
+    leftEye: [88, 127],
+    rightEye: [132, 127],
+    eyeR: 11,
+    mouth: [110, 160],
+    furEye: '#f2f3f2',
+    furMouth: '#eef0ef',
   },
   real_lop_bunny: {
     src: '/assets/pets/lop-bunny.jpg',
     headY: 64,
-    eyeY: 102,
-    noseY: 130,
-    neckY: 164,
+    eyeY: 100,
+    noseY: 128,
+    neckY: 166,
+    headScale: 0.94,
+    leftEye: [84, 100],
+    rightEye: [136, 100],
+    eyeR: 11,
+    mouth: [110, 139],
+    furEye: '#cfa785',
+    furMouth: '#d5b293',
+  },
+  real_hamster: {
+    src: '/assets/pets/hamster.jpg',
+    headY: 58,
+    eyeY: 89,
+    noseY: 114,
+    neckY: 162,
     headScale: 0.96,
+    leftEye: [89, 89],
+    rightEye: [130, 89],
+    eyeR: 11,
+    mouth: [110, 132],
+    furEye: '#dfad7d',
+    furMouth: '#e8d0b5',
+  },
+  real_lamb: {
+    src: '/assets/pets/lamb.jpg',
+    headY: 62,
+    eyeY: 96,
+    noseY: 127,
+    neckY: 164,
+    headScale: 0.92,
+    leftEye: [84, 96],
+    rightEye: [137, 96],
+    eyeR: 11,
+    mouth: [110, 141],
+    furEye: '#f0e9e0',
+    furMouth: '#e9dfd5',
   },
   real_ragdoll: {
     src: '/assets/pets/ragdoll.jpg',
@@ -49,39 +95,65 @@ export const REAL_PET_PROFILES = {
     eyeY: 112,
     noseY: 129,
     neckY: 165,
-    headScale: 0.96,
+    headScale: 0.95,
+    leftEye: [90, 112],
+    rightEye: [130, 112],
+    eyeR: 13,
+    mouth: [110, 142],
+    furEye: '#dcd7d2',
+    furMouth: '#e8e4e0',
   },
   real_corgi: {
     src: '/assets/pets/corgi.jpg',
     headY: 66,
     eyeY: 106,
     noseY: 125,
-    neckY: 164,
+    neckY: 166,
     headScale: 0.94,
+    leftEye: [92, 106],
+    rightEye: [129, 106],
+    eyeR: 12,
+    mouth: [110, 145],
+    furEye: '#d49a6a',
+    furMouth: '#f3ede7',
   },
   real_orange_cat: {
     src: '/assets/pets/orange-cat.jpg',
     headY: 68,
-    eyeY: 112,
+    eyeY: 111,
     noseY: 128,
-    neckY: 164,
+    neckY: 166,
     headScale: 0.95,
+    leftEye: [91, 111],
+    rightEye: [128, 111],
+    eyeR: 13,
+    mouth: [110, 140],
+    furEye: '#d09c66',
+    furMouth: '#e1bc94',
   },
   real_golden: {
     src: '/assets/pets/golden.jpg',
     headY: 58,
-    eyeY: 97,
-    noseY: 120,
-    neckY: 156,
-    headScale: 1.0,
+    eyeY: 96,
+    noseY: 119,
+    neckY: 158,
+    headScale: 0.98,
+    leftEye: [90, 96],
+    rightEye: [129, 96],
+    eyeR: 11,
+    mouth: [110, 136],
+    furEye: '#e2c59c',
+    furMouth: '#e7cfa9',
   },
 };
 
 export const WARDROBE_ITEMS = [
-  // ── 萌寵夥伴（新增兩隻寫真兔子，售價全數 2×）──
+  // ── 萌寵夥伴（新增寫真兔子、黃金倉鼠、雲朵小羊）──
   { id: 'real_bichon', cat: 'base', name: '雲朵比熊犬', icon: '🐶', price: 0, tag: '寫真' },
   { id: 'real_white_bunny', cat: 'base', name: '雪球小白兔', icon: '🐰', price: 320, tag: '寫真' },
   { id: 'real_lop_bunny', cat: 'base', name: '奶油垂耳兔', icon: '🐇', price: 380, tag: '寫真' },
+  { id: 'real_hamster', cat: 'base', name: '黃金小倉鼠', icon: '🐹', price: 340, tag: '寫真' },
+  { id: 'real_lamb', cat: 'base', name: '雲朵小綿羊', icon: '🐑', price: 400, tag: '寫真' },
   { id: 'real_ragdoll', cat: 'base', name: '棉花糖布偶貓', icon: '🐱', price: 360, tag: '寫真' },
   { id: 'real_corgi', cat: 'base', name: '焦糖小柯基', icon: '🐕', price: 440, tag: '寫真' },
   { id: 'real_orange_cat', cat: 'base', name: '橘子小奶貓', icon: '🐈', price: 480, tag: '寫真' },
@@ -91,19 +163,19 @@ export const WARDROBE_ITEMS = [
   { id: 'milk_kitty', cat: 'base', name: '奶昔小甜貓（插畫）', icon: '🐾', price: 360 },
   { id: 'pudding_bear', cat: 'base', name: '布丁雲小熊（插畫）', icon: '🐻', price: 440 },
 
-  // ── 表情包（可套用在所有萌寵：10 種正向／自然 ＋ 2 種逗趣負向）──
-  { id: 'expr_none', cat: 'moodpack', name: '自然原味表情', icon: '🙂', price: 0 },
-  { id: 'expr_happy_laugh', cat: 'moodpack', name: '開心大笑哈哈', icon: '😆', price: 0, tag: '表情' },
-  { id: 'expr_cheer_go', cat: 'moodpack', name: '元氣滿滿加油', icon: '💪', price: 220, tag: '表情' },
-  { id: 'expr_shy_blush', cat: 'moodpack', name: '害羞甜甜笑', icon: '🥰', price: 220, tag: '表情' },
-  { id: 'expr_heart_eyes', cat: 'moodpack', name: '眼冒愛心喜歡', icon: '😍', price: 240, tag: '表情' },
-  { id: 'expr_starry_wow', cat: 'moodpack', name: '閃亮星星驚喜', icon: '🤩', price: 260, tag: '表情' },
-  { id: 'expr_genius', cat: 'moodpack', name: '靈機一動懂了', icon: '💡', price: 260, tag: '表情' },
-  { id: 'expr_cool_star', cat: 'moodpack', name: '超酷閃亮得意', icon: '😎', price: 280, tag: '表情' },
-  { id: 'expr_angel_kiss', cat: 'moodpack', name: '愛心飛吻送你', icon: '😘', price: 300, tag: '表情' },
-  { id: 'expr_celebrate', cat: 'moodpack', name: '滿分慶祝撒花', icon: '🥳', price: 340, tag: '表情' },
-  { id: 'expr_grumpy', cat: 'moodpack', name: '小氣噗噗哼哼', icon: '😤', price: 240, tag: '表情' },
-  { id: 'expr_teary', cat: 'moodpack', name: '委屈巴巴淚眼', icon: '🥺', price: 240, tag: '表情' },
+  // ── 真實換臉表情包（直接改變每隻萌寵臉上的眼睛、眉毛、腮紅與嘴巴！10 正向/自然＋2 負向）──
+  { id: 'expr_none', cat: 'moodpack', name: '自然原味臉', icon: '🙂', price: 0 },
+  { id: 'expr_happy_laugh', cat: 'moodpack', name: '彎眼開心大笑', icon: '😆', price: 0, tag: '表情' },
+  { id: 'expr_cheer_go', cat: 'moodpack', name: '元氣亮晶晶眼', icon: '😄', price: 220, tag: '表情' },
+  { id: 'expr_shy_blush', cat: 'moodpack', name: '害羞瞇眼臉紅', icon: '🥰', price: 220, tag: '表情' },
+  { id: 'expr_heart_eyes', cat: 'moodpack', name: '雙眼冒大愛心', icon: '😍', price: 240, tag: '表情' },
+  { id: 'expr_starry_wow', cat: 'moodpack', name: '閃亮金星星眼', icon: '🤩', price: 260, tag: '表情' },
+  { id: 'expr_genius', cat: 'moodpack', name: '挑眉靈機一動', icon: '🧐', price: 260, tag: '表情' },
+  { id: 'expr_cool_star', cat: 'moodpack', name: '酷酷墨鏡歪笑', icon: '😎', price: 280, tag: '表情' },
+  { id: 'expr_angel_kiss', cat: 'moodpack', name: '啾咪眨眼嘟嘴', icon: '😘', price: 300, tag: '表情' },
+  { id: 'expr_celebrate', cat: 'moodpack', name: '滿分笑到瞇眼', icon: '🥳', price: 340, tag: '表情' },
+  { id: 'expr_grumpy', cat: 'moodpack', name: '皺眉氣噗噗臉', icon: '😤', price: 240, tag: '表情' },
+  { id: 'expr_teary', cat: 'moodpack', name: '淚眼汪汪委屈', icon: '🥺', price: 240, tag: '表情' },
 
   // ── 頭飾帽子（2× 售價，含聖誕限定）──
   { id: 'none_head', cat: 'headwear', name: '不戴頭飾', icon: '🫧', price: 0 },
@@ -167,7 +239,7 @@ export function getItemById(id) {
   return WARDROBE_ITEMS.find((x) => x.id === id);
 }
 
-// 繪製寫真萌寵（套用真實對齊配件＋通用表情包）或插畫角色 SVG
+// 繪製寫真萌寵（套用真實五官換臉＋對齊配件）或插畫角色 SVG
 export function renderAvatarSVG(avatarCfg, mood = 'happy') {
   const cfg = {
     base: 'real_bichon',
@@ -189,11 +261,10 @@ export function renderAvatarSVG(avatarCfg, mood = 'happy') {
   const bodyLayer = renderBaseBody(cfg.base);
   const outfitLayer = renderOutfit(cfg.outfit, false);
   const headLayer = renderBaseHead(cfg.base);
-  const faceLayer = renderExpressionAndFace(mood, cfg.face, cfg.base);
+  const faceLayer = renderExpressionAndFace(mood, cfg.face, cfg.base, cfg.moodpack);
   const headwearLayer = renderHeadwear(cfg.headwear);
   const propLayer = renderProp(cfg.prop);
   const fgFrameLayer = renderPhotoOverlayFrame(cfg.frame, true);
-  const moodpackLayer = renderMoodPackOverlay(cfg.moodpack, 104);
 
   return `<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="雲朵小夥伴頭像">
     ${bgLayer}
@@ -204,13 +275,15 @@ export function renderAvatarSVG(avatarCfg, mood = 'happy') {
     ${headwearLayer}
     ${propLayer}
     ${fgFrameLayer}
-    ${moodpackLayer}
   </svg>`;
 }
 
 function renderRealPetAvatarSVG(pet, cfg, mood) {
-  const clipId = `petClip_${cfg.base}_${Math.random().toString(36).slice(2, 6)}`;
-  const shadowId = `accShadow_${Math.random().toString(36).slice(2, 6)}`;
+  const uid = Math.random().toString(36).slice(2, 7);
+  const clipId = `petClip_${cfg.base}_${uid}`;
+  const shadowId = `accShadow_${uid}`;
+  const eyePatchGrad = `eyePatch_${uid}`;
+  const mouthPatchGrad = `mouthPatch_${uid}`;
 
   const headScale = pet.headScale || 1;
   const headTransform = `translate(110, ${pet.headY}) scale(${headScale}) translate(-110, ${-60})`;
@@ -219,11 +292,11 @@ function renderRealPetAvatarSVG(pet, cfg, mood) {
   const neckDy = pet.neckY - 156;
 
   const outfitLayer = renderOutfit(cfg.outfit, true);
-  const faceLayer = renderRealFaceAcc(cfg.face, eyeDy, noseDy);
+  const faceExprLayer = renderRealFaceExpression(pet, cfg.moodpack, eyePatchGrad, mouthPatchGrad);
+  const faceAccLayer = renderRealFaceAcc(cfg.face, eyeDy, noseDy);
   const headwearLayer = renderHeadwear(cfg.headwear);
   const propLayer = renderProp(cfg.prop);
   const frameOverlay = renderPhotoOverlayFrame(cfg.frame, false);
-  const moodpackLayer = renderMoodPackOverlay(cfg.moodpack, pet.eyeY);
   const moodOverlay = cfg.moodpack && cfg.moodpack !== 'expr_none' ? '' : renderRealMoodAccent(mood);
 
   return `<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="寫真萌寵頭像">
@@ -234,124 +307,276 @@ function renderRealPetAvatarSVG(pet, cfg, mood) {
       <filter id="${shadowId}" x="-20%" y="-20%" width="140%" height="140%">
         <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#2E1C14" flood-opacity="0.28"/>
       </filter>
+      <radialGradient id="${eyePatchGrad}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${pet.furEye}" stop-opacity="0.98"/>
+        <stop offset="68%" stop-color="${pet.furEye}" stop-opacity="0.94"/>
+        <stop offset="100%" stop-color="${pet.furEye}" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="${mouthPatchGrad}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${pet.furMouth}" stop-opacity="0.96"/>
+        <stop offset="65%" stop-color="${pet.furMouth}" stop-opacity="0.88"/>
+        <stop offset="100%" stop-color="${pet.furMouth}" stop-opacity="0"/>
+      </radialGradient>
     </defs>
     <g clip-path="url(#${clipId})">
       <image href="${pet.src}" x="0" y="0" width="220" height="220" preserveAspectRatio="xMidYMid slice"/>
       <g transform="translate(0, ${neckDy})" filter="url(#${shadowId})">${outfitLayer}</g>
-      <g filter="url(#${shadowId})">${faceLayer}</g>
+      ${faceExprLayer}
+      <g filter="url(#${shadowId})">${faceAccLayer}</g>
       <g transform="${headTransform}" filter="url(#${shadowId})">${headwearLayer}</g>
       <g filter="url(#${shadowId})">${propLayer}</g>
       ${frameOverlay}
       ${moodOverlay}
-      ${moodpackLayer}
     </g>
   </svg>`;
 }
 
-// 通用表情包特效層（適用於所有寫真貓／狗／兔與插畫小夥伴！）
-function renderMoodPackOverlay(moodpack, eyeY = 104) {
-  const pill = (text, bg, border, fg) => `
-    <g>
-      <rect x="12" y="12" width="${Math.max(58, text.length * 14 + 22)}" height="28" rx="14" fill="${bg}" stroke="${border}" stroke-width="2.4"/>
-      <text x="${12 + Math.max(58, text.length * 14 + 22) / 2}" y="31" text-anchor="middle" font-size="13.5" font-weight="900" fill="${fg}">${text}</text>
+// 繪製寫真萌寵「臉上真實五官表情」——精準定位在每隻萌寵的左右眼、眉毛、臉頰與嘴巴上！
+function renderRealFaceExpression(pet, moodpack, eyePatchGrad, mouthPatchGrad) {
+  if (!moodpack || moodpack === 'expr_none') return '';
+
+  const [lx, ly] = pet.leftEye;
+  const [rx, ry] = pet.rightEye;
+  const [mx, my] = pet.mouth;
+  const r = pet.eyeR || 11.5;
+
+  const coverLeftEye = `<ellipse cx="${lx}" cy="${ly}" rx="${r + 4}" ry="${r + 3}" fill="url(#${eyePatchGrad})"/>`;
+  const coverRightEye = `<ellipse cx="${rx}" cy="${ry}" rx="${r + 4}" ry="${r + 3}" fill="url(#${eyePatchGrad})"/>`;
+  const coverBothEyes = `${coverLeftEye}${coverRightEye}`;
+  const coverMouth = `<ellipse cx="${mx}" cy="${my}" rx="20" ry="12" fill="url(#${mouthPatchGrad})"/>`;
+
+  const cheeks = (color = '#FF89A8', opacity = 0.56, hatch = false) => `
+    <g opacity="${opacity}">
+      <ellipse cx="${lx - 13}" cy="${ly + 16}" rx="12" ry="6.5" fill="${color}"/>
+      <ellipse cx="${rx + 13}" cy="${ry + 16}" rx="12" ry="6.5" fill="${color}"/>
+      ${hatch ? `
+        <g stroke="#E11D48" stroke-width="1.6" stroke-linecap="round" opacity="0.72">
+          <line x1="${lx - 18}" y1="${ly + 19}" x2="${lx - 14}" y2="${ly + 13}"/>
+          <line x1="${lx - 13}" y1="${ly + 19}" x2="${lx - 9}" y2="${ly + 13}"/>
+          <line x1="${lx - 8}" y1="${ly + 19}" x2="${lx - 4}" y2="${ly + 13}"/>
+          <line x1="${rx + 8}" y1="${ry + 19}" x2="${rx + 12}" y2="${ry + 13}"/>
+          <line x1="${rx + 13}" y1="${ry + 19}" x2="${rx + 17}" y2="${ry + 13}"/>
+          <line x1="${rx + 18}" y1="${ry + 19}" x2="${rx + 22}" y2="${ry + 13}"/>
+        </g>` : ''}
+    </g>
+  `;
+
+  const heartAt = (cx, cy, s = 1) => `
+    <g transform="translate(${cx},${cy}) scale(${s})">
+      <path d="M0 9 C-13 0 -13 -11 -6 -11 C-2 -11 0 -7.5 0 -5.5 C0 -7.5 2 -11 6 -11 C13 -11 13 0 0 9 Z"
+        fill="#F43F5E" stroke="#9F1239" stroke-width="1.5" stroke-linejoin="round"/>
+      <ellipse cx="-4.2" cy="-5.5" rx="2.2" ry="1.4" transform="rotate(-24 -4.2 -5.5)" fill="#FFFFFF" opacity="0.82"/>
+    </g>
+  `;
+
+  const starAt = (cx, cy, s = 1) => `
+    <g transform="translate(${cx},${cy}) scale(${s})">
+      <polygon points="0,-12 3.4,-3.8 12,-3.2 5.4,2.4 7.6,11 0,6.2 -7.6,11 -5.4,2.4 -12,-3.2 -3.4,-3.8"
+        fill="#FACC15" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="0" cy="0" r="3.4" fill="#FFFBEB"/>
     </g>
   `;
 
   switch (moodpack) {
     case 'expr_happy_laugh':
       return `
-        ${pill('😆 哈哈!', '#FFF7D6', '#F59E0B', '#92400E')}
-        <g stroke="#F59E0B" stroke-width="3" stroke-linecap="round">
-          <line x1="176" y1="30" x2="188" y2="20"/>
-          <line x1="184" y1="42" x2="198" y2="38"/>
-          <line x1="178" y1="54" x2="192" y2="58"/>
+        <g>
+          ${coverBothEyes}
+          ${cheeks('#FF86A6', 0.58)}
+          <!-- 彎彎開心笑眼 -->
+          <path d="M${lx - 10} ${ly + 3} Q${lx} ${ly - 10} ${lx + 10} ${ly + 3}" fill="none" stroke="#3B2314" stroke-width="4" stroke-linecap="round"/>
+          <path d="M${rx - 10} ${ry + 3} Q${rx} ${ry - 10} ${rx + 10} ${ry + 3}" fill="none" stroke="#3B2314" stroke-width="4" stroke-linecap="round"/>
+          <!-- 眉梢微揚 -->
+          <path d="M${lx - 7} ${ly - 12} Q${lx} ${ly - 16} ${lx + 7} ${ly - 12}" fill="none" stroke="#6B442A" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+          <path d="M${rx - 7} ${ry - 12} Q${rx} ${ry - 16} ${rx + 7} ${ry - 12}" fill="none" stroke="#6B442A" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+          <!-- 開懷露舌大笑嘴 -->
+          ${coverMouth}
+          <path d="M${mx - 12} ${my - 4} Q${mx} ${my - 1} ${mx + 12} ${my - 4} Q${mx + 11} ${my + 12} ${mx} ${my + 12} Q${mx - 11} ${my + 12} ${mx - 12} ${my - 4} Z"
+            fill="#881337" stroke="#3B2314" stroke-width="2.2" stroke-linejoin="round"/>
+          <ellipse cx="${mx}" cy="${my + 7}" rx="7.2" ry="4.5" fill="#FB7185"/>
         </g>
-        <text x="26" y="198" font-size="22">✨</text>
       `;
-    case 'expr_heart_eyes':
-      return `
-        ${pill('😍 喜歡!', '#FFEAF2', '#FB7185', '#BE123C')}
-        <text x="172" y="42" font-size="22">💖</text>
-        <text x="184" y="76" font-size="15">💗</text>
-        <text x="16" y="72" font-size="16">💕</text>
-        <text x="20" y="198" font-size="18">♥</text>
-      `;
+
     case 'expr_cheer_go':
       return `
-        ${pill('💪 加油!', '#E5FAF0', '#10B981', '#065F46')}
-        <text x="174" y="44" font-size="22">⭐</text>
-        <path d="M18 176 Q34 162 50 176" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round"/>
-        <text x="20" y="198" font-size="20">🌟</text>
+        <g>
+          ${cheeks('#FF8FA3', 0.52)}
+          <!-- 亮晶晶動漫大眼神光 -->
+          <circle cx="${lx - 3}" cy="${ly - 3}" r="3.4" fill="#FFFFFF"/>
+          <circle cx="${lx + 3.5}" cy="${ly + 3}" r="1.8" fill="#FFF7B2"/>
+          <circle cx="${rx - 3}" cy="${ry - 3}" r="3.4" fill="#FFFFFF"/>
+          <circle cx="${rx + 3.5}" cy="${ry + 3}" r="1.8" fill="#FFF7B2"/>
+          <!-- 元氣精神眉毛 -->
+          <path d="M${lx - 10} ${ly - 12} Q${lx} ${ly - 19} ${lx + 10} ${ly - 13}" fill="none" stroke="#4A2E1B" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M${rx - 10} ${ry - 13} Q${rx} ${ry - 19} ${rx + 10} ${ry - 12}" fill="none" stroke="#4A2E1B" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- 自信陽光微笑 -->
+          ${coverMouth}
+          <path d="M${mx - 13} ${my - 3} Q${mx} ${my + 10} ${mx + 13} ${my - 3}" fill="#FDA4AF" stroke="#3B2314" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
       `;
+
     case 'expr_shy_blush':
       return `
-        ${pill('🥰 嘿嘿♡', '#FFEAF2', '#F472B6', '#9D174D')}
-        <ellipse cx="64" cy="${eyeY + 14}" rx="15" ry="7.5" fill="#FF7EA5" opacity="0.52"/>
-        <ellipse cx="156" cy="${eyeY + 14}" rx="15" ry="7.5" fill="#FF7EA5" opacity="0.52"/>
-        <text x="174" y="44" font-size="19">🌸</text>
-        <text x="18" y="198" font-size="18">💕</text>
+        <g>
+          ${coverBothEyes}
+          ${cheeks('#FF7499', 0.68, true)}
+          <!-- 害羞 > < 瞇眼 -->
+          <path d="M${lx - 9} ${ly - 6} L${lx + 7} ${ly} L${lx - 9} ${ly + 6}" fill="none" stroke="#3B2314" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M${rx + 9} ${ry - 6} L${rx - 7} ${ry} L${rx + 9} ${ry + 6}" fill="none" stroke="#3B2314" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 害羞小小 ω 微笑 -->
+          ${coverMouth}
+          <path d="M${mx - 9} ${my - 1} Q${mx - 4.5} ${my + 6} ${mx} ${my} Q${mx + 4.5} ${my + 6} ${mx + 9} ${my - 1}"
+            fill="none" stroke="#3B2314" stroke-width="2.8" stroke-linecap="round"/>
+        </g>
       `;
+
+    case 'expr_heart_eyes':
+      return `
+        <g>
+          ${coverBothEyes}
+          ${cheeks('#FF7A9E', 0.6)}
+          ${heartAt(lx, ly + 1, 1.08)}
+          ${heartAt(rx, ry + 1, 1.08)}
+          ${coverMouth}
+          <path d="M${mx - 10} ${my - 2} Q${mx} ${my + 9} ${mx + 10} ${my - 2}" fill="#FDA4AF" stroke="#3B2314" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      `;
+
     case 'expr_starry_wow':
       return `
-        ${pill('🤩 哇塞!', '#EEF6FF', '#3B82F6', '#1D4ED8')}
-        <path d="M186 24 L190 34 L200 38 L190 42 L186 52 L182 42 L172 38 L182 34 Z" fill="#FDE047" stroke="#D97706" stroke-width="1.4"/>
-        <path d="M26 172 L29 179 L36 182 L29 185 L26 192 L23 185 L16 182 L23 179 Z" fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.2"/>
-        <text x="174" y="84" font-size="16">✨</text>
+        <g>
+          ${coverBothEyes}
+          ${cheeks('#FF9DB5', 0.48)}
+          ${starAt(lx, ly, 1.05)}
+          ${starAt(rx, ry, 1.05)}
+          <!-- 驚喜挑眉 -->
+          <path d="M${lx - 8} ${ly - 15} Q${lx} ${ly - 20} ${lx + 8} ${ly - 15}" fill="none" stroke="#4A2E1B" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M${rx - 8} ${ry - 15} Q${rx} ${ry - 20} ${rx + 8} ${ry - 15}" fill="none" stroke="#4A2E1B" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- 哇塞驚喜 O 型嘴 -->
+          ${coverMouth}
+          <ellipse cx="${mx}" cy="${my + 2}" rx="7" ry="8.5" fill="#9F1239" stroke="#3B2314" stroke-width="2.4"/>
+          <ellipse cx="${mx}" cy="${my + 6}" rx="4" ry="2.6" fill="#FB7185"/>
+        </g>
       `;
+
     case 'expr_genius':
       return `
-        ${pill('💡 懂了!', '#FEF9C3', '#EAB308', '#854D0E')}
-        <g transform="translate(174,18)">
-          <circle cx="14" cy="14" r="12" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.2"/>
-          <text x="14" y="19" text-anchor="middle" font-size="15">💡</text>
+        <g>
+          <!-- 一高一低思考挑眉＋閃亮眼眸 -->
+          <path d="M${lx - 10} ${ly - 13} Q${lx} ${ly - 14} ${lx + 10} ${ly - 11}" fill="none" stroke="#3B2314" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M${rx - 10} ${ry - 16} Q${rx} ${ry - 23} ${rx + 10} ${ry - 15}" fill="none" stroke="#3B2314" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="${lx - 2.5}" cy="${ly - 2.5}" r="3" fill="#FFFFFF"/>
+          <circle cx="${rx - 2.5}" cy="${ry - 2.5}" r="3.4" fill="#FEF08A"/>
+          <!-- 聰明自信微笑 -->
+          ${coverMouth}
+          <path d="M${mx - 11} ${my + 1} Q${mx + 2} ${my + 6} ${mx + 12} ${my - 4}" fill="none" stroke="#3B2314" stroke-width="3" stroke-linecap="round"/>
         </g>
-        <text x="20" y="198" font-size="18">✨</text>
       `;
-    case 'expr_cool_star':
+
+    case 'expr_cool_star': {
+      const midX = (lx + rx) / 2;
+      const midY = (ly + ry) / 2;
+      const dx = Math.max(18, (rx - lx) / 2);
       return `
-        ${pill('😎 超棒!', '#E0F2FE', '#0284C7', '#075985')}
-        <g transform="translate(0, ${eyeY - 104})">
-          <rect x="70" y="92" width="34" height="20" rx="7" fill="rgba(25,35,55,0.84)" stroke="#FACC15" stroke-width="2.4"/>
-          <rect x="116" y="92" width="34" height="20" rx="7" fill="rgba(25,35,55,0.84)" stroke="#FACC15" stroke-width="2.4"/>
-          <line x1="104" y1="100" x2="116" y2="100" stroke="#FACC15" stroke-width="3"/>
-          <line x1="76" y1="97" x2="86" y2="107" stroke="rgba(255,255,255,0.65)" stroke-width="2.2"/>
-          <line x1="122" y1="97" x2="132" y2="107" stroke="rgba(255,255,255,0.65)" stroke-width="2.2"/>
+        <g>
+          <!-- 酷炫黑金墨鏡正對雙眼 -->
+          <rect x="${lx - 17}" y="${ly - 11}" width="34" height="22" rx="7" fill="rgba(18,24,38,0.9)" stroke="#FACC15" stroke-width="2.6"/>
+          <rect x="${rx - 17}" y="${ry - 11}" width="34" height="22" rx="7" fill="rgba(18,24,38,0.9)" stroke="#FACC15" stroke-width="2.6"/>
+          <line x1="${lx + 17}" y1="${midY - 2}" x2="${rx - 17}" y2="${midY - 2}" stroke="#FACC15" stroke-width="3.2"/>
+          <line x1="${lx - 11}" y1="${ly - 5}" x2="${lx - 1}" y2="${ly + 6}" stroke="rgba(255,255,255,0.72)" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="${rx - 11}" y1="${ry - 5}" x2="${rx - 1}" y2="${ry + 6}" stroke="rgba(255,255,255,0.72)" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="${midX - dx - 22}" y1="${midY - 4}" x2="${lx - 17}" y2="${ly - 2}" stroke="#FACC15" stroke-width="2.4"/>
+          <line x1="${rx + 17}" y1="${ry - 2}" x2="${midX + dx + 22}" y2="${midY - 4}" stroke="#FACC15" stroke-width="2.4"/>
+          <!-- 得意歪嘴帥氣笑 -->
+          ${coverMouth}
+          <path d="M${mx - 10} ${my + 2} Q${mx + 3} ${my + 5} ${mx + 14} ${my - 5}" fill="none" stroke="#3B2314" stroke-width="3.2" stroke-linecap="round"/>
         </g>
-        <text x="176" y="46" font-size="20">⚡</text>
       `;
+    }
+
     case 'expr_angel_kiss':
       return `
-        ${pill('😘 啾咪!', '#FCE7F3', '#EC4899', '#9D174D')}
-        <text x="164" y="138" font-size="20">💋</text>
-        <text x="182" y="114" font-size="16">💖</text>
-        <text x="174" y="42" font-size="18">✨</text>
+        <g>
+          ${coverRightEye}
+          ${cheeks('#FF7EA8', 0.6)}
+          <!-- 左眼亮晶晶、右眼俏皮眨眼 -->
+          <circle cx="${lx - 2.5}" cy="${ly - 2.5}" r="3.2" fill="#FFFFFF"/>
+          <path d="M${lx - 9} ${ly - 9} Q${lx} ${ly - 14} ${lx + 8} ${ly - 10}" fill="none" stroke="#3B2314" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M${rx + 9} ${ry - 5} Q${rx - 5} ${ry} ${rx + 9} ${ry + 5}" fill="none" stroke="#3B2314" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 可愛嘟嘟啾咪 3 字嘴＋嘴邊飛出小愛心 -->
+          ${coverMouth}
+          <path d="M${mx - 5} ${my - 5} Q${mx + 5} ${my - 3} ${mx} ${my + 1} Q${mx + 6} ${my + 5} ${mx - 5} ${my + 7}"
+            fill="none" stroke="#BE123C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          ${heartAt(mx + 18, my - 2, 0.55)}
+        </g>
       `;
+
     case 'expr_celebrate':
       return `
-        ${pill('🥳 滿分!', '#FEF3C7', '#F59E0B', '#B45309')}
-        <text x="174" y="42" font-size="22">🎉</text>
-        <text x="18" y="198" font-size="22">🎊</text>
-        <circle cx="192" cy="72" r="4" fill="#F472B6"/>
-        <circle cx="24" cy="72" r="4" fill="#38BDF8"/>
-        <circle cx="182" cy="112" r="3.5" fill="#FACC15"/>
-        <circle cx="34" cy="116" r="3.5" fill="#34D399"/>
+        <g>
+          ${coverBothEyes}
+          ${cheeks('#FF86A6', 0.62)}
+          <!-- 笑到瞇成彎月眼＋眼角金星閃光 -->
+          <path d="M${lx - 11} ${ly + 4} Q${lx} ${ly - 11} ${lx + 11} ${ly + 4}" fill="none" stroke="#3B2314" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M${rx - 11} ${ry + 4} Q${rx} ${ry - 11} ${rx + 11} ${ry + 4}" fill="none" stroke="#3B2314" stroke-width="4.2" stroke-linecap="round"/>
+          ${starAt(lx - 15, ly - 8, 0.45)}
+          ${starAt(rx + 15, ry - 8, 0.45)}
+          <!-- 滿分哈哈大張口笑 -->
+          ${coverMouth}
+          <path d="M${mx - 14} ${my - 5} Q${mx} ${my - 2} ${mx + 14} ${my - 5} Q${mx + 13} ${my + 13} ${mx} ${my + 13} Q${mx - 13} ${my + 13} ${mx - 14} ${my - 5} Z"
+            fill="#881337" stroke="#3B2314" stroke-width="2.4" stroke-linejoin="round"/>
+          <ellipse cx="${mx}" cy="${my + 8}" rx="8.5" ry="4.8" fill="#FB7185"/>
+        </g>
       `;
+
     case 'expr_grumpy':
       return `
-        ${pill('😤 哼哼!', '#FEE2E2', '#EF4444', '#991B1B')}
-        <!-- 漫畫氣噗噗符號與蒸氣 -->
-        <text x="170" y="46" font-size="26">💢</text>
-        <text x="20" y="198" font-size="20">💨</text>
+        <g>
+          <!-- 氣噗噗臉頰漲紅＋壓眼粗眉＋生氣倒彎嘴 -->
+          ${cheeks('#F87171', 0.62)}
+          <!-- 蓋住眼睛上半呈現不爽半瞇眼 -->
+          <path d="M${lx - 13} ${ly - 12} L${lx + 13} ${ly - 4} L${lx + 13} ${ly - 1} L${lx - 13} ${ly - 5} Z" fill="${pet.furEye}" opacity="0.92"/>
+          <path d="M${rx + 13} ${ry - 12} L${rx - 13} ${ry - 4} L${rx - 13} ${ry - 1} L${rx + 13} ${ry - 5} Z" fill="${pet.furEye}" opacity="0.92"/>
+          <line x1="${lx - 12}" y1="${ly - 12}" x2="${lx + 12}" y2="${ly - 3}" stroke="#3B1D14" stroke-width="4.4" stroke-linecap="round"/>
+          <line x1="${rx + 12}" y1="${ry - 12}" x2="${rx - 12}" y2="${ry - 3}" stroke="#3B1D14" stroke-width="4.4" stroke-linecap="round"/>
+          <!-- 鼓嘴生氣倒勾 -->
+          ${coverMouth}
+          <path d="M${mx - 12} ${my + 6} Q${mx} ${my - 7} ${mx + 12} ${my + 6}" fill="none" stroke="#3B1D14" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- 額角小漫畫生氣筋 -->
+          <g stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" fill="none" transform="translate(${rx + 18}, ${ry - 24})">
+            <path d="M-5 -2 Q-1 -1 -2 -5"/>
+            <path d="M5 -2 Q1 -1 2 -5"/>
+            <path d="M-5 5 Q-1 4 -2 8"/>
+            <path d="M5 5 Q1 4 2 8"/>
+          </g>
+        </g>
       `;
+
     case 'expr_teary':
       return `
-        ${pill('🥺 嗚嗚…', '#DBEAFE', '#60A5FA', '#1E40AF')}
-        <!-- 眼角大淚滴與小雨雲 -->
-        <text x="172" y="46" font-size="24">🌧️</text>
-        <ellipse cx="78" cy="${eyeY + 14}" rx="4.2" ry="6.5" fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.3"/>
-        <ellipse cx="142" cy="${eyeY + 14}" rx="4.2" ry="6.5" fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.3"/>
+        <g>
+          <!-- 委屈八字眉＋水汪汪大淚光＋滑落眼淚＋發抖委屈嘴 -->
+          <path d="M${lx - 12} ${ly - 7} Q${lx - 2} ${ly - 11} ${lx + 10} ${ly - 16}" fill="none" stroke="#3B2314" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M${rx + 12} ${ry - 7} Q${rx + 2} ${ry - 11} ${rx - 10} ${ry - 16}" fill="none" stroke="#3B2314" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- 眼中水波光澤 -->
+          <ellipse cx="${lx}" cy="${ly + 3.5}" rx="${r - 2}" ry="4.5" fill="rgba(147,197,253,0.75)"/>
+          <ellipse cx="${rx}" cy="${ry + 3.5}" rx="${r - 2}" ry="4.5" fill="rgba(147,197,253,0.75)"/>
+          <circle cx="${lx - 3}" cy="${ly - 3}" r="3.6" fill="#FFFFFF"/>
+          <circle cx="${lx + 3}" cy="${ly + 3}" r="2.2" fill="#E0F2FE"/>
+          <circle cx="${rx - 3}" cy="${ry - 3}" r="3.6" fill="#FFFFFF"/>
+          <circle cx="${rx + 3}" cy="${ry + 3}" r="2.2" fill="#E0F2FE"/>
+          <!-- 臉頰滑落晶瑩淚珠 -->
+          <path d="M${lx - 6} ${ly + 11} Q${lx - 11} ${ly + 20} ${lx - 6} ${ly + 23} Q${lx - 1} ${ly + 20} ${lx - 6} ${ly + 11} Z"
+            fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.4"/>
+          <path d="M${rx + 6} ${ry + 11} Q${rx + 11} ${ry + 20} ${rx + 6} ${ry + 23} Q${rx + 1} ${ry + 20} ${rx + 6} ${ry + 11} Z"
+            fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.4"/>
+          <!-- 委屈顫抖小波浪嘴 -->
+          ${coverMouth}
+          <path d="M${mx - 11} ${my + 5} Q${mx - 5.5} ${my - 1} ${mx} ${my + 4} Q${mx + 5.5} ${my - 1} ${mx + 11} ${my + 5}"
+            fill="none" stroke="#3B2314" stroke-width="3" stroke-linecap="round"/>
+        </g>
       `;
-    case 'expr_none':
+
     default:
       return '';
   }
@@ -751,7 +976,164 @@ function renderBaseHead(base) {
   `;
 }
 
-function renderExpressionAndFace(mood, faceAcc, base) {
+function renderExpressionAndFace(mood, faceAcc, base, moodpack = 'expr_none') {
+  const eyeColor = base === 'cloud_pup' ? '#3B82C4' : '#594134';
+  const acc = renderRealFaceAcc(faceAcc, 0, -10);
+
+  if (moodpack && moodpack !== 'expr_none') {
+    const heart = (cx, cy, s = 1) => `
+      <g transform="translate(${cx},${cy}) scale(${s})">
+        <path d="M0 9 C-12 0 -12 -10 -5.5 -10 C-2 -10 0 -7 0 -5 C0 -7 2 -10 5.5 -10 C12 -10 12 0 0 9 Z" fill="#F43F5E" stroke="#9F1239" stroke-width="1.4"/>
+        <ellipse cx="-3.6" cy="-5" rx="2" ry="1.2" transform="rotate(-24 -3.6 -5)" fill="#FFFFFF" opacity="0.85"/>
+      </g>
+    `;
+    const star = (cx, cy, s = 1) => `
+      <g transform="translate(${cx},${cy}) scale(${s})">
+        <polygon points="0,-11 3.2,-3.5 11,-3 5,2.2 7,10 0,5.6 -7,10 -5,2.2 -11,-3 -3.2,-3.5" fill="#FACC15" stroke="#B45309" stroke-width="1.4"/>
+        <circle cx="0" cy="0" r="3" fill="#FFFBEB"/>
+      </g>
+    `;
+    let faceSvg = '';
+    switch (moodpack) {
+      case 'expr_happy_laugh':
+        faceSvg = `
+          <ellipse cx="72" cy="115" rx="11" ry="6" fill="#FF86A6" opacity="0.58"/>
+          <ellipse cx="148" cy="115" rx="11" ry="6" fill="#FF86A6" opacity="0.58"/>
+          <path d="M78 106 Q88 94 98 106" fill="none" stroke="#594134" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M122 106 Q132 94 142 106" fill="none" stroke="#594134" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M98 113 Q110 116 122 113 Q121 129 110 129 Q99 129 98 113 Z" fill="#881337" stroke="#594134" stroke-width="2.6"/>
+          <ellipse cx="110" cy="124" rx="7" ry="4" fill="#FB7185"/>
+        `;
+        break;
+      case 'expr_cheer_go':
+        faceSvg = `
+          <ellipse cx="72" cy="115" rx="10" ry="5.5" fill="#FF94B0" opacity="0.52"/>
+          <ellipse cx="148" cy="115" rx="10" ry="5.5" fill="#FF94B0" opacity="0.52"/>
+          <path d="M78 92 Q88 85 98 91" fill="none" stroke="#594134" stroke-width="3" stroke-linecap="round"/>
+          <path d="M122 91 Q132 85 142 92" fill="none" stroke="#594134" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="88" cy="104" rx="7" ry="8.5" fill="${eyeColor}"/>
+          <circle cx="85.5" cy="100.5" r="3" fill="#FFFFFF"/>
+          <circle cx="91" cy="107.5" r="1.6" fill="#FFF7B2"/>
+          <ellipse cx="132" cy="104" rx="7" ry="8.5" fill="${eyeColor}"/>
+          <circle cx="129.5" cy="100.5" r="3" fill="#FFFFFF"/>
+          <circle cx="135" cy="107.5" r="1.6" fill="#FFF7B2"/>
+          <path d="M98 114 Q110 126 122 114" fill="#FDA4AF" stroke="#594134" stroke-width="3" stroke-linecap="round"/>
+        `;
+        break;
+      case 'expr_shy_blush':
+        faceSvg = `
+          <ellipse cx="71" cy="115" rx="13" ry="7" fill="#FF7499" opacity="0.65"/>
+          <ellipse cx="149" cy="115" rx="13" ry="7" fill="#FF7499" opacity="0.65"/>
+          <g stroke="#E11D48" stroke-width="1.6" stroke-linecap="round" opacity="0.72">
+            <line x1="65" y1="118" x2="69" y2="112"/><line x1="71" y1="118" x2="75" y2="112"/>
+            <line x1="145" y1="118" x2="149" y2="112"/><line x1="151" y1="118" x2="155" y2="112"/>
+          </g>
+          <path d="M79 99 L95 104 L79 109" fill="none" stroke="#594134" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M141 99 L125 104 L141 109" fill="none" stroke="#594134" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M101 115 Q105.5 121 110 115 Q114.5 121 119 115" fill="none" stroke="#594134" stroke-width="3" stroke-linecap="round"/>
+        `;
+        break;
+      case 'expr_heart_eyes':
+        faceSvg = `
+          <ellipse cx="72" cy="116" rx="11" ry="6" fill="#FF7A9E" opacity="0.58"/>
+          <ellipse cx="148" cy="116" rx="11" ry="6" fill="#FF7A9E" opacity="0.58"/>
+          ${heart(88, 104, 1.05)}
+          ${heart(132, 104, 1.05)}
+          <path d="M100 114 Q110 125 120 114" fill="#FDA4AF" stroke="#594134" stroke-width="3" stroke-linecap="round"/>
+        `;
+        break;
+      case 'expr_starry_wow':
+        faceSvg = `
+          <path d="M80 90 Q88 85 96 90" fill="none" stroke="#594134" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M124 90 Q132 85 140 90" fill="none" stroke="#594134" stroke-width="2.6" stroke-linecap="round"/>
+          ${star(88, 104, 1.0)}
+          ${star(132, 104, 1.0)}
+          <ellipse cx="110" cy="119" rx="6.5" ry="8" fill="#9F1239" stroke="#594134" stroke-width="2.6"/>
+          <ellipse cx="110" cy="123" rx="3.8" ry="2.4" fill="#FB7185"/>
+        `;
+        break;
+      case 'expr_genius':
+        faceSvg = `
+          <path d="M78 93 Q88 92 98 95" fill="none" stroke="#594134" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M122 90 Q132 82 142 91" fill="none" stroke="#594134" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="88" cy="104" rx="6" ry="7.5" fill="${eyeColor}"/>
+          <circle cx="86" cy="101" r="2.6" fill="#FFFFFF"/>
+          <ellipse cx="132" cy="104" rx="6.5" ry="8" fill="${eyeColor}"/>
+          <circle cx="130" cy="101" r="3" fill="#FEF08A"/>
+          <path d="M100 118 Q112 122 122 113" fill="none" stroke="#594134" stroke-width="3.2" stroke-linecap="round"/>
+        `;
+        break;
+      case 'expr_cool_star':
+        faceSvg = `
+          <rect x="70" y="93" width="35" height="21" rx="7" fill="#1E293B" stroke="#FACC15" stroke-width="2.6"/>
+          <rect x="115" y="93" width="35" height="21" rx="7" fill="#1E293B" stroke="#FACC15" stroke-width="2.6"/>
+          <line x1="105" y1="102" x2="115" y2="102" stroke="#FACC15" stroke-width="3"/>
+          <line x1="76" y1="98" x2="86" y2="109" stroke="rgba(255,255,255,0.72)" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="121" y1="98" x2="131" y2="109" stroke="rgba(255,255,255,0.72)" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M100 119 Q113 122 123 113" fill="none" stroke="#594134" stroke-width="3.2" stroke-linecap="round"/>
+        `;
+        break;
+      case 'expr_angel_kiss':
+        faceSvg = `
+          <ellipse cx="72" cy="116" rx="11" ry="6" fill="#FF7EA8" opacity="0.58"/>
+          <ellipse cx="148" cy="116" rx="11" ry="6" fill="#FF7EA8" opacity="0.58"/>
+          <ellipse cx="88" cy="104" rx="6.5" ry="7.8" fill="${eyeColor}"/>
+          <circle cx="85.8" cy="100.8" r="2.6" fill="#FFFFFF"/>
+          <path d="M141 99 Q126 104 141 109" fill="none" stroke="#594134" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M106 112 Q115 114 110 118 Q116 122 106 124" fill="none" stroke="#BE123C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          ${heart(128, 117, 0.52)}
+        `;
+        break;
+      case 'expr_celebrate':
+        faceSvg = `
+          <ellipse cx="72" cy="116" rx="11" ry="6" fill="#FF86A6" opacity="0.62"/>
+          <ellipse cx="148" cy="116" rx="11" ry="6" fill="#FF86A6" opacity="0.62"/>
+          <path d="M77 107 Q88 92 99 107" fill="none" stroke="#594134" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M121 107 Q132 92 143 107" fill="none" stroke="#594134" stroke-width="4.2" stroke-linecap="round"/>
+          ${star(73, 95, 0.45)}
+          ${star(147, 95, 0.45)}
+          <path d="M96 113 Q110 116 124 113 Q123 130 110 130 Q97 130 96 113 Z" fill="#881337" stroke="#594134" stroke-width="2.6"/>
+          <ellipse cx="110" cy="125" rx="8" ry="4.5" fill="#FB7185"/>
+        `;
+        break;
+      case 'expr_grumpy':
+        faceSvg = `
+          <ellipse cx="72" cy="116" rx="12" ry="6.5" fill="#F87171" opacity="0.58"/>
+          <ellipse cx="148" cy="116" rx="12" ry="6.5" fill="#F87171" opacity="0.58"/>
+          <ellipse cx="88" cy="106" rx="6" ry="6.5" fill="${eyeColor}"/>
+          <circle cx="86.5" cy="104.5" r="2" fill="#FFFFFF"/>
+          <ellipse cx="132" cy="106" rx="6" ry="6.5" fill="${eyeColor}"/>
+          <circle cx="130.5" cy="104.5" r="2" fill="#FFFFFF"/>
+          <line x1="77" y1="93" x2="99" y2="101" stroke="#3B1D14" stroke-width="4.4" stroke-linecap="round"/>
+          <line x1="143" y1="93" x2="121" y2="101" stroke="#3B1D14" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M99 122 Q110 111 121 122" fill="none" stroke="#3B1D14" stroke-width="3.6" stroke-linecap="round"/>
+          <g stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" fill="none" transform="translate(150, 78)">
+            <path d="M-4 -2 Q-1 -1 -2 -4"/><path d="M4 -2 Q1 -1 2 -4"/>
+            <path d="M-4 4 Q-1 3 -2 6"/><path d="M4 4 Q1 3 2 6"/>
+          </g>
+        `;
+        break;
+      case 'expr_teary':
+        faceSvg = `
+          <path d="M77 96 Q86 93 97 88" fill="none" stroke="#594134" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M143 96 Q134 93 123 88" fill="none" stroke="#594134" stroke-width="3.4" stroke-linecap="round"/>
+          <ellipse cx="88" cy="105" rx="7.2" ry="8.4" fill="${eyeColor}"/>
+          <ellipse cx="88" cy="109" rx="5.6" ry="3.4" fill="#93C5FD" opacity="0.88"/>
+          <circle cx="85" cy="101" r="3" fill="#FFFFFF"/>
+          <ellipse cx="132" cy="105" rx="7.2" ry="8.4" fill="${eyeColor}"/>
+          <ellipse cx="132" cy="109" rx="5.6" ry="3.4" fill="#93C5FD" opacity="0.88"/>
+          <circle cx="129" cy="101" r="3" fill="#FFFFFF"/>
+          <path d="M81 114 Q76 122 81 125 Q86 122 81 114 Z" fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.3"/>
+          <path d="M139 114 Q144 122 139 125 Q134 122 139 114 Z" fill="#60A5FA" stroke="#FFFFFF" stroke-width="1.3"/>
+          <path d="M99 121 Q104.5 115 110 120 Q115.5 115 121 121" fill="none" stroke="#594134" stroke-width="3" stroke-linecap="round"/>
+        `;
+        break;
+      default:
+        break;
+    }
+    return `${acc}${faceSvg}`;
+  }
+
   let eyes = '';
   let mouth = '';
 
@@ -771,7 +1153,6 @@ function renderExpressionAndFace(mood, faceAcc, base) {
     `;
     mouth = `<circle cx="110" cy="116" r="4" fill="none" stroke="#594134" stroke-width="3.2"/>`;
   } else {
-    const eyeColor = base === 'cloud_pup' ? '#3B82C4' : '#594134';
     eyes = `
       <ellipse cx="88" cy="104" rx="6" ry="7.5" fill="${eyeColor}"/>
       <circle cx="86" cy="101" r="2.3" fill="#FFFFFF"/>
@@ -781,7 +1162,6 @@ function renderExpressionAndFace(mood, faceAcc, base) {
     mouth = `<path d="M101 113 Q106 119 110 113 Q114 119 119 113" fill="none" stroke="#594134" stroke-width="3.2" stroke-linecap="round"/>`;
   }
 
-  const acc = renderRealFaceAcc(faceAcc, 0, -10);
   return `${acc}${eyes}${mouth}`;
 }
 

@@ -27,6 +27,7 @@ import {
   checkServerProxyStatus,
   testOpenRouterConnection,
   requestAIFeedback,
+  requestAITutorChat,
 } from './ai-client.js';
 import { gdrive } from './gdrive.js';
 
@@ -163,6 +164,10 @@ function renderHUD() {
   const s = store.state;
   const avatarSvg = renderAvatarSVG(s.profile.avatar, 'happy');
   document.getElementById('hud-avatar').innerHTML = avatarSvg;
+  const fabAv = document.getElementById('ai-chat-fab-avatar');
+  if (fabAv) fabAv.innerHTML = avatarSvg;
+  const chatAv = document.getElementById('ai-chat-avatar');
+  if (chatAv) chatAv.innerHTML = avatarSvg;
   document.getElementById('hud-child-name').textContent = s.profile.childName;
   document.getElementById('hud-coins').textContent = s.economy.coins;
   document.getElementById('hud-streak').textContent = s.economy.streakDays;
@@ -2029,6 +2034,7 @@ function initApp() {
 
   // Initial renders
   applyFontScale(store.state.settings.fontScale || 1.15);
+  initAITutorChat();
   renderHUD();
   renderHome();
   renderMathUnitBar();
@@ -2036,6 +2042,334 @@ function initApp() {
   selectChineseLesson('C4A_L7');
   selectScienceUnit('S4A_U1');
   selectSocialUnit('SO4A_U1');
+}
+
+// ============================================================================
+// 💬 AI 小老師一對一多輪追問對話窗（支援所有科目脈絡同步＋一鍵追問）
+// ============================================================================
+let aiChatMessages = []; // [{ role: 'assistant' | 'user' | 'system-note', content: string }]
+let aiChatContext = { label: '自由提問模式（數學・國語・自然・社會都可以問！）', detail: '' };
+let aiChatSending = false;
+
+function getCurrentStudyContext() {
+  const grabText = (id) => (document.getElementById(id)?.textContent || '').trim();
+
+  if (activeTab === 'math' && currentMathQ) {
+    const unit = MATH_UNITS_4A.find((u) => u.id === activeMathUnit);
+    const fb = grabText('math-feedback-text');
+    return {
+      label: `數學｜${unit?.title || activeMathUnit}（${currentMathQ.difficulty || '中'}｜${currentMathQ.qType || '計算'}）`,
+      detail: [
+        `科目：南一四上數學 ${unit?.title || ''}`,
+        `難度：${currentMathQ.difficulty || '中'}（${currentMathQ.qType || ''}）`,
+        `題目：${currentMathQ.prompt}${currentMathQ.expr ? `（算式：${currentMathQ.expr}）` : ''}`,
+        `參考答案：${currentMathQ.answer}`,
+        currentMathQ.hint ? `基本提示：${currentMathQ.hint}` : '',
+        fb ? `剛剛 AI 老師給過的回饋：${fb}` : '',
+      ].filter(Boolean).join('\n'),
+    };
+  }
+
+  if (activeTab === 'chinese') {
+    const lesson = CHINESE_LESSONS_4A.find((l) => l.id === activeChineseLessonId) || CHINESE_LESSONS_4A[0];
+    if (activeChineseMode === 'write' && activeCharObj) {
+      const fb = grabText('ch-write-feedback-text');
+      return {
+        label: `國語練字｜${lesson.title}「${activeCharObj.char}」`,
+        detail: [
+          `科目：康軒四上國語 ${lesson.title}`,
+          `目前練習生字：「${activeCharObj.char}」（注音：${activeCharObj.zhuyin}，部首：${activeCharObj.radical}，筆畫：${activeCharObj.strokes}畫）`,
+          `造詞：${(activeCharObj.words || []).join('、')}`,
+          activeCharObj.tip ? `書寫撇步：${activeCharObj.tip}` : '',
+          fb ? `剛剛 AI 老師的點評：${fb}` : '',
+        ].filter(Boolean).join('\n'),
+      };
+    }
+    if (activeChineseMode === 'vocab') {
+      const pool = filterByDifficulty(lesson.vocabQuizzes || [], activeChVocabDiff);
+      const q = pool[activeVocabQuizIndex % Math.max(1, pool.length)];
+      const fb = grabText('ch-vocab-feedback-text');
+      return {
+        label: `國語語詞｜${lesson.title}${activeVocabObj ? `「${activeVocabObj.word}」` : ''}`,
+        detail: [
+          `科目：康軒四上國語 ${lesson.title} 語詞與語義`,
+          activeVocabObj ? `語詞卡：「${activeVocabObj.word}」— ${activeVocabObj.meaning}` : '',
+          q ? `目前測驗題（${q.difficulty || '中'}）：${q.prompt}\n選項：${(q.choices || []).join(' / ')}\n正確答案：${q.answer}\n解析：${q.explain || ''}` : '',
+          fb ? `剛剛的回饋：${fb}` : '',
+        ].filter(Boolean).join('\n'),
+      };
+    }
+    if (activeChineseMode === 'quiz') {
+      const pool = filterByDifficulty(lesson.quizzes || [], activeChQuizDiff);
+      const q = pool[activeQuizIndex % Math.max(1, pool.length)];
+      const fb = grabText('ch-quiz-feedback-text');
+      return {
+        label: `國語段考題｜${lesson.title}（${q?.difficulty || '中'}）`,
+        detail: q
+          ? [
+              `科目：康軒四上國語 ${lesson.title}`,
+              `題型：${q.qType || '段考題'}（難度：${q.difficulty || '中'}）`,
+              `題目：${q.prompt}`,
+              `選項：${(q.choices || []).join(' / ')}`,
+              `正確答案：${q.answer}`,
+              q.explain ? `解析：${q.explain}` : '',
+              fb ? `剛剛的回饋：${fb}` : '',
+            ].filter(Boolean).join('\n')
+          : `科目：康軒四上國語 ${lesson.title}`,
+      };
+    }
+    const fb = grabText('ch-sent-feedback-text');
+    const sentPrompt = grabText('ch-sent-prompt');
+    return {
+      label: `國語造句｜${lesson.title}`,
+      detail: [
+        `科目：康軒四上國語 ${lesson.title} 造句練習`,
+        sentPrompt ? `題目：${sentPrompt}` : '',
+        fb ? `剛剛 AI 老師回饋：${fb}` : '',
+      ].filter(Boolean).join('\n'),
+    };
+  }
+
+  if (activeTab === 'science') {
+    const unit = SCIENCE_UNITS_4A.find((u) => u.id === activeScienceUnitId) || SCIENCE_UNITS_4A[0];
+    const pool = filterByDifficulty(unit.quizzes || [], activeSciDiff);
+    const q = pool[activeScienceQuizIdx % Math.max(1, pool.length)];
+    const fb = grabText('sci-feedback-text');
+    return {
+      label: `自然｜${unit.title}（${q?.difficulty || '中'}）`,
+      detail: q
+        ? [
+            `科目：四上自然 ${unit.title}`,
+            `題型：${q.qType || '實驗概念'}（難度：${q.difficulty || '中'}）`,
+            `題目：${q.prompt}`,
+            `選項：${(q.choices || []).join(' / ')}`,
+            `正確答案：${q.answer}`,
+            q.explain ? `解析：${q.explain}` : '',
+            fb ? `剛剛的回饋：${fb}` : '',
+          ].filter(Boolean).join('\n')
+        : `科目：四上自然 ${unit.title}`,
+    };
+  }
+
+  if (activeTab === 'social') {
+    const unit = SOCIAL_UNITS_4A.find((u) => u.id === activeSocialUnitId) || SOCIAL_UNITS_4A[0];
+    const pool = filterByDifficulty(unit.quizzes || [], activeSocDiff);
+    const q = pool[activeSocialQuizIdx % Math.max(1, pool.length)];
+    const fb = grabText('soc-feedback-text');
+    return {
+      label: `社會｜${unit.title}（${q?.difficulty || '中'}）`,
+      detail: q
+        ? [
+            `科目：四上社會 ${unit.title}`,
+            `題型：${q.qType || '情境概念'}（難度：${q.difficulty || '中'}）`,
+            `題目：${q.prompt}`,
+            `選項：${(q.choices || []).join(' / ')}`,
+            `正確答案：${q.answer}`,
+            q.explain ? `解析：${q.explain}` : '',
+            fb ? `剛剛的回饋：${fb}` : '',
+          ].filter(Boolean).join('\n')
+        : `科目：四上社會 ${unit.title}`,
+    };
+  }
+
+  if (activeTab === 'remedy' && activeRemedyQ) {
+    const fb = grabText('remedy-feedback-text');
+    return {
+      label: `基礎充電站｜${activeRemedyNode?.title || '先備技能'}`,
+      detail: [
+        `科目：1~3 年級基礎充電站（${activeRemedyNode?.title || ''}）`,
+        `題目：${activeRemedyQ.prompt}${activeRemedyQ.expr ? `（${activeRemedyQ.expr}）` : ''}`,
+        `參考答案：${activeRemedyQ.answer}`,
+        fb ? `剛剛的回饋：${fb}` : '',
+      ].filter(Boolean).join('\n'),
+    };
+  }
+
+  return {
+    label: '自由提問模式（數學・國語・自然・社會都可以問！）',
+    detail: '孩子目前在首頁或其他分頁，可以自由詢問四年級數學、國語、自然、社會的任何問題。',
+  };
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderAIChatMessages() {
+  const wrap = document.getElementById('ai-chat-messages');
+  if (!wrap) return;
+  const miniAv = renderAvatarSVG(store.state.profile.avatar, 'happy');
+
+  wrap.innerHTML = aiChatMessages.map((m) => {
+    if (m.role === 'system-note') {
+      return `<div class="ai-msg-row system-note"><div class="ai-msg-bubble">${escapeHtml(m.content)}</div></div>`;
+    }
+    if (m.role === 'user') {
+      return `<div class="ai-msg-row user"><div class="ai-msg-bubble">${escapeHtml(m.content)}</div></div>`;
+    }
+    return `
+      <div class="ai-msg-row assistant">
+        <div class="ai-msg-mini-av">${miniAv}</div>
+        <div class="ai-msg-bubble">${escapeHtml(m.content)}</div>
+      </div>
+    `;
+  }).join('');
+
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function syncAIChatContext({ announce = false } = {}) {
+  const nextCtx = getCurrentStudyContext();
+  const changed = nextCtx.detail !== aiChatContext.detail;
+  aiChatContext = nextCtx;
+  const pill = document.getElementById('ai-chat-context-pill');
+  if (pill) pill.textContent = aiChatContext.label;
+
+  if (announce && changed && aiChatMessages.length > 0) {
+    aiChatMessages.push({
+      role: 'system-note',
+      content: `📌 已切換成目前題目：${aiChatContext.label}`,
+    });
+    renderAIChatMessages();
+  }
+}
+
+function openAITutorChat({ seedPrompt = '' } = {}) {
+  syncAIChatContext({ announce: true });
+
+  if (aiChatMessages.length === 0) {
+    aiChatMessages.push({
+      role: 'assistant',
+      content: `嗨～${store.state.profile.childName}！我是你的 AI 小老師 🐶✨\n我已經看到你現在正在看的內容囉！哪一步不太懂、想聽生活例子，或想多做一題類似練習，都可以直接點下方按鈕或打字問我喔！`,
+    });
+  }
+
+  renderAIChatMessages();
+  const drawer = document.getElementById('ai-chat-drawer');
+  const backdrop = document.getElementById('ai-chat-backdrop');
+  drawer?.classList.add('open');
+  drawer?.setAttribute('aria-hidden', 'false');
+  backdrop?.classList.add('open');
+  backdrop?.setAttribute('aria-hidden', 'false');
+
+  if (seedPrompt) {
+    sendAIChatMessage(seedPrompt);
+  } else {
+    setTimeout(() => document.getElementById('ai-chat-input')?.focus(), 220);
+  }
+}
+
+function closeAITutorChat() {
+  const drawer = document.getElementById('ai-chat-drawer');
+  const backdrop = document.getElementById('ai-chat-backdrop');
+  drawer?.classList.remove('open');
+  drawer?.setAttribute('aria-hidden', 'true');
+  backdrop?.classList.remove('open');
+  backdrop?.setAttribute('aria-hidden', 'true');
+}
+
+async function sendAIChatMessage(text) {
+  const clean = String(text || '').trim();
+  if (!clean || aiChatSending) return;
+
+  syncAIChatContext({ announce: false });
+  aiChatSending = true;
+
+  const inputEl = document.getElementById('ai-chat-input');
+  const sendBtn = document.getElementById('ai-chat-send-btn');
+  if (inputEl) inputEl.value = '';
+  if (sendBtn) sendBtn.disabled = true;
+
+  aiChatMessages.push({ role: 'user', content: clean });
+  aiChatMessages.push({ role: 'assistant', content: '🤔 AI 小老師正在想一個最好懂的講解方式…' });
+  renderAIChatMessages();
+
+  const historyForAPI = aiChatMessages
+    .slice(0, -1)
+    .filter((m) => m.role === 'user' || m.role === 'assistant');
+
+  try {
+    const res = await requestAITutorChat({
+      contextText: aiChatContext.detail,
+      messages: historyForAPI,
+      settings: store.state.settings,
+    });
+    aiChatMessages[aiChatMessages.length - 1] = {
+      role: 'assistant',
+      content: res.reply || '抱歉，我剛剛走神了一下，可以再問我一次嗎？',
+    };
+  } catch (err) {
+    aiChatMessages[aiChatMessages.length - 1] = {
+      role: 'assistant',
+      content: `⚠️ 連線發生小狀況：${err?.message || '請稍後再試一次'}`,
+    };
+  } finally {
+    aiChatSending = false;
+    if (sendBtn) sendBtn.disabled = false;
+    renderAIChatMessages();
+    inputEl?.focus();
+  }
+}
+
+function injectFollowUpButtons() {
+  document.querySelectorAll('.ai-feedback-box .ai-feedback-content').forEach((box) => {
+    if (box.querySelector('.ai-followup-row')) return;
+    const row = document.createElement('div');
+    row.className = 'ai-followup-row';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ai-followup-btn';
+    btn.textContent = '💬 還有不懂？點我繼續追問 AI 小老師';
+    btn.addEventListener('click', () => openAITutorChat());
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+
+function initAITutorChat() {
+  injectFollowUpButtons();
+
+  document.getElementById('ai-chat-fab')?.addEventListener('click', () => openAITutorChat());
+  document.getElementById('ai-chat-close-btn')?.addEventListener('click', closeAITutorChat);
+  document.getElementById('ai-chat-backdrop')?.addEventListener('click', closeAITutorChat);
+
+  document.getElementById('ai-chat-sync-btn')?.addEventListener('click', () => {
+    syncAIChatContext({ announce: true });
+    showToast('🔄 已同步目前畫面上的題目給 AI 小老師！');
+  });
+
+  document.getElementById('ai-chat-clear-btn')?.addEventListener('click', () => {
+    aiChatMessages = [];
+    syncAIChatContext({ announce: false });
+    aiChatMessages.push({
+      role: 'assistant',
+      content: `已開啟新對話！✨\n目前討論：${aiChatContext.label}\n有哪裡卡關都可以直接問我喔！`,
+    });
+    renderAIChatMessages();
+  });
+
+  document.querySelectorAll('#ai-chat-quick-chips .ai-chip-btn').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const q = chip.dataset.q;
+      if (q) sendAIChatMessage(q);
+    });
+  });
+
+  document.getElementById('ai-chat-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = document.getElementById('ai-chat-input')?.value || '';
+    sendAIChatMessage(val);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('ai-chat-drawer')?.classList.contains('open')) {
+      closeAITutorChat();
+    }
+  });
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

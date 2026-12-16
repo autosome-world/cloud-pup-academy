@@ -57,6 +57,16 @@ function buildSystemPrompt(taskType) {
 請先稱讚孩子造句裡有創意或用對詞語的地方，再檢查句子是否通順、標點符號是否恰當，並示範一個「升級版更生動的小句子」當作參考！`;
 }
 
+function buildTutorChatSystemPrompt(contextText = '') {
+  const ctx = String(contextText || '').trim();
+  return `你是「雲朵小狗學園」的專屬 AI 溫柔小老師，陪伴台灣國小四年級（9~10歲）的孩子複習數學、國語、自然、社會。
+【重要規則】
+1. 務必全程使用「台灣正體中文」與台灣 108 課綱國小用語（例如：直式、併式、公分、公尺、公里、假分數、帶分數、二位小數、商、餘數、注音、部首、筆順），絕對不可出現簡體字或大陸用語。
+2. 孩子正在針對不懂的地方持續追問，請耐心、溫柔、用國小生聽得懂的生活比喻與步驟分點講解（每次回覆約 60~220 字，段落清楚易讀），不要一次塞太多字。
+3. 最後可以用一句輕鬆的話問孩子「這樣有比較清楚嗎？還有哪一步想再聽一次？」鼓勵互動；若孩子要求出一題類似小練習，直接出一題並等他回答。
+4. 請直接回傳自然親切的對話純文字（不要包成 JSON）。${ctx ? `\n\n【孩子目前正在看的題目／學習脈絡】\n${ctx}` : ''}`;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -97,14 +107,32 @@ export default async function handler(req, res) {
       model = 'google/gemini-2.5-flash',
       promptText = '',
       imageDataUrl = null,
+      contextText = '',
+      messages = null,
     } = body;
 
-    const userContent = [{ type: 'text', text: promptText }];
-    if (imageDataUrl && typeof imageDataUrl === 'string' && imageDataUrl.startsWith('data:image/')) {
-      userContent.push({
-        type: 'image_url',
-        image_url: { url: imageDataUrl },
-      });
+    let outboundMessages;
+    if (taskType === 'tutor_chat' && Array.isArray(messages) && messages.length > 0) {
+      const safeHistory = messages
+        .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+        .slice(-12)
+        .map((m) => ({ role: m.role, content: m.content.trim().slice(0, 1500) }));
+      outboundMessages = [
+        { role: 'system', content: buildTutorChatSystemPrompt(contextText) },
+        ...safeHistory,
+      ];
+    } else {
+      const userContent = [{ type: 'text', text: promptText }];
+      if (imageDataUrl && typeof imageDataUrl === 'string' && imageDataUrl.startsWith('data:image/')) {
+        userContent.push({
+          type: 'image_url',
+          image_url: { url: imageDataUrl },
+        });
+      }
+      outboundMessages = [
+        { role: 'system', content: buildSystemPrompt(taskType) },
+        { role: 'user', content: userContent },
+      ];
     }
 
     const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -117,12 +145,9 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model,
-        temperature: 0.4,
+        temperature: taskType === 'tutor_chat' ? 0.5 : 0.4,
         max_tokens: 1200,
-        messages: [
-          { role: 'system', content: buildSystemPrompt(taskType) },
-          { role: 'user', content: userContent },
-        ],
+        messages: outboundMessages,
       }),
     });
 
@@ -149,6 +174,16 @@ export default async function handler(req, res) {
       return res.status(502).json({
         error: 'EMPTY_RESPONSE',
         message: `模型（${data?.model || model}）回傳空白內容（finish_reason: ${finishReason}），請更換模型再試。`,
+      });
+    }
+
+    if (taskType === 'tutor_chat') {
+      return res.status(200).json({
+        reply: rawText.trim(),
+        feedback: rawText.trim(),
+        mood: 'happy',
+        modelUsed: data?.model || model,
+        mode: 'live_openrouter',
       });
     }
 

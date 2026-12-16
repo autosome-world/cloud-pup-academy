@@ -63,7 +63,7 @@
             <div class="hero-mascot-stage" id="home-avatar-stage" title="點我去更衣室幫小夥伴換裝！"></div>
             <div class="hero-copy">
               <h2 id="home-greeting">嗨～小雲朵，今天一起輕鬆拿高分吧！</h2>
-              <p>拿出你的 <strong>S-Pen</strong> 或 <strong>繪王繪圖筆</strong>，挑戰「易／中／難」段考題型，賺星星幣幫寫真小貓、小狗、小兔子換聖誕新裝與可愛表情包！</p>
+              <p>拿出你的 <strong>S-Pen</strong> 或 <strong>繪王繪圖筆</strong>，挑戰「易／中／難」段考題型，不懂隨時點右下角找 <strong>AI 小老師對話追問</strong>，賺星星幣幫寫真貓狗、兔子、倉鼠、小羊換上聖誕新裝與臉上表情包！</p>
               <div class="hero-actions">
                 <button class="btn btn-sky" id="quick-go-math" type="button">📐 數學</button>
                 <button class="btn btn-blush" id="quick-go-chinese" type="button">🖌️ 國語</button>
@@ -643,7 +643,7 @@
               <button class="btn btn-sky btn-sm" id="studio-save-name-btn" type="button">儲存名字</button>
             </div>
             <div style="font-size:0.86rem; color:var(--cocoa-soft);">
-              🐰 全新雪球小白兔＆奶油垂耳兔登場！還可以到「😊 表情包」幫任何一隻萌寵換上可愛表情喔！
+              🐰🐹🐑 全新寫真小白兔、垂耳兔、黃金倉鼠＆雲朵小羊登場！還可以到「😊 換臉表情」直接改變萌寵臉上的笑眼、愛心眼、氣噗噗或淚眼喔！
             </div>
           </div>
 
@@ -786,6 +786,56 @@
       </section>
     </main>
   </div>
+
+  <!-- Floating AI Tutor Chat Launcher -->
+  <button class="ai-chat-fab" id="ai-chat-fab" type="button" title="有不懂的題目嗎？點我跟 AI 小老師一對一追問！">
+    <span class="ai-chat-fab-avatar" id="ai-chat-fab-avatar"></span>
+    <span class="ai-chat-fab-text">💬 問 AI 小老師</span>
+  </button>
+
+  <!-- Interactive Multi-Turn AI Tutor Chat Drawer -->
+  <div class="ai-chat-backdrop" id="ai-chat-backdrop" aria-hidden="true"></div>
+  <aside class="ai-chat-drawer" id="ai-chat-drawer" role="dialog" aria-label="AI 小老師對話窗" aria-hidden="true">
+    <div class="ai-chat-header">
+      <div class="ai-chat-title-wrap">
+        <div class="ai-chat-header-avatar" id="ai-chat-avatar"></div>
+        <div>
+          <div class="ai-chat-title">💬 AI 小老師一對一追問</div>
+          <div class="ai-chat-sub">哪裡卡關都可以一直問到懂喔！</div>
+        </div>
+      </div>
+      <div class="ai-chat-header-actions">
+        <button class="btn btn-soft btn-sm" id="ai-chat-sync-btn" type="button" title="帶入目前畫面上的題目">🔄 同步題目</button>
+        <button class="btn btn-soft btn-sm" id="ai-chat-clear-btn" type="button" title="清除目前對話紀錄">🧹 新對話</button>
+        <button class="ai-chat-close-btn" id="ai-chat-close-btn" type="button" aria-label="關閉對話窗">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-chat-context-bar" id="ai-chat-context-bar">
+      <span class="ai-chat-ctx-label">📌 目前討論：</span>
+      <span class="ai-chat-ctx-text" id="ai-chat-context-pill">自由提問模式（數學・國語・自然・社會都可以問！）</span>
+    </div>
+
+    <div class="ai-chat-messages" id="ai-chat-messages" aria-live="polite"></div>
+
+    <div class="ai-chat-chips" id="ai-chat-quick-chips">
+      <button class="ai-chip-btn" type="button" data-q="這一步我還是不太懂，可以一步一步慢慢講嗎？">🪜 一步一步慢慢講</button>
+      <button class="ai-chip-btn" type="button" data-q="可以舉一個生活中的例子幫我理解嗎？">🍎 舉生活例子</button>
+      <button class="ai-chip-btn" type="button" data-q="為什麼其他選項不對？可以幫我比較看看嗎？">🔍 為什麼其他選項不對？</button>
+      <button class="ai-chip-btn" type="button" data-q="可以再出一題類似的小練習讓我試試看嗎？">✏️ 再出一題類似練習</button>
+    </div>
+
+    <form class="ai-chat-input-bar" id="ai-chat-form">
+      <input
+        type="text"
+        id="ai-chat-input"
+        class="kawaii-input ai-chat-input"
+        placeholder="輸入你想追問的問題，例如：為什麼這裡要減掉重疊的部分？"
+        autocomplete="off"
+      />
+      <button class="btn btn-sky ai-chat-send-btn" id="ai-chat-send-btn" type="submit">送出 ✈️</button>
+    </form>
+  </aside>
 
   <!-- Toast Celebration Container -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>

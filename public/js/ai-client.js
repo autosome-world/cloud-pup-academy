@@ -436,3 +436,121 @@ export async function requestAIFeedback({ taskType, promptText, imageDataUrl, se
     mode: 'offline_demo',
   };
 }
+
+function buildTutorChatDirectSystemPrompt(contextText = '') {
+  const ctx = String(contextText || '').trim();
+  return `你是「雲朵小狗學園」的專屬 AI 溫柔小老師，陪伴台灣國小四年級（9~10歲）的孩子複習數學、國語、自然、社會。
+請全程使用「台灣正體中文」與台灣 108 課綱國小用語（直式、併式、公分、公尺、公里、假分數、帶分數、商、餘數、注音、部首、筆順）。
+孩子正在針對不懂的地方持續追問，請用親切溫柔的語氣、生活例子與簡短分點耐心講解（60~220字），最後溫柔確認孩子是否聽懂或想再問哪一步。直接回覆純文字，不要加 JSON 格式。${ctx ? `\n\n【孩子目前正在看的題目／學習脈絡】\n${ctx}` : ''}`;
+}
+
+/**
+ * AI 小老師多輪追問對話（支援 Vercel 後端代理 ＋ 瀏覽器直連 Key ＋ 離線提示）
+ */
+export async function requestAITutorChat({ contextText = '', messages = [], settings }) {
+  const model = (settings?.openRouterModel || DEFAULT_OPENROUTER_MODEL).trim();
+  const directKey = (settings?.directApiKey || '').trim();
+  const safeHistory = (Array.isArray(messages) ? messages : [])
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .slice(-12)
+    .map((m) => ({ role: m.role, content: m.content.trim() }));
+
+  // 路徑 1：後端代理（Vercel / server.mjs）
+  if (settings?.useBackendProxy && !directKey && typeof window !== 'undefined' && window.location?.protocol?.startsWith('http')) {
+    try {
+      const res = await fetch('/api/ai-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          taskType: 'tutor_chat',
+          model,
+          contextText,
+          messages: safeHistory,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && !data.error) {
+        const reply = String(data.reply || data.feedback || '').trim();
+        if (reply) {
+          return { ok: true, reply, modelUsed: data.modelUsed || model, mode: 'live_openrouter' };
+        }
+        return {
+          ok: false,
+          reply: `⚠️ 模型（${model}）沒有回傳文字，請到「家長後台」更換其他模型試試看喔！`,
+          mode: 'error_fallback',
+        };
+      }
+      if (data.error && data.error !== 'NO_API_KEY') {
+        return {
+          ok: false,
+          reply: `⚠️ AI 小老師連線遇到一點狀況：${data.message || `HTTP ${res.status}`}`,
+          mode: 'error_fallback',
+        };
+      }
+    } catch (err) {
+      if (!directKey) {
+        return {
+          ok: false,
+          reply: `⚠️ 暫時連不到伺服器（${err?.message || '網路錯誤'}），請檢查網路或至「家長後台」確認設定。`,
+          mode: 'error_fallback',
+        };
+      }
+    }
+  }
+
+  // 路徑 2：瀏覽器直連 OpenRouter API Key
+  if (directKey) {
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${directKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': getSafeReferer(),
+          'X-Title': 'Cloud Pup Academy',
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.5,
+          max_tokens: 1000,
+          messages: [
+            { role: 'system', content: buildTutorChatDirectSystemPrompt(contextText) },
+            ...safeHistory,
+          ],
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.error) {
+        const errMsg = data?.error?.message || data?.message || `HTTP ${res.status}`;
+        return {
+          ok: false,
+          reply: `⚠️ OpenRouter 回應錯誤（${res.status}）：${errMsg}`,
+          mode: 'error_fallback',
+        };
+      }
+      const reply = extractMessageText(data);
+      if (reply) {
+        return { ok: true, reply, modelUsed: data?.model || model, mode: 'live_openrouter' };
+      }
+      return {
+        ok: false,
+        reply: `⚠️ 模型（${data?.model || model}）回傳空白內容，建議到「家長後台」換一個模型再試。`,
+        mode: 'error_fallback',
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        reply: `⚠️ 瀏覽器直連 OpenRouter 失敗：${err?.message || '網路中斷'}`,
+        mode: 'error_fallback',
+      };
+    }
+  }
+
+  // 路徑 3：未設定 API Key 的溫馨提示
+  await new Promise((r) => setTimeout(r, 260));
+  return {
+    ok: false,
+    reply: '💡 目前尚未連線到 OpenRouter AI（還沒設定 API Key 喔）。請爸爸媽媽到「👨‍👩‍👧 家長後台」確認 Vercel 環境變數或貼上 OpenRouter API Key，連線後我就能一對一回答你的每一個追問！',
+    mode: 'offline_demo',
+  };
+}
